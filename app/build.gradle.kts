@@ -1,3 +1,6 @@
+import java.text.SimpleDateFormat
+import java.util.Date
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +10,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.ksp)
 }
+
+val dateFormat: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
 
 android {
     namespace = "com.sentuh.dsv2"
@@ -18,6 +23,8 @@ android {
         targetSdk = 35
         versionCode = Versioning.MAJOR * 100 + Versioning.MINOR * 10 + Versioning.PATCH
         versionName = "${Versioning.MAJOR}.${Versioning.MINOR}.${Versioning.PATCH}"
+
+        setProperty("archivesBaseName", "DSignageV2" + "_v" + versionName + "_" + dateFormat)
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

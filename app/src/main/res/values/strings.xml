@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">DSV2</string>
+    <string name="update_confirm_title">Konfirmasi Update Aplikasi</string>
+    <string name="update_confirm_desc">Apakah anda yakin ingin mengupdate aplikasi?</string>
 </resources>

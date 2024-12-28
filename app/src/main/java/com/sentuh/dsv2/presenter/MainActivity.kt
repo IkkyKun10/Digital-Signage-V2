@@ -40,12 +40,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DSV2Theme {
-                val authViewModel = hiltViewModel<AuthViewModel>()
-
-                val loginValidateFormState by authViewModel.loginValidateState.collectAsStateWithLifecycle()
-                val registerValidateFormState by authViewModel.registrationValidateState.collectAsStateWithLifecycle()
-                val errorMessageForUrlState by authViewModel.errorMessageState.collectAsStateWithLifecycle()
-                val dataSettingState by authViewModel.dataSettingState.collectAsStateWithLifecycle()
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
@@ -88,15 +82,18 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         composable<Route.Setting> {
+                            val authViewModel = hiltViewModel<AuthViewModel>()
 
+                            val state by authViewModel.state.collectAsStateWithLifecycle()
+                            val errorMessageForUrlState by authViewModel.errorMessageState.collectAsStateWithLifecycle()
                             val context = LocalContext.current
 
-                            LaunchedEffect(key1 = context) {
+                            LaunchedEffect(key1 = Unit) {
                                 authViewModel.validationEvents.collect { event ->
                                     when (event) {
                                         ValidationEvent.RegisterSuccess -> {
                                             Toast.makeText(
-                                                this@MainActivity,
+                                                context,
                                                 "Register Berhasil",
                                                 Toast.LENGTH_SHORT
                                             ).show()
@@ -111,7 +108,7 @@ class MainActivity : ComponentActivity() {
 
                                         ValidationEvent.SaveDelayContentSuccess -> {
                                             Toast.makeText(
-                                                this@MainActivity,
+                                                context,
                                                 "Content delay saved!",
                                                 Toast.LENGTH_SHORT
                                             ).show()
@@ -119,19 +116,19 @@ class MainActivity : ComponentActivity() {
 
                                         ValidationEvent.SaveLoginRegisterSuccess -> {
                                             Toast.makeText(
-                                                this@MainActivity,
+                                                context,
                                                 "Saved!",
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
 
                                         ValidationEvent.SaveUrlInputSuccess -> {
-                                            Toast.makeText(this@MainActivity, "Url Saved!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Url Saved!", Toast.LENGTH_SHORT).show()
                                         }
 
                                         ValidationEvent.SaveUrlUpdateApkSuccess -> {
                                             Toast.makeText(
-                                                this@MainActivity,
+                                                context,
                                                 "Url update saved!",
                                                 Toast.LENGTH_SHORT
                                             ).show()
@@ -139,7 +136,7 @@ class MainActivity : ComponentActivity() {
 
                                         is ValidationEvent.SwitchScreenSaverOnClick -> {
                                             Toast.makeText(
-                                                this@MainActivity,
+                                                context,
                                                 "Screen saver is ${event.isChecked}",
                                                 Toast.LENGTH_SHORT
                                             ).show()
@@ -152,16 +149,8 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 actionEvent = authViewModel::onAction,
-                                loginState = loginValidateFormState,
-                                registerState = registerValidateFormState,
-                                errorMessageForUrlState = errorMessageForUrlState,
-                                urlWebSocket = dataSettingState.hostWebSocketUrl,
-                                checked = dataSettingState.screenSaverIsActiveOrNot,
-                                delayTime = dataSettingState.delayContent,
-                                urlHostSignage = dataSettingState.hostUrl,
-                                idContent = dataSettingState.idContent,
-                                idDevice = dataSettingState.idDevice,
-                                urlDownloadUpdateApk = dataSettingState.urlDownloadUpdateApk
+                                state = state,
+                                errorMessageForUrlState = errorMessageForUrlState
                             )
 
                         }

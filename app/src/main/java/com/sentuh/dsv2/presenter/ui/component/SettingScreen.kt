@@ -40,11 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -59,10 +57,8 @@ import com.sentuh.dsv2.BuildConfig
 import com.sentuh.dsv2.R
 import com.sentuh.dsv2.presenter.ui.component.dialog.SimpleAlertDialog
 import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
+import com.sentuh.dsv2.presenter.ui.state.DataSettingState
 import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
-import com.sentuh.dsv2.presenter.ui.state.LoginFormState
-import com.sentuh.dsv2.presenter.ui.state.RegistrationDeviceFormState
-import com.sentuh.dsv2.presenter.ui.state.UrlInputForm
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 
 /**
@@ -73,29 +69,11 @@ import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 fun SettingScreen(
     modifier: Modifier = Modifier,
     actionEvent: (SettingFormEvent) -> Unit,
-    loginState: LoginFormState,
-    registerState: RegistrationDeviceFormState,
+    state: DataSettingState,
     errorMessageForUrlState: ErrorMessageState,
-    urlWebSocket: String,
-    checked: Boolean,
-    delayTime: String,
-    urlHostSignage: String,
-    idContent: String,
-    idDevice: String,
-    urlDownloadUpdateApk: String,
 ) {
 
     val context = LocalContext.current
-    var usernameState by remember { mutableStateOf(loginState.username) }
-    var passwordState by remember { mutableStateOf("") }
-    var deviceNameState by remember { mutableStateOf(registerState.deviceName) }
-    var serialNumberState by remember { mutableStateOf(registerState.serialNumber) }
-    var urlWebSocketState by remember { mutableStateOf(urlWebSocket) }
-    var delayState by remember { mutableStateOf ( delayTime ) }
-    var urlHostState by remember { mutableStateOf(urlHostSignage) }
-    var idContentState by remember { mutableStateOf(idContent) }
-    var idDeviceState by remember { mutableStateOf(idDevice) }
-    var downloadUpdateApkState by remember { mutableStateOf(urlDownloadUpdateApk) }
     var passwordVisible by remember { mutableStateOf(false) }
     var openAlertDialog by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -136,11 +114,11 @@ fun SettingScreen(
             )
 
             Switch(
-                checked = checked,
+                checked = state.screenSaverIsActiveOrNot,
                 onCheckedChange = {
                     actionEvent(SettingFormEvent.OnClickSwitchBtn(it))
                 },
-                thumbContent = if (checked) {
+                thumbContent = if (state.screenSaverIsActiveOrNot) {
                     {
                         Icon(
                             imageVector = Icons.Filled.Check,
@@ -173,9 +151,9 @@ fun SettingScreen(
                 modifier = Modifier
                     .widthIn(max = 180.dp)
                     .wrapContentHeight(),
-                value = delayState,
+                value = state.delayContent,
                 onValueChange = {
-                    delayState = it
+                    actionEvent(SettingFormEvent.OnDelayContentChange(it))
                 },
                 label = {
                     Text(text = "Dalam detik", fontSize = 12.sp)
@@ -204,8 +182,8 @@ fun SettingScreen(
 
         Button(
             onClick = {
-                if (delayState.isDigitsOnly()) {
-                    actionEvent(SettingFormEvent.OnSaveDelayContent(delayState, context))
+                if (state.delayContent.isDigitsOnly()) {
+                    actionEvent(SettingFormEvent.OnSaveDelayContent)
                 } else {
                     Toast.makeText(
                         context,
@@ -243,9 +221,9 @@ fun SettingScreen(
         )
 
         OutlinedTextField(
-            value = urlHostState,
+            value = state.hostUrl,
             onValueChange = {
-                urlHostState = it
+                actionEvent(SettingFormEvent.OnHostUrlChange(it))
             },
             placeholder = {
                 Text(
@@ -288,9 +266,9 @@ fun SettingScreen(
                 )
 
                 OutlinedTextField(
-                    value = idContentState,
+                    value = state.idContent,
                     onValueChange = {
-                        idContentState = it
+                        actionEvent(SettingFormEvent.OnIdContentChange(it))
                     },
                     placeholder = {
                         Text(
@@ -299,6 +277,10 @@ fun SettingScreen(
                         )
                     },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
                     modifier = Modifier
                 )
 
@@ -326,9 +308,9 @@ fun SettingScreen(
                     fontWeight = FontWeight.Medium,
                 )
                 OutlinedTextField(
-                    value = idDeviceState,
+                    value = state.idDevice,
                     onValueChange = {
-                        idDeviceState = it
+                        actionEvent(SettingFormEvent.OnIdDeviceChange(it))
                     },
                     placeholder = {
                         Text(
@@ -337,6 +319,10 @@ fun SettingScreen(
                         )
                     },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done
+                    ),
                     modifier = Modifier
                 )
 
@@ -365,9 +351,9 @@ fun SettingScreen(
         )
 
         OutlinedTextField(
-            value = urlWebSocketState,
+            value = state.hostWebSocketUrl,
             onValueChange = {
-                urlWebSocketState = it
+                actionEvent(SettingFormEvent.OnUrlWebSocketChange(it))
             },
             placeholder = {
                 Text(
@@ -381,7 +367,6 @@ fun SettingScreen(
             keyboardActions = KeyboardActions(
                 onDone = {
                     keyboardController?.hide()
-                    this.defaultKeyboardAction(ImeAction.Done)
                 }
             ),
             keyboardOptions = KeyboardOptions(
@@ -405,17 +390,7 @@ fun SettingScreen(
 
         Button(
             onClick = {
-                actionEvent(
-                    SettingFormEvent.OnSaveUrlSignage(
-                        inputForm = UrlInputForm(
-                            hostUrl = urlHostState,
-                            idContent = idContentState,
-                            idDevice = idDeviceState,
-                            urlWebSocket = urlWebSocketState
-                        ),
-                        context = context
-                    )
-                )
+                actionEvent(SettingFormEvent.OnSaveUrlSignage)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -445,9 +420,9 @@ fun SettingScreen(
                 .fillMaxWidth()
         )
         OutlinedTextField(
-            value = usernameState,
+            value = state.username,
             onValueChange = {
-                usernameState = it
+                actionEvent(SettingFormEvent.OnUsernameChange(it))
             },
             placeholder = {
                 Text(
@@ -461,7 +436,6 @@ fun SettingScreen(
             keyboardActions = KeyboardActions(
                 onDone = {
                     keyboardController?.hide()
-                    this.defaultKeyboardAction(ImeAction.Done)
                 }
             ),
             keyboardOptions = KeyboardOptions(
@@ -470,10 +444,10 @@ fun SettingScreen(
             )
         )
 
-        if (loginState.usernameError != null) {
+        if (state.usernameError != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = loginState.usernameError,
+                text = state.usernameError,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier
                     .align(Alignment.Start)
@@ -491,9 +465,9 @@ fun SettingScreen(
                 .fillMaxWidth()
         )
         OutlinedTextField(
-            value = passwordState,
+            value = state.password,
             onValueChange = {
-                passwordState = it
+                actionEvent(SettingFormEvent.OnPasswordChange(it))
             },
             placeholder = {
                 Text(
@@ -507,14 +481,14 @@ fun SettingScreen(
             keyboardActions = KeyboardActions(
                 onDone = {
                     keyboardController?.hide()
-                    this.defaultKeyboardAction(ImeAction.Done)
                 }
             ),
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Done,
                 keyboardType = KeyboardType.Password
             ),
-            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            visualTransformation = if (passwordVisible)
+                VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {
                 val image = if (passwordVisible)
                     Icons.Filled.Visibility
@@ -533,10 +507,10 @@ fun SettingScreen(
             }
         )
 
-        if (loginState.passwordError != null) {
+        if (state.passwordError != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = loginState.passwordError,
+                text = state.passwordError,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.align(Alignment.Start)
             )
@@ -554,9 +528,9 @@ fun SettingScreen(
         )
 
         OutlinedTextField(
-            value = deviceNameState,
+            value = state.deviceName,
             onValueChange = {
-                deviceNameState = it
+                actionEvent(SettingFormEvent.OnDeviceNameChange(it))
             },
             placeholder = {
                 Text(
@@ -570,7 +544,6 @@ fun SettingScreen(
             keyboardActions = KeyboardActions(
                 onDone = {
                     keyboardController?.hide()
-                    this.defaultKeyboardAction(ImeAction.Done)
                 }
             ),
             keyboardOptions = KeyboardOptions(
@@ -579,10 +552,10 @@ fun SettingScreen(
             )
         )
 
-        if (registerState.deviceNameError != null) {
+        if (state.deviceNameError != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = registerState.deviceNameError,
+                text = state.deviceNameError,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.align(Alignment.Start)
             )
@@ -599,9 +572,9 @@ fun SettingScreen(
                 .fillMaxWidth()
         )
         OutlinedTextField(
-            value = serialNumberState,
+            value = state.serialNumber,
             onValueChange = {
-                serialNumberState = it
+                actionEvent(SettingFormEvent.OnSerialNumberChange(it))
             },
             placeholder = {
                 Text(
@@ -615,7 +588,6 @@ fun SettingScreen(
             keyboardActions = KeyboardActions(
                 onDone = {
                     keyboardController?.hide()
-                    this.defaultKeyboardAction(ImeAction.Done)
                 }
             ),
             keyboardOptions = KeyboardOptions(
@@ -624,10 +596,10 @@ fun SettingScreen(
             )
         )
 
-        if (registerState.serialNumberError != null) {
+        if (state.serialNumberError != null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                text = registerState.serialNumberError,
+                text = state.serialNumberError,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.align(Alignment.Start)
             )
@@ -637,16 +609,7 @@ fun SettingScreen(
 
         Button(
             onClick = {
-                actionEvent(
-                    SettingFormEvent.OnSaveRegisterAndLoginData(
-                        deviceNameState,
-                        serialNumberState,
-                        usernameState,
-                        passwordState,
-                        context
-                    )
-                )
-                keyboardController?.hide()
+                actionEvent(SettingFormEvent.OnSaveRegisterAndLoginData)
             },
             modifier = Modifier
                 .fillMaxWidth()
@@ -679,9 +642,9 @@ fun SettingScreen(
         )
 
         OutlinedTextField(
-            value = downloadUpdateApkState,
+            value = state.urlDownloadUpdateApk,
             onValueChange = {
-                downloadUpdateApkState = it
+                actionEvent(SettingFormEvent.OnUpdateUrlUpdateApkNameChange(it))
             },
             placeholder = {
                 Text(
@@ -694,14 +657,13 @@ fun SettingScreen(
                 .fillMaxWidth(),
             keyboardActions = KeyboardActions(
                 onDone = {
-                    if (downloadUpdateApkState.isNotEmpty() &&
-                        downloadUpdateApkState.contains("https://")
+                    if (state.urlDownloadUpdateApk.isNotEmpty() &&
+                        state.urlDownloadUpdateApk.contains("https://")
                     ) {
                         actionEvent(
-                            SettingFormEvent.OnUpdateUrlUpdateApk(downloadUpdateApkState)
+                            SettingFormEvent.OnUpdateUrlUpdateApk
                         )
                         keyboardController?.hide()
-                        this.defaultKeyboardAction(ImeAction.Done)
                     } else {
                         Toast.makeText(
                             context,
@@ -815,17 +777,8 @@ fun SettingScreenPreview() {
     DSV2Theme {
         SettingScreen(
             actionEvent = {},
-            loginState = LoginFormState(),
-            registerState = RegistrationDeviceFormState(),
-            errorMessageForUrlState = ErrorMessageState(),
-            urlWebSocket = "",
-            checked = false,
-            delayTime = "",
-            urlHostSignage = "",
-            idContent = "",
-            modifier = Modifier,
-            idDevice = "",
-            urlDownloadUpdateApk = ""
+            state = DataSettingState(),
+            errorMessageForUrlState = ErrorMessageState()
         )
     }
 }

@@ -8,17 +8,13 @@ import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
 import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
 import com.sentuh.dsv2.presenter.ui.state.DataSettingState
 import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
-import com.sentuh.dsv2.presenter.ui.state.LoginFormState
-import com.sentuh.dsv2.presenter.ui.state.RegistrationDeviceFormState
-import com.sentuh.dsv2.presenter.ui.state.UrlInputForm
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -33,47 +29,18 @@ class AuthViewModel @Inject constructor(
     private val dataStore: DSignageDataStore
 ) : ViewModel() {
 
-    val dataSettingState = combine(
-        dataStore.deviceName,
-        dataStore.urlHostSignage,
-        dataStore.idDevice,
-        dataStore.idContent,
-        dataStore.username,
-        dataStore.webSocketUrl,
-        dataStore.screenSaverIsActiveOrNot,
-        dataStore.urlDownloadUpdateApk,
-        dataStore.delayContentCms
-    ) {
-        return@combine DataSettingState(
-            deviceName = it[0].toString(),
-            hostUrl = it[1].toString(),
-            idDevice = it[2].toString(),
-            idContent = it[3].toString(),
-            username = it[4].toString(),
-            hostWebSocketUrl = it[5].toString(),
-            screenSaverIsActiveOrNot = it[6] as Boolean,
-            urlDownloadUpdateApk = it[7].toString(),
-            delayContent = it[8].toString()
-        )
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(),
-        DataSettingState()
-    )
+    private val deviceNameDS = dataStore.deviceName
+    private val urlHostSignageDS = dataStore.urlHostSignage
+    private val idDeviceDS = dataStore.idDevice
+    private val idContentDS = dataStore.idContent
+    private val usernameDS = dataStore.username
+    private val webSocketUrlDS = dataStore.webSocketUrl
+    private val screenSaverIsActiveOrNotDS = dataStore.screenSaverIsActiveOrNot
+    private val urlDownloadUpdateApkDS = dataStore.urlDownloadUpdateApk
+    private val delayContentDS = dataStore.delayContentCms
 
-    private val _registrationValidateState = MutableStateFlow(
-        RegistrationDeviceFormState(
-            deviceName = dataSettingState.value.deviceName,
-        )
-    )
-    val registrationValidateState = _registrationValidateState.asStateFlow()
-
-    private val _loginValidateState = MutableStateFlow(
-        LoginFormState(
-            username = dataSettingState.value.username,
-        )
-    )
-    val loginValidateState = _loginValidateState.asStateFlow()
+    private val _state = MutableStateFlow(DataSettingState())
+    val state get() = _state.asStateFlow()
 
     private val _errorMessageState = MutableStateFlow(ErrorMessageState())
     val errorMessageState = _errorMessageState.asStateFlow()
@@ -88,76 +55,103 @@ class AuthViewModel @Inject constructor(
             }
 
             is SettingFormEvent.OnClickSwitchBtn -> {
+                _state.update { it.copy(screenSaverIsActiveOrNot = event.isChecked) }
                 viewModelScope.launch {
-                    dataStore.setScreenSaverIsActiveOrNot(event.isChecked)
                     validationEventChannel.send(ValidationEvent.SwitchScreenSaverOnClick(event.isChecked))
                 }
             }
 
             is SettingFormEvent.OnSaveDelayContent -> {
                 viewModelScope.launch {
-                    dataStore.setDelayContentCms(event.delay)
-                    validationEventChannel.send(ValidationEvent.SaveDelayContentSuccess)
+                    launch {
+                        dataStore.setDelayContentCms(state.value.delayContent)
+                    }
+
+                    launch {
+                        dataStore.setScreenSaverIsActiveOrNot(state.value.screenSaverIsActiveOrNot)
+                    }
+
+                    launch {
+                        validationEventChannel.send(ValidationEvent.SaveDelayContentSuccess)
+                    }
                 }
             }
 
             is SettingFormEvent.OnSaveRegisterAndLoginData -> {
-                onSaveRegisterAndLoginData(
-                    event.deviceName,
-                    event.serialNumber,
-                    event.username,
-                    event.password,
-                )
+                onSaveRegisterAndLoginData()
             }
 
             is SettingFormEvent.OnUpdateUrlUpdateApk -> {
                 viewModelScope.launch {
-                    dataStore.setUrlDownloadUpdateApk(event.url)
+                    dataStore.setUrlDownloadUpdateApk(state.value.urlDownloadUpdateApk)
                     validationEventChannel.send(ValidationEvent.SaveUrlUpdateApkSuccess)
                 }
             }
 
             is SettingFormEvent.OnSaveUrlSignage -> {
-                setUrlSignage(event.inputForm)
+                saveUrlSignage()
+            }
+
+            is SettingFormEvent.OnDelayContentChange -> {
+                _state.update { it.copy(delayContent = event.delayTime) }
+            }
+
+            is SettingFormEvent.OnDeviceNameChange -> {
+                _state.update { it.copy(deviceName = event.deviceName) }
+            }
+
+            is SettingFormEvent.OnHostUrlChange -> {
+                _state.update { it.copy(hostUrl = event.hostUrl) }
+            }
+
+            is SettingFormEvent.OnIdContentChange -> {
+                _state.update { it.copy(idContent = event.idContent) }
+            }
+
+            is SettingFormEvent.OnIdDeviceChange -> {
+                _state.update { it.copy(idDevice = event.idDevice) }
+            }
+
+            is SettingFormEvent.OnUrlWebSocketChange -> {
+                _state.update { it.copy(hostWebSocketUrl = event.urlWebSocket) }
+            }
+
+            is SettingFormEvent.OnPasswordChange -> {
+                _state.update {
+                    it.copy(password = event.password)
+                }
+            }
+
+            is SettingFormEvent.OnSerialNumberChange -> {
+                _state.update { it.copy(serialNumber = event.serialNumber) }
+            }
+
+            is SettingFormEvent.OnUsernameChange -> {
+                _state.update { it.copy(username = event.username) }
+            }
+
+            is SettingFormEvent.OnUpdateUrlUpdateApkNameChange -> {
+                _state.update { it.copy(urlDownloadUpdateApk = event.url) }
             }
         }
     }
 
-    private fun onSaveRegisterAndLoginData(
-        deviceName: String,
-        serialNumber: String,
-        username: String,
-        password: String,
-    ) {
-        _registrationValidateState.update {
-            it.copy(
-                deviceName = deviceName,
-                serialNumber = serialNumber
-            )
-        }
-        _loginValidateState.update {
-            it.copy(
-                username = username,
-                password = password
-            )
-        }
-
+    private fun onSaveRegisterAndLoginData() {
+        val usernameResult = useCase.validateUsernameExecute(state.value.username)
+        val passwordResult = useCase.validatePasswordExecute(state.value.password)
         val deviceNameAndSerialNumberResult = useCase.validateRegistrationExecute(
             RegisterDevice(
-                deviceName = registrationValidateState.value.deviceName,
-                serialNumber = registrationValidateState.value.serialNumber,
-                macAddress = registrationValidateState.value.macAddress,
-                wifiLevelDevice = registrationValidateState.value.wifiLevelDevice,
-                latitude = registrationValidateState.value.latitude,
-                longitude = registrationValidateState.value.longitude,
-                totalSpaceDevice = registrationValidateState.value.totalSpaceDevice,
-                freeSpaceDevice = registrationValidateState.value.freeSpaceDevice,
-                uptime = registrationValidateState.value.uptime
+                deviceName = state.value.deviceName,
+                serialNumber = state.value.serialNumber,
+                macAddress = state.value.macAddress,
+                wifiLevelDevice = state.value.wifiLevelDevice,
+                latitude = state.value.latitude,
+                longitude = state.value.longitude,
+                totalSpaceDevice = state.value.totalSpaceDevice,
+                freeSpaceDevice = state.value.freeSpaceDevice,
+                uptime = state.value.uptime
             )
         )
-
-        val usernameResult = useCase.validateUsernameExecute(loginValidateState.value.username)
-        val passwordResult = useCase.validatePasswordExecute(loginValidateState.value.password)
 
         val hasError = listOf(
             deviceNameAndSerialNumberResult,
@@ -165,15 +159,10 @@ class AuthViewModel @Inject constructor(
             passwordResult
         ).any { !it.successfull }
 
-        _registrationValidateState.update {
+        _state.update {
             it.copy(
                 deviceNameError = deviceNameAndSerialNumberResult.errorMessage,
-                serialNumberError = deviceNameAndSerialNumberResult.errorMessage
-            )
-        }
-
-        _loginValidateState.update {
-            it.copy(
+                serialNumberError = deviceNameAndSerialNumberResult.errorMessage,
                 usernameError = usernameResult.errorMessage,
                 passwordError = passwordResult.errorMessage
             )
@@ -182,26 +171,35 @@ class AuthViewModel @Inject constructor(
         if (hasError) { return }
 
         viewModelScope.launch {
-            dataStore.setUsername(username)
-            dataStore.setSerialNumber(serialNumber)
-            validationEventChannel.send(ValidationEvent.SaveLoginRegisterSuccess)
+            launch {
+                dataStore.setDeviceName(state.value.deviceName)
+            }
+            launch {
+                dataStore.setUsername(state.value.username)
+            }
+            launch {
+                dataStore.setSerialNumber(state.value.serialNumber)
+            }
+            launch {
+                validationEventChannel.send(ValidationEvent.SaveLoginRegisterSuccess)
+            }
         }
     }
 
     private fun onSubmitRegister() {
-        val emailResult = useCase.validateUsernameExecute(loginValidateState.value.username)
-        val passwordResult = useCase.validatePasswordExecute(loginValidateState.value.password)
+        val emailResult = useCase.validateUsernameExecute(state.value.username)
+        val passwordResult = useCase.validatePasswordExecute(state.value.password)
         val registrationResult = useCase.validateRegistrationExecute(
             RegisterDevice(
-                deviceName = registrationValidateState.value.deviceName,
-                serialNumber = registrationValidateState.value.serialNumber,
-                macAddress = registrationValidateState.value.macAddress,
-                wifiLevelDevice = registrationValidateState.value.wifiLevelDevice,
-                latitude = registrationValidateState.value.latitude,
-                longitude = registrationValidateState.value.longitude,
-                totalSpaceDevice = registrationValidateState.value.totalSpaceDevice,
-                freeSpaceDevice = registrationValidateState.value.freeSpaceDevice,
-                uptime = registrationValidateState.value.uptime
+                deviceName = state.value.deviceName,
+                serialNumber = state.value.serialNumber,
+                macAddress = state.value.macAddress,
+                wifiLevelDevice = state.value.wifiLevelDevice,
+                latitude = state.value.latitude,
+                longitude = state.value.longitude,
+                totalSpaceDevice = state.value.totalSpaceDevice,
+                freeSpaceDevice = state.value.freeSpaceDevice,
+                uptime = state.value.uptime
             )
         )
 
@@ -211,14 +209,14 @@ class AuthViewModel @Inject constructor(
             registrationResult
         ).any { !it.successfull }
 
-        _loginValidateState.update {
+        _state.update {
             it.copy(
                 usernameError = emailResult.errorMessage,
                 passwordError = passwordResult.errorMessage
             )
         }
 
-        _registrationValidateState.update {
+        _state.update {
             it.copy(
                 deviceNameError = registrationResult.errorMessage,
                 serialNumberError = registrationResult.errorMessage,
@@ -232,11 +230,11 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    private fun setUrlSignage(input: UrlInputForm) = viewModelScope.launch {
-        val hostCheckResult = useCase.validateHostUrlExecute(input.hostUrl)
-        val webSocketCheckResult = useCase.validateWebSocketUrlExecute(input.urlWebSocket)
-        val idContentCheckResult = useCase.validateInputIdContentExecute(input.idContent)
-        val idDeviceCheckResult = useCase.validateInputIdDeviceExecute(input.idDevice)
+    private fun saveUrlSignage() {
+        val hostCheckResult = useCase.validateHostUrlExecute(state.value.hostUrl)
+        val webSocketCheckResult = useCase.validateWebSocketUrlExecute(state.value.hostWebSocketUrl)
+        val idContentCheckResult = useCase.validateInputIdContentExecute(state.value.idContent)
+        val idDeviceCheckResult = useCase.validateInputIdDeviceExecute(state.value.idDevice)
 
         val hasError = listOf(
             hostCheckResult,
@@ -254,22 +252,89 @@ class AuthViewModel @Inject constructor(
             )
         }
 
-        if (hasError) { return@launch }
+        if (hasError) { return }
 
-        dataStore.setUrlHostSignage(input.hostUrl)
-        dataStore.setWebSocketUrl(input.urlWebSocket)
-        dataStore.setIdContent(input.idContent)
-        dataStore.setIdDevice(input.idDevice)
+        viewModelScope.launch {
+            launch {
+                dataStore.setUrlHostSignage(state.value.hostUrl)
+            }
+            launch {
+                dataStore.setWebSocketUrl(state.value.hostWebSocketUrl)
+            }
+            launch {
+                dataStore.setIdContent(state.value.idContent)
+            }
+            launch {
+                dataStore.setIdDevice(state.value.idDevice)
+            }
+            launch {
+                validationEventChannel.send(ValidationEvent.SaveUrlInputSuccess)
+            }
+        }
+    }
 
-        validationEventChannel.send(ValidationEvent.SaveUrlInputSuccess)
+    init {
+        usernameDS.onEach { data ->
+            _state.update {
+                it.copy(username = data)
+            }
+        }.launchIn(viewModelScope)
+
+        deviceNameDS.onEach { data ->
+            _state.update {
+                it.copy(deviceName = data)
+            }
+        }.launchIn(viewModelScope)
+
+        urlHostSignageDS.onEach { data ->
+            _state.update {
+                it.copy(hostUrl = data)
+            }
+        }.launchIn(viewModelScope)
+
+        webSocketUrlDS.onEach { data ->
+            _state.update {
+                it.copy(hostWebSocketUrl = data)
+            }
+        }.launchIn(viewModelScope)
+
+        idDeviceDS.onEach { data ->
+            _state.update {
+                it.copy(idDevice = data)
+            }
+        }.launchIn(viewModelScope)
+
+        idContentDS.onEach { data ->
+            _state.update {
+                it.copy(idContent = data)
+            }
+        }.launchIn(viewModelScope)
+
+        screenSaverIsActiveOrNotDS.onEach { data ->
+            _state.update {
+                it.copy(screenSaverIsActiveOrNot = data)
+            }
+        }.launchIn(viewModelScope)
+
+        urlDownloadUpdateApkDS.onEach { data ->
+            _state.update {
+                it.copy(urlDownloadUpdateApk = data)
+            }
+        }.launchIn(viewModelScope)
+
+        delayContentDS.onEach { data ->
+            _state.update {
+                it.copy(delayContent = data)
+            }
+        }.launchIn(viewModelScope)
     }
 }
 
 sealed class ValidationEvent {
     data object RegisterSuccess : ValidationEvent()
-    data object SaveLoginRegisterSuccess: ValidationEvent()
-    data object SaveUrlInputSuccess: ValidationEvent()
-    data object SaveDelayContentSuccess: ValidationEvent()
-    data object SaveUrlUpdateApkSuccess: ValidationEvent()
+    data object SaveLoginRegisterSuccess : ValidationEvent()
+    data object SaveUrlInputSuccess : ValidationEvent()
+    data object SaveDelayContentSuccess : ValidationEvent()
+    data object SaveUrlUpdateApkSuccess : ValidationEvent()
     data class SwitchScreenSaverOnClick(val isChecked: Boolean) : ValidationEvent()
 }

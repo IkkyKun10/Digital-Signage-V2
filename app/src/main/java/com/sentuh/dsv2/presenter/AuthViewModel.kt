@@ -12,6 +12,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -274,55 +275,73 @@ class AuthViewModel @Inject constructor(
     }
 
     init {
-        usernameDS.onEach { data ->
+        usernameDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(username = data)
             }
         }.launchIn(viewModelScope)
 
-        deviceNameDS.onEach { data ->
+        deviceNameDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(deviceName = data)
             }
         }.launchIn(viewModelScope)
 
-        urlHostSignageDS.onEach { data ->
+        urlHostSignageDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(hostUrl = data)
             }
         }.launchIn(viewModelScope)
 
-        webSocketUrlDS.onEach { data ->
+        webSocketUrlDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(hostWebSocketUrl = data)
             }
         }.launchIn(viewModelScope)
 
-        idDeviceDS.onEach { data ->
+        idDeviceDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(idDevice = data)
             }
         }.launchIn(viewModelScope)
 
-        idContentDS.onEach { data ->
+        idContentDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(idContent = data)
             }
         }.launchIn(viewModelScope)
 
-        screenSaverIsActiveOrNotDS.onEach { data ->
+        screenSaverIsActiveOrNotDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(screenSaverIsActiveOrNot = data)
             }
         }.launchIn(viewModelScope)
 
-        urlDownloadUpdateApkDS.onEach { data ->
+        urlDownloadUpdateApkDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(urlDownloadUpdateApk = data)
             }
         }.launchIn(viewModelScope)
 
-        delayContentDS.onEach { data ->
+        delayContentDS
+            .distinctUntilChanged()
+            .onEach { data ->
             _state.update {
                 it.copy(delayContent = data)
             }

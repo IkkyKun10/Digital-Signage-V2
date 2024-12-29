@@ -2,4 +2,18 @@
     <string name="app_name">DSV2</string>
     <string name="update_confirm_title">Konfirmasi Update Aplikasi</string>
     <string name="update_confirm_desc">Apakah anda yakin ingin mengupdate aplikasi?</string>
+    <string name="serial_number">Serial Number</string>
+    <string name="device_name">Device Name</string>
+    <string name="password">Password</string>
+    <string name="username">Username</string>
+    <string name="web_socket">Web Socket</string>
+    <string name="id_device">Id Device</string>
+    <string name="id_content">Id Content</string>
+    <string name="host_url">Host URL</string>
+    <string name="delay_cms">Delay CMS</string>
+    <string name="cms_screensaver">CMS Screensaver</string>
+    <string name="cms_config">CMS Config</string>
+    <string name="update_aplikasi">Update Aplikasi</string>
+    <string name="register">Register</string>
+    <string name="save">Save</string>
 </resources>

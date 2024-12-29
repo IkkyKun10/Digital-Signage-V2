@@ -90,7 +90,7 @@ fun SettingScreen(
         Spacer(Modifier.height(16.dp))
 
         Text(
-            text = "CMS Config",
+            text = stringResource(R.string.cms_config),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
@@ -107,7 +107,7 @@ fun SettingScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "CMS Screensaver",
+                text = stringResource(R.string.cms_screensaver),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -141,7 +141,7 @@ fun SettingScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Delay CMS",
+                text = stringResource(R.string.delay_cms),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -212,7 +212,7 @@ fun SettingScreen(
         )
 
         Text(
-            text = "Host URL",
+            text = stringResource(R.string.host_url),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -259,7 +259,7 @@ fun SettingScreen(
                     .weight(1f)
             ) {
                 Text(
-                    text = "Id Content",
+                    text = stringResource(R.string.id_content),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
@@ -303,7 +303,7 @@ fun SettingScreen(
                     .weight(1f)
             ) {
                 Text(
-                    text = "Id Device",
+                    text = stringResource(R.string.id_device),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                 )
@@ -342,7 +342,7 @@ fun SettingScreen(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Web Socket",
+            text = stringResource(R.string.web_socket),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -412,7 +412,7 @@ fun SettingScreen(
         )
 
         Text(
-            text = "Username",
+            text = stringResource(R.string.username),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -426,7 +426,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "Username",
+                    text = stringResource(R.string.username),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -457,7 +457,7 @@ fun SettingScreen(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Password",
+            text = stringResource(R.string.password),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -471,7 +471,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "Password",
+                    text = stringResource(R.string.password),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -519,7 +519,7 @@ fun SettingScreen(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Device Name",
+            text = stringResource(R.string.device_name),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -534,7 +534,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "Device Name",
+                    text = stringResource(R.string.device_name),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -564,7 +564,7 @@ fun SettingScreen(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Serial Number",
+            text = stringResource(R.string.serial_number),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -578,7 +578,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "Serial Number",
+                    text = stringResource(R.string.serial_number),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -615,7 +615,7 @@ fun SettingScreen(
                 .fillMaxWidth()
         ) {
             Text(
-                text = "Save",
+                text = stringResource(R.string.save),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -633,7 +633,7 @@ fun SettingScreen(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "Update Aplikasi",
+            text = stringResource(R.string.update_aplikasi),
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier
@@ -697,7 +697,7 @@ fun SettingScreen(
                 .fillMaxWidth()
         ) {
             Text(
-                text = "Register",
+                text = stringResource(R.string.register),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -722,7 +722,7 @@ fun SettingScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Update Aplikasi",
+                text = stringResource(R.string.update_aplikasi),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier

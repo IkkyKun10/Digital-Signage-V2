@@ -1,9 +1,12 @@
 package com.sentuh.dsv2.domain.use_case.validate
 
+import dagger.hilt.android.scopes.ViewModelScoped
+
 /**
  * @author riezky maisyar
  */
 
+@ViewModelScoped
 class ValidateInputIdDevice {
 
     fun execute(idDevice: String): ValidationResult {

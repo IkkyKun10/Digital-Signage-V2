@@ -1,5 +1,8 @@
 package com.sentuh.dsv2.data.remote.model
 
+import com.sentuh.dsv2.data.local.entity.model.LoginEntity
+import com.sentuh.dsv2.data.local.entity.model.RoleEntity
+import com.sentuh.dsv2.data.local.entity.model.UserEntity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -21,7 +24,14 @@ data class LoginDto(
 
     @SerialName("token")
     val token: String? = null
-)
+) {
+    fun toEntity() : LoginEntity = LoginEntity(
+        message = message,
+        user = user?.toEntity(),
+        status = status,
+        token = token,
+    )
+}
 
 @Serializable
 data class User(
@@ -79,7 +89,30 @@ data class User(
 
     @SerialName("status")
     val status: String? = null
-)
+) {
+    fun toEntity() : UserEntity {
+        return UserEntity(
+            role = role?.toEntity(),
+            companyId = companyId,
+            divisiId = divisiId,
+            groupName = groupName,
+            createdAt = createdAt,
+            avatar = avatar,
+            updatedAt = updatedAt,
+            roleAkses = roleAkses,
+            roleId = roleId,
+            groupId = groupId,
+            companyName = companyName,
+            name = name,
+            statusUser = statusUser,
+            id = id,
+            email = email,
+            username = username,
+            cityId = cityId,
+            status = status,
+        )
+    }
+}
 
 @Serializable
 data class Role(
@@ -92,4 +125,10 @@ data class Role(
 
     @SerialName("guard_name")
     val guardName: String? = null
-)
+) {
+    fun toEntity() : RoleEntity = RoleEntity(
+        name = name,
+        id = id,
+        guardName = guardName
+    )
+}

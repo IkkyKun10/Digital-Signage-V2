@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
  */
 
 @Serializable
-data class RegisterDevice(
+data class FormRegisterDevice(
     val deviceName: String,
     val serialNumber: String,
     val macAddress: String,

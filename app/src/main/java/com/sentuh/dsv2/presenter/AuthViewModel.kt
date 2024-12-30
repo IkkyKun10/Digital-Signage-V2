@@ -3,9 +3,10 @@ package com.sentuh.dsv2.presenter
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
-import com.sentuh.dsv2.domain.model.RegisterDevice
+import com.sentuh.dsv2.domain.model.FormRegisterDevice
 import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
 import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
+import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.state.DataSettingState
 import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,7 +47,7 @@ class AuthViewModel @Inject constructor(
     private val _errorMessageState = MutableStateFlow(ErrorMessageState())
     val errorMessageState = _errorMessageState.asStateFlow()
 
-    private val validationEventChannel = Channel<ValidationEvent>()
+    private val validationEventChannel = Channel<AuthValidationEvent>()
     val validationEvents = validationEventChannel.receiveAsFlow()
 
     fun onAction(event: SettingFormEvent) {
@@ -58,7 +59,7 @@ class AuthViewModel @Inject constructor(
             is SettingFormEvent.OnClickSwitchBtn -> {
                 _state.update { it.copy(screenSaverIsActiveOrNot = event.isChecked) }
                 viewModelScope.launch {
-                    validationEventChannel.send(ValidationEvent.SwitchScreenSaverOnClick(event.isChecked))
+                    validationEventChannel.send(AuthValidationEvent.SwitchScreenSaverOnClick(event.isChecked))
                 }
             }
 
@@ -73,7 +74,7 @@ class AuthViewModel @Inject constructor(
                     }
 
                     launch {
-                        validationEventChannel.send(ValidationEvent.SaveDelayContentSuccess)
+                        validationEventChannel.send(AuthValidationEvent.SaveDelayContentSuccess)
                     }
                 }
             }
@@ -85,7 +86,7 @@ class AuthViewModel @Inject constructor(
             is SettingFormEvent.OnUpdateUrlUpdateApk -> {
                 viewModelScope.launch {
                     dataStore.setUrlDownloadUpdateApk(state.value.urlDownloadUpdateApk)
-                    validationEventChannel.send(ValidationEvent.SaveUrlUpdateApkSuccess)
+                    validationEventChannel.send(AuthValidationEvent.SaveUrlUpdateApkSuccess)
                 }
             }
 
@@ -141,7 +142,7 @@ class AuthViewModel @Inject constructor(
         val usernameResult = useCase.validateUsernameExecute(state.value.username)
         val passwordResult = useCase.validatePasswordExecute(state.value.password)
         val deviceNameAndSerialNumberResult = useCase.validateRegistrationExecute(
-            RegisterDevice(
+            FormRegisterDevice(
                 deviceName = state.value.deviceName,
                 serialNumber = state.value.serialNumber,
                 macAddress = state.value.macAddress,
@@ -182,7 +183,7 @@ class AuthViewModel @Inject constructor(
                 dataStore.setSerialNumber(state.value.serialNumber)
             }
             launch {
-                validationEventChannel.send(ValidationEvent.SaveLoginRegisterSuccess)
+                validationEventChannel.send(AuthValidationEvent.SaveLoginRegisterSuccess)
             }
         }
     }
@@ -191,7 +192,7 @@ class AuthViewModel @Inject constructor(
         val emailResult = useCase.validateUsernameExecute(state.value.username)
         val passwordResult = useCase.validatePasswordExecute(state.value.password)
         val registrationResult = useCase.validateRegistrationExecute(
-            RegisterDevice(
+            FormRegisterDevice(
                 deviceName = state.value.deviceName,
                 serialNumber = state.value.serialNumber,
                 macAddress = state.value.macAddress,
@@ -227,7 +228,7 @@ class AuthViewModel @Inject constructor(
         if (hasError) { return }
 
         viewModelScope.launch {
-            validationEventChannel.send(ValidationEvent.RegisterSuccess)
+            validationEventChannel.send(AuthValidationEvent.RegisterSuccess)
         }
     }
 
@@ -269,7 +270,7 @@ class AuthViewModel @Inject constructor(
                 dataStore.setIdDevice(state.value.idDevice)
             }
             launch {
-                validationEventChannel.send(ValidationEvent.SaveUrlInputSuccess)
+                validationEventChannel.send(AuthValidationEvent.SaveUrlInputSuccess)
             }
         }
     }
@@ -347,13 +348,4 @@ class AuthViewModel @Inject constructor(
             }
         }.launchIn(viewModelScope)
     }
-}
-
-sealed class ValidationEvent {
-    data object RegisterSuccess : ValidationEvent()
-    data object SaveLoginRegisterSuccess : ValidationEvent()
-    data object SaveUrlInputSuccess : ValidationEvent()
-    data object SaveDelayContentSuccess : ValidationEvent()
-    data object SaveUrlUpdateApkSuccess : ValidationEvent()
-    data class SwitchScreenSaverOnClick(val isChecked: Boolean) : ValidationEvent()
 }

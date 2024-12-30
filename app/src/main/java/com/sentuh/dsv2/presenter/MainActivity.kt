@@ -28,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import com.sentuh.dsv2.presenter.route.Route
 import com.sentuh.dsv2.presenter.ui.component.ContentScreen
 import com.sentuh.dsv2.presenter.ui.component.SettingScreen
+import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -91,7 +92,7 @@ class MainActivity : ComponentActivity() {
                             LaunchedEffect(key1 = Unit) {
                                 authViewModel.validationEvents.collect { event ->
                                     when (event) {
-                                        ValidationEvent.RegisterSuccess -> {
+                                        AuthValidationEvent.RegisterSuccess -> {
                                             Toast.makeText(
                                                 context,
                                                 "Register Berhasil",
@@ -106,7 +107,7 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
 
-                                        ValidationEvent.SaveDelayContentSuccess -> {
+                                        AuthValidationEvent.SaveDelayContentSuccess -> {
                                             Toast.makeText(
                                                 context,
                                                 "Content delay saved!",
@@ -114,7 +115,7 @@ class MainActivity : ComponentActivity() {
                                             ).show()
                                         }
 
-                                        ValidationEvent.SaveLoginRegisterSuccess -> {
+                                        AuthValidationEvent.SaveLoginRegisterSuccess -> {
                                             Toast.makeText(
                                                 context,
                                                 "Saved!",
@@ -122,11 +123,11 @@ class MainActivity : ComponentActivity() {
                                             ).show()
                                         }
 
-                                        ValidationEvent.SaveUrlInputSuccess -> {
+                                        AuthValidationEvent.SaveUrlInputSuccess -> {
                                             Toast.makeText(context, "Url Saved!", Toast.LENGTH_SHORT).show()
                                         }
 
-                                        ValidationEvent.SaveUrlUpdateApkSuccess -> {
+                                        AuthValidationEvent.SaveUrlUpdateApkSuccess -> {
                                             Toast.makeText(
                                                 context,
                                                 "Url update saved!",
@@ -134,7 +135,7 @@ class MainActivity : ComponentActivity() {
                                             ).show()
                                         }
 
-                                        is ValidationEvent.SwitchScreenSaverOnClick -> {
+                                        is AuthValidationEvent.SwitchScreenSaverOnClick -> {
                                             Toast.makeText(
                                                 context,
                                                 "Screen saver is ${event.isChecked}",

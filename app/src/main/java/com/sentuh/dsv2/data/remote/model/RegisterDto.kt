@@ -64,7 +64,6 @@ data class RegisterDto(
             lastStartup = device?.lastStartup,
         )
     }
-
 }
 
 @Serializable

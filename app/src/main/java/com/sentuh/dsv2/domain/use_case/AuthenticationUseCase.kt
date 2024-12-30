@@ -1,6 +1,6 @@
 package com.sentuh.dsv2.domain.use_case
 
-import com.sentuh.dsv2.domain.model.RegisterDevice
+import com.sentuh.dsv2.domain.model.FormRegisterDevice
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import com.sentuh.dsv2.domain.use_case.validate.ValidateHostUrl
 import com.sentuh.dsv2.domain.use_case.validate.ValidateInputIdContent
@@ -10,12 +10,13 @@ import com.sentuh.dsv2.domain.use_case.validate.ValidateRegistration
 import com.sentuh.dsv2.domain.use_case.validate.ValidateUsernameOrEmail
 import com.sentuh.dsv2.domain.use_case.validate.ValidateWebSocketUrl
 import com.sentuh.dsv2.domain.use_case.validate.ValidationResult
+import javax.inject.Inject
 
 /**
  * @author riezky maisyar
  */
 
-class AuthenticationUseCase(
+class AuthenticationUseCase @Inject constructor (
     private val repository: DSignageRepository,
     private val validateUsername: ValidateUsernameOrEmail,
     private val validatePassword: ValidatePassword,
@@ -34,7 +35,7 @@ class AuthenticationUseCase(
         return validatePassword.execute(password)
     }
 
-    fun validateRegistrationExecute(data: RegisterDevice) : ValidationResult {
+    fun validateRegistrationExecute(data: FormRegisterDevice) : ValidationResult {
         return validateRegistration.execute(data)
     }
 

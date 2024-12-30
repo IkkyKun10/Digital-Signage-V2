@@ -2,16 +2,9 @@ package com.sentuh.dsv2.di
 
 import android.content.Context
 import com.sentuh.dsv2.data.local.data_store.DSignageDataStoreImpl
+import com.sentuh.dsv2.data.remote.api.ApiClient
+import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
-import com.sentuh.dsv2.domain.repository.DSignageRepository
-import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
-import com.sentuh.dsv2.domain.use_case.validate.ValidateHostUrl
-import com.sentuh.dsv2.domain.use_case.validate.ValidateInputIdContent
-import com.sentuh.dsv2.domain.use_case.validate.ValidateInputIdDevice
-import com.sentuh.dsv2.domain.use_case.validate.ValidatePassword
-import com.sentuh.dsv2.domain.use_case.validate.ValidateRegistration
-import com.sentuh.dsv2.domain.use_case.validate.ValidateUsernameOrEmail
-import com.sentuh.dsv2.domain.use_case.validate.ValidateWebSocketUrl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,6 +16,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.resources.Resources
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
 import io.ktor.serialization.kotlinx.json.json
@@ -43,6 +37,7 @@ object AppModule {
     @Singleton
     fun provideHttpClient(): HttpClient {
         return HttpClient(OkHttp) {
+            install(Resources)
             install(ContentNegotiation) {
                 json(Json {
                     prettyPrint = true
@@ -69,25 +64,13 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideAuthUseCase(
-        dsSignageRepository: DSignageRepository,
-        validateUsernameOrEmail: ValidateUsernameOrEmail,
-        validatePassword: ValidatePassword,
-        validateRegistration: ValidateRegistration,
-        validateHostUrl: ValidateHostUrl,
-        validateWebSocketUrl: ValidateWebSocketUrl,
-        validateInputIdDevice: ValidateInputIdDevice,
-        validateInputIdContent: ValidateInputIdContent,
-    ): AuthenticationUseCase {
-        return AuthenticationUseCase(
-            repository = dsSignageRepository,
-            validateUsername = validateUsernameOrEmail,
-            validatePassword = validatePassword,
-            validateRegistration = validateRegistration,
-            validateHostUrl = validateHostUrl,
-            validateWebSocketUrl = validateWebSocketUrl,
-            validateInputIdDevice = validateInputIdDevice,
-            validateInputIdContent = validateInputIdContent,
-        )
+    fun provideApiClient(httpClient: HttpClient) : ApiClient {
+        return ApiClient(httpClient)
+    }
+
+    @Provides
+    @Singleton
+    fun provideWebSocketDataSource(httpClient: HttpClient) : WebSocketDataSource {
+        return WebSocketDataSource(httpClient)
     }
 }

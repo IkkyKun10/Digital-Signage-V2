@@ -1,11 +1,13 @@
 package com.sentuh.dsv2.domain.use_case.validate
 
 import android.util.Patterns
+import dagger.hilt.android.scopes.ViewModelScoped
 
 /**
  * @author riezky maisyar
  */
 
+@ViewModelScoped
 class ValidateUsernameOrEmail {
 
     fun execute(usernameOrEmail: String): ValidationResult {

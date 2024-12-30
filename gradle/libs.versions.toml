@@ -83,6 +83,7 @@ ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "k
 ktor-client-content = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktorClientCore" }
 ktor-client-serialization = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktorClientCore" }
 ktor-web-sockets = { module = "io.ktor:ktor-client-websockets", version.ref = "ktorClientCore" }
+ktor-resource = { module = "io.ktor:ktor-client-resources", version.ref = "ktorClientCore"}
 
 accompanist-systemuicontroller = { module = "com.google.accompanist:accompanist-systemuicontroller", version.ref = "accompanistSystemuicontroller" }
 androidx-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "foundation" }
@@ -122,7 +123,8 @@ ktor-client = [
     "ktor-client-logging",
     "ktor-client-okhttp",
     "ktor-client-serialization",
-    "ktor-web-sockets"
+    "ktor-web-sockets",
+    "ktor-resource"
 ]
 
 [plugins]

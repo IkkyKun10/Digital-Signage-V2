@@ -1,14 +1,16 @@
 package com.sentuh.dsv2.domain.use_case.validate
 
-import com.sentuh.dsv2.domain.model.RegisterDevice
+import com.sentuh.dsv2.domain.model.FormRegisterDevice
+import dagger.hilt.android.scopes.ViewModelScoped
 
 /**
  * @author riezky maisyar
  */
 
+@ViewModelScoped
 class ValidateRegistration {
 
-    fun execute(data: RegisterDevice) : ValidationResult {
+    fun execute(data: FormRegisterDevice) : ValidationResult {
         when {
             data.deviceName.isBlank() -> {
                 return ValidationResult(

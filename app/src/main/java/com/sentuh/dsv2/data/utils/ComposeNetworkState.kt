@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
  */
 
 @Composable
-fun <T> Resource<T>.OnSuccess(block: @Composable (T?) -> Unit) {
+fun <T, U> Resource<T, U>.OnSuccess(block: @Composable (T?) -> Unit) {
     when (val state = this) {
         is Resource.Success -> block.invoke(state.data)
         else -> Unit
@@ -15,7 +15,7 @@ fun <T> Resource<T>.OnSuccess(block: @Composable (T?) -> Unit) {
 }
 
 @Composable
-fun <T> Resource<T>.OnError(block: @Composable (ErrorType, String?) -> Unit) {
+fun <T, U> Resource<T, U>.OnError(block: @Composable (ErrorType, String?) -> Unit) {
     when (val state = this) {
         is Resource.Error -> block.invoke(state.statusCode, state.message)
         else -> Unit
@@ -23,7 +23,7 @@ fun <T> Resource<T>.OnError(block: @Composable (ErrorType, String?) -> Unit) {
 }
 
 @Composable
-fun <T> Resource<T>.OnLoading(block: @Composable () -> Unit) {
+fun <T, U> Resource<T, U>.OnLoading(block: @Composable () -> Unit) {
     when (this) {
         is Resource.Loading -> block.invoke()
         else -> Unit

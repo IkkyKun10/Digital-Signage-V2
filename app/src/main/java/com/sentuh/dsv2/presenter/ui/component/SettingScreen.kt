@@ -196,7 +196,7 @@ fun SettingScreen(
                 .fillMaxWidth()
         ) {
             Text(
-                text = "Save",
+                text = stringResource(R.string.save),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier

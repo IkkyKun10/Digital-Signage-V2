@@ -1,9 +1,14 @@
 package com.sentuh.dsv2.presenter.ui.component
 
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.sentuh.dsv2.presenter.ui.component.item.CorouselItem
+import com.sentuh.dsv2.presenter.utils.carouselTransition
 
 /**
  * @author riezky maisyar
@@ -13,5 +18,30 @@ import androidx.compose.ui.text.style.TextAlign
 fun ContentScreen(
     modifier: Modifier = Modifier
 ) {
-    Text(text = "Blank", textAlign = TextAlign.Center)
+    val listImage = remember {
+        listOf(
+            "https://w0.peakpx.com/wallpaper/471/983/HD-wallpaper-anime-anime-girls-digital-art-artwork-portrait-display-vertical-2d-arutera.jpg",
+            "https://i.pinimg.com/originals/85/27/f1/8527f12e83003488efc5de0ac1d7ab09.jpg",
+            "https://s1.zerochan.net/Ganyu.600.3905728.jpg",
+            "https://c4.wallpaperflare.com/wallpaper/357/192/10/anime-girls-digital-art-artwork-2d-portrait-display-hd-wallpaper-preview.jpg"
+        )
+    }
+
+    val pagerState = rememberPagerState {
+        listImage.size
+    }
+
+    HorizontalPager(
+        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+        modifier = modifier,
+        state = pagerState,
+        pageSpacing = 16.dp
+    ) { index: Int ->
+        val image = listImage[index]
+        CorouselItem(
+            modifier = modifier
+                .carouselTransition(index, pagerState),
+            urlImage = image
+        )
+    }
 }

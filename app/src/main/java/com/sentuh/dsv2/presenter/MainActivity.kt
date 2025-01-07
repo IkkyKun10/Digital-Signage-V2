@@ -92,21 +92,6 @@ class MainActivity : ComponentActivity() {
                             LaunchedEffect(key1 = Unit) {
                                 authViewModel.validationEvents.collect { event ->
                                     when (event) {
-                                        AuthValidationEvent.RegisterSuccess -> {
-                                            Toast.makeText(
-                                                context,
-                                                "Register Berhasil",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-
-                                            delay(1.seconds)
-                                            navController.navigate(Route.Home) {
-                                                popUpTo(Route.Home) {
-                                                    inclusive = true
-                                                }
-                                            }
-                                        }
-
                                         AuthValidationEvent.SaveDelayContentSuccess -> {
                                             Toast.makeText(
                                                 context,
@@ -141,6 +126,37 @@ class MainActivity : ComponentActivity() {
                                                 "Screen saver is ${event.isChecked}",
                                                 Toast.LENGTH_SHORT
                                             ).show()
+                                        }
+
+                                        is AuthValidationEvent.LoginFailed -> {
+                                            Toast.makeText(
+                                                context,
+                                                event.msg,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+
+                                        is AuthValidationEvent.RegisterFailed -> {
+                                            Toast.makeText(
+                                                context,
+                                                event.msg,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+
+                                        is AuthValidationEvent.RegisterSuccess -> {
+                                            Toast.makeText(
+                                                context,
+                                                event.msg,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+
+                                            delay(1.seconds)
+                                            navController.navigate(Route.Home) {
+                                                popUpTo(Route.Home) {
+                                                    inclusive = true
+                                                }
+                                            }
                                         }
                                     }
                                 }

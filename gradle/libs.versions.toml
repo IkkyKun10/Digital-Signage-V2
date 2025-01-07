@@ -39,6 +39,7 @@ foundation = "1.7.6"
 cameraCore = "1.4.1"
 composeWebview = "0.33.6"
 constraintlayoutCompose = "1.1.0"
+pusher = "2.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -113,6 +114,7 @@ compiler-hilt = { group = "com.google.dagger", name = "hilt-compiler", version.r
 datastore = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-ver" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing-core-version" }
+pusher-android = { module = 'com.pusher:pusher-java-client', version.ref = "pusher" }
 
 [bundles]
 ktor-client = [

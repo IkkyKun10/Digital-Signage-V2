@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.ir.backend.js.compile
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -128,6 +129,9 @@ dependencies {
     // Hilt
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
+
+    //Pusher
+    compileOnly(libs.pusher.android)
 }
 
 object Versioning {

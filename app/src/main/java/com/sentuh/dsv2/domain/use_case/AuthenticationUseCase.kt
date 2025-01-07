@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.domain.use_case
 
+import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import com.sentuh.dsv2.domain.use_case.validate.ValidateHostUrl
@@ -54,4 +55,11 @@ class AuthenticationUseCase @Inject constructor (
     fun validateInputIdContentExecute(idContent: String) : ValidationResult {
         return validateInputIdContent.execute(idContent)
     }
+
+    fun loginUser(hostUrl: String, username: String, password: String) =
+        repository.login(hostUrl, username, password)
+
+    fun registerDsPlayer(hostUrl: String, registerPayload: RegisterPayload) =
+        repository.registerDevice(hostUrl, registerPayload)
+
 }

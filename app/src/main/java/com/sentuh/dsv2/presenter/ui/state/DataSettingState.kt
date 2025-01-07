@@ -22,5 +22,6 @@ data class DataSettingState(
     val username: String = "",
     val password: String = "",
     val usernameError: String? = null,
-    val passwordError: String? = null
+    val passwordError: String? = null,
+    val isLoading: Boolean = false
 )

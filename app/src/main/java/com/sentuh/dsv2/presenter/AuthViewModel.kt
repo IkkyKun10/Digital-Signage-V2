@@ -1,7 +1,20 @@
 package com.sentuh.dsv2.presenter
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Context.WIFI_SERVICE
+import android.net.ConnectivityManager
+import android.net.LinkAddress
+import android.net.wifi.WifiManager
+import android.os.Environment
+import android.os.StatFs
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.pusher.client.Pusher
+import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
 import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
@@ -10,16 +23,21 @@ import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.state.DataSettingState
 import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.net.Inet4Address
 import javax.inject.Inject
+import kotlin.math.roundToLong
 
 /**
  * @author riezky maisyar
@@ -28,7 +46,8 @@ import javax.inject.Inject
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val useCase: AuthenticationUseCase,
-    private val dataStore: DSignageDataStore
+    private val dataStore: DSignageDataStore,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val deviceNameDS = dataStore.deviceName
@@ -191,6 +210,7 @@ class AuthViewModel @Inject constructor(
     private fun onSubmitRegister() {
         val emailResult = useCase.validateUsernameExecute(state.value.username)
         val passwordResult = useCase.validatePasswordExecute(state.value.password)
+        val hostUrlResult = useCase.validateHostUrlExecute(state.value.hostUrl)
         val registrationResult = useCase.validateRegistrationExecute(
             FormRegisterDevice(
                 deviceName = state.value.deviceName,
@@ -208,7 +228,8 @@ class AuthViewModel @Inject constructor(
         val hasError = listOf(
             emailResult,
             passwordResult,
-            registrationResult
+            registrationResult,
+            hostUrlResult
         ).any { !it.successfull }
 
         _state.update {
@@ -225,21 +246,31 @@ class AuthViewModel @Inject constructor(
             )
         }
 
+        _errorMessageState.update {
+            it.copy(
+                hostUrlErrorMessage = hostUrlResult.errorMessage
+            )
+        }
+
         if (hasError) { return }
 
         viewModelScope.launch {
-            validationEventChannel.send(AuthValidationEvent.RegisterSuccess)
+            loginUser(
+                hostUrl = state.value.hostUrl,
+                username = state.value.username,
+                password = state.value.password
+            )
         }
     }
 
     private fun saveUrlSignage() {
-        val hostCheckResult = useCase.validateHostUrlExecute(state.value.hostUrl)
+        val hostUrlResult = useCase.validateHostUrlExecute(state.value.hostUrl)
         val webSocketCheckResult = useCase.validateWebSocketUrlExecute(state.value.hostWebSocketUrl)
         val idContentCheckResult = useCase.validateInputIdContentExecute(state.value.idContent)
         val idDeviceCheckResult = useCase.validateInputIdDeviceExecute(state.value.idDevice)
 
         val hasError = listOf(
-            hostCheckResult,
+            hostUrlResult,
             webSocketCheckResult,
             idContentCheckResult,
             idDeviceCheckResult
@@ -247,7 +278,7 @@ class AuthViewModel @Inject constructor(
 
         _errorMessageState.update {
             it.copy(
-                hostUrlErrorMessage = hostCheckResult.errorMessage,
+                hostUrlErrorMessage = hostUrlResult.errorMessage,
                 urlWebSocketErrorMessage = webSocketCheckResult.errorMessage,
                 idContentErrorMessage = idContentCheckResult.errorMessage,
                 idDeviceErrorMessage = idDeviceCheckResult.errorMessage
@@ -275,77 +306,218 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    private suspend fun loginUser(hostUrl: String, username: String, password: String) {
+        useCase.loginUser(hostUrl, username, password).collectLatest { result ->
+            result
+                .onLoading {
+                    _state.update { it.copy(isLoading = true) }
+                }
+                .onSuccess {
+                    Log.d("AuthViewModel", "loginDsPlayer => $it")
+                    dataStore.setToken(it?.token.toString())
+                    registerDsPlayer(hostUrl)
+                }.onFailure { _, msg, _ ->
+                    _state.update { it.copy(isLoading = false) }
+                    Log.e("AuthViewModel", "ErrorLoginDsPlayer => $msg")
+                    validationEventChannel.send(
+                        AuthValidationEvent.LoginFailed(msg.toString())
+                    )
+                }
+        }
+    }
+
+    private suspend fun registerDsPlayer(hostUrl: String) {
+        val ipAddress = getIpAddress(context)
+        val macAddress = getMacAddress()
+        val wifiLevelDevice = getWifiSignalLevel(context)
+        val totalSpaceDevice = formatSize(getTotalInternalStorageSize())
+        val freeSpaceDevice = formatSize(getFreeInternalStorageSize())
+        val uptime = getDeviceUptime()
+        val deviceBoardId = getDeviceBoardId(context)
+
+        val registerPayload = RegisterPayload(
+            deviceCode = deviceBoardId,
+            deviceName = state.value.deviceName,
+            macAddress = macAddress.toString(),
+            wifiLevel = wifiLevelDevice.toString(),
+            snDevice = state.value.serialNumber,
+            latitude = "192",
+            longitude = "192",
+            totalSpace = totalSpaceDevice,
+            freeSpace = freeSpaceDevice,
+            uptime = uptime
+        )
+
+        useCase.registerDsPlayer(hostUrl, registerPayload).collectLatest { result ->
+            result
+                .onSuccess { dataRegister ->
+                    _state.update { it.copy(isLoading = false) }
+                    Log.d(TAG, "registerDsPlayer => $dataRegister")
+                    validationEventChannel.send(
+                        AuthValidationEvent.RegisterSuccess(dataRegister?.message.toString())
+                    )
+                }
+                .onFailure { _, msg, _ ->
+                    _state.update { it.copy(isLoading = false) }
+                    Log.e(TAG, "ErrorRegisterDsPlayer => $msg")
+                    validationEventChannel.send(
+                        AuthValidationEvent.RegisterFailed(msg.toString())
+                    )
+                }
+        }
+    }
+
+    private fun getIpAddress(context: Context): String {
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val alternativeIpAddress = connectivityManager
+            .getLinkProperties(connectivityManager.activeNetwork)
+            ?.linkAddresses
+            ?.get(0)
+            ?.address
+            ?.hostAddress
+
+        val ip4Address = connectivityManager.getLinkProperties(connectivityManager.activeNetwork)
+            ?.linkAddresses
+            ?.map(LinkAddress::getAddress)
+            ?.firstOrNull { it is Inet4Address }
+            ?.hostAddress
+
+        Log.i("TAG", "getIPAddress: $alternativeIpAddress")
+        Log.i("TAG", "getIP4Address: $ip4Address")
+
+        return ip4Address.toString()
+    }
+
+    private fun getWifiSignalLevel(context: Context): Int {
+        // Mendapatkan instance dari WifiManager
+        val wifiManager = context.getSystemService(WIFI_SERVICE) as WifiManager
+        val wifiInfo = wifiManager.connectionInfo
+
+        // Mendapatkan level sinyal WiFi (dBm)
+        val level = WifiManager.calculateSignalLevel(wifiInfo.rssi, 5)
+        val rssi = wifiInfo.rssi
+
+        return level
+    }
+
+    @SuppressLint("HardwareIds")
+    private fun getDeviceBoardId(context: Context): String {
+        val id = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
+        return id
+    }
+
+    private fun getMacAddress(): String? {
+        try {
+            val process = Runtime.getRuntime().exec("cat /sys/class/net/wlan0/address")
+            process.inputStream.bufferedReader().use {
+                return it.readLine()?.trim()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return null
+    }
+
+
+    private fun getTotalInternalStorageSize(): Long {
+        val internalStorageDir = Environment.getDataDirectory() // Mendapatkan direktori data internal
+        val statFs = StatFs(internalStorageDir.path)
+        val totalBytes: Long = statFs.totalBytes
+        return totalBytes
+    }
+
+    private fun getFreeInternalStorageSize(): Long {
+        val internalStorageDir = Environment.getDataDirectory() // Mendapatkan direktori data internal
+        val statFs = StatFs(internalStorageDir.path)
+        val freeBytes: Long = statFs.availableBytes
+        return freeBytes
+    }
+
+    private fun formatSize(size: Long): String {
+        val kiloByte = 1024
+        val megaByte = kiloByte * 1024
+
+        return when {
+            size >= megaByte -> "${(size.toDouble() / megaByte).roundToLong()}"
+            size >= kiloByte -> "${(size.toDouble() / kiloByte).roundToLong()}"
+            else -> "$size"
+        }
+    }
+
+    private fun getDeviceUptime(): String {
+        val uptimeMillis = SystemClock.elapsedRealtime() // Mendapatkan uptime dalam milidetik
+        val minutes = (uptimeMillis / (1000 * 60))
+        return minutes.toString()
+    }
+
     init {
-        usernameDS
-            .distinctUntilChanged()
-            .onEach { data ->
+        combine(
+            usernameDS.distinctUntilChanged(),
+            urlHostSignageDS.distinctUntilChanged(),
+        ) { username, hostUrl ->
             _state.update {
-                it.copy(username = data)
+                it.copy(username = username, hostUrl = hostUrl)
             }
         }.launchIn(viewModelScope)
 
         deviceNameDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(deviceName = data)
-            }
-        }.launchIn(viewModelScope)
-
-        urlHostSignageDS
-            .distinctUntilChanged()
-            .onEach { data ->
-            _state.update {
-                it.copy(hostUrl = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(deviceName = data)
+                }
+            }.launchIn(viewModelScope)
 
         webSocketUrlDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(hostWebSocketUrl = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(hostWebSocketUrl = data)
+                }
+            }.launchIn(viewModelScope)
 
         idDeviceDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(idDevice = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(idDevice = data)
+                }
+            }.launchIn(viewModelScope)
 
         idContentDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(idContent = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(idContent = data)
+                }
+            }.launchIn(viewModelScope)
 
         screenSaverIsActiveOrNotDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(screenSaverIsActiveOrNot = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(screenSaverIsActiveOrNot = data)
+                }
+            }.launchIn(viewModelScope)
 
         urlDownloadUpdateApkDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(urlDownloadUpdateApk = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(urlDownloadUpdateApk = data)
+                }
+            }.launchIn(viewModelScope)
 
         delayContentDS
             .distinctUntilChanged()
             .onEach { data ->
-            _state.update {
-                it.copy(delayContent = data)
-            }
-        }.launchIn(viewModelScope)
+                _state.update {
+                    it.copy(delayContent = data)
+                }
+            }.launchIn(viewModelScope)
+    }
+
+    companion object {
+        private const val TAG = "AuthViewModel"
     }
 }

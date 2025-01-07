@@ -1,7 +1,9 @@
 package com.sentuh.dsv2.di
 
 import android.content.Context
+import androidx.room.Room
 import com.sentuh.dsv2.data.local.data_store.DSignageDataStoreImpl
+import com.sentuh.dsv2.data.local.db.DSignageDb
 import com.sentuh.dsv2.data.remote.api.ApiClient
 import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
@@ -72,5 +74,17 @@ object AppModule {
     @Singleton
     fun provideWebSocketDataSource(httpClient: HttpClient) : WebSocketDataSource {
         return WebSocketDataSource(httpClient)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): DSignageDb {
+        return Room.databaseBuilder(
+            context,
+            DSignageDb::class.java,
+            "dsignageV2.db"
+        )
+        .fallbackToDestructiveMigration()
+        .build()
     }
 }

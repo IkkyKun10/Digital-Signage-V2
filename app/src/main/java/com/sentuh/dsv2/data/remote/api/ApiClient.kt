@@ -41,7 +41,7 @@ class ApiClient(
         registerPayload: RegisterPayload,
         hostUrl: String
     ) : HttpResponse {
-        return httpClient.post(hostUrl + Api.Exec.Register) {
+        return httpClient.post(hostUrl + Api.Register) {
             ContentType.Application.Json
             setBody(registerPayload)
         }

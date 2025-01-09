@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.data.remote.ws
 
+import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.url
@@ -13,6 +14,8 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 /**
@@ -42,7 +45,8 @@ class WebSocketDataSource @Inject constructor(
         }
     }
 
-    suspend fun sendMessage(message: String) {
+    suspend fun subscribeToChannel(data: SubscribeToChannelModel) {
+        val message = Json.encodeToString(data)
         session?.outgoing?.send(Frame.Text(message))
     }
 

@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.data.remote.model
 
+import androidx.annotation.Keep
 import com.sentuh.dsv2.data.local.entity.model.RegisterEntity
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -8,6 +9,7 @@ import kotlinx.serialization.Serializable
  * @author riezky maisyar
  */
 
+@Keep
 @Serializable
 data class RegisterDto(
 
@@ -66,6 +68,7 @@ data class RegisterDto(
     }
 }
 
+@Keep
 @Serializable
 data class Device(
 

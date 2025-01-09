@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.sentuh.dsv2.data.local.data_store.DSignageDataStoreImpl
 import com.sentuh.dsv2.data.local.db.DSignageDb
 import com.sentuh.dsv2.data.remote.api.ApiClient
+import com.sentuh.dsv2.data.remote.pusher.AndroidPusherConnectSource
 import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
 import dagger.Module
@@ -86,5 +87,11 @@ object AppModule {
         )
         .fallbackToDestructiveMigration()
         .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideAndroidPusher() : AndroidPusherConnectSource {
+        return AndroidPusherConnectSource()
     }
 }

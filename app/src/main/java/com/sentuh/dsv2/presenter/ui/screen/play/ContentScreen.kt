@@ -1,4 +1,4 @@
-package com.sentuh.dsv2.presenter.ui.component
+package com.sentuh.dsv2.presenter.ui.screen.play
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.pager.HorizontalPager

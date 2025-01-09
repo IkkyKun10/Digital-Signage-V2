@@ -6,11 +6,13 @@ import com.sentuh.dsv2.data.remote.model.LoginDto
 import com.sentuh.dsv2.data.remote.model.RegisterDto
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
+import com.sentuh.dsv2.data.remote.pusher.AndroidPusherConnectSource
 import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.data.utils.ErrorType
 import com.sentuh.dsv2.data.utils.Resource
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
+import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import io.ktor.client.call.body
 import io.ktor.client.network.sockets.SocketTimeoutException
@@ -30,7 +32,8 @@ import javax.inject.Inject
 
 class DSignageRepositoryImpl @Inject constructor(
     private val apiClient: ApiClient,
-    private val webSocketDataSource: WebSocketDataSource
+    private val webSocketDataSource: WebSocketDataSource,
+    private val pusher: AndroidPusherConnectSource
 ) : DSignageRepository {
     override fun login(hostUrl: String, username: String, password: String): Flow<Resource<LoginDomain, ErrorResponse>> {
         return flow {
@@ -145,5 +148,21 @@ class DSignageRepositoryImpl @Inject constructor(
             val domain = response.toRegisterEntity().toRegisterDomain()
             emit(Resource.Success(domain))
         }
+    }
+
+    override fun connectForContentDSignageWebSockets(wsUrl: String): Flow<String> {
+        return webSocketDataSource.connectForContentDSignageWebSockets(wsUrl)
+    }
+
+    override fun getPusherFromServer(idDevice: String): Flow<String> {
+        return pusher.getDataFromServer(idDevice)
+    }
+
+    override suspend fun subscribeToChannel(data: SubscribeToChannelModel) {
+        webSocketDataSource.subscribeToChannel(data)
+    }
+
+    override suspend fun closeWebSocket() {
+        webSocketDataSource.close()
     }
 }

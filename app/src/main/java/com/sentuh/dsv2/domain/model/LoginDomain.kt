@@ -12,7 +12,7 @@ data class LoginDomain(
     val avatar: String? = null,
     val updatedAt: String? = null,
     val roleAkses: String? = null,
-    val roleId: Int? = null,
+    val roleId: String? = null,
     val groupId: String? = null,
     val companyName: String? = null,
     val name: String? = null,
@@ -25,7 +25,11 @@ data class LoginDomain(
 )
 
 data class Role(
-    val name: String? = null,
+    val createdAt: String? = null,
+    val description: String? = null,
     val id: Int? = null,
-    val guardName: String? = null
+    val isLeader: String? = null,
+    val isSuperadmin: String? = null,
+    val name: String? = null,
+    val updatedAt: String? = null
 )

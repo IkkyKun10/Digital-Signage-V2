@@ -5,6 +5,7 @@ import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.Resource
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
+import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -17,4 +18,11 @@ interface DSignageRepository {
 
     fun registerDevice(hostUrl: String, registerPayload: RegisterPayload) :
             Flow<Resource<RegisterDomain, ErrorResponse>>
+
+    fun connectForContentDSignageWebSockets(wsUrl: String) : Flow<String>
+
+    fun getPusherFromServer(idDevice: String) : Flow<String>
+
+    suspend fun subscribeToChannel(data: SubscribeToChannelModel)
+    suspend fun closeWebSocket()
 }

@@ -11,9 +11,6 @@ class Api {
     @Resource("login")
     class Login(val parent: Api = Api())
 
-    @Resource("v3")
-    class Exec(val parent: Api = Api()) {
-        @Resource("device")
-        class Register(val parent: Exec = Exec())
-    }
+    @Resource("v3/device")
+    class Register(val parent: Api = Api())
 }

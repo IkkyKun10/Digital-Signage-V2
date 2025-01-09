@@ -2,27 +2,23 @@ package com.sentuh.dsv2.data.local.converter
 
 import androidx.room.TypeConverter
 import com.google.gson.Gson
+import com.sentuh.dsv2.data.local.entity.model.LayoutListEntity
 
 /**
  * @author riezky maisyar
  */
 
-class DSContentConverter {
+class DSContentDownloadConverter {
 
     @TypeConverter
-    fun fromJson(json: String): DSContent {
+    fun fromJson(json: String): LayoutListEntity {
         val gson = Gson()
-        return gson.fromJson(json, DSContent::class.java)
+        return gson.fromJson(json, LayoutListEntity::class.java)
     }
 
     @TypeConverter
-    fun toJson(dsContent: List<String>): String {
+    fun toJson(dsContent: LayoutListEntity): String {
         val gson = Gson()
         return gson.toJson(dsContent)
     }
-
-    //Dummy Data class
-    data class DSContent(
-        val list: List<String>
-    )
 }

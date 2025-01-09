@@ -1,4 +1,4 @@
-package com.sentuh.dsv2.presenter.ui.component
+package com.sentuh.dsv2.presenter.ui.screen.setting
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
@@ -247,99 +246,7 @@ fun SettingScreen(
             )
         }
 
-        Spacer(Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-            ) {
-                Text(
-                    text = stringResource(R.string.id_content),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier
-                )
-
-                OutlinedTextField(
-                    value = state.idContent,
-                    onValueChange = {
-                        actionEvent(SettingFormEvent.OnIdContentChange(it))
-                    },
-                    placeholder = {
-                        Text(
-                            text = "9",
-                            color = Color.Gray.copy(alpha = 0.7f)
-                        )
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    modifier = Modifier
-                )
-
-                if (errorMessageForUrlState.idContentErrorMessage != null) {
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = errorMessageForUrlState.idContentErrorMessage,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier
-                            .align(Alignment.Start)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-            ) {
-                Text(
-                    text = stringResource(R.string.id_device),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                )
-                OutlinedTextField(
-                    value = state.idDevice,
-                    onValueChange = {
-                        actionEvent(SettingFormEvent.OnIdDeviceChange(it))
-                    },
-                    placeholder = {
-                        Text(
-                            text = "5",
-                            color = Color.Gray.copy(alpha = 0.7f)
-                        )
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done
-                    ),
-                    modifier = Modifier
-                )
-
-                if (errorMessageForUrlState.idDeviceErrorMessage != null) {
-                    Spacer(Modifier.height(8.dp))
-
-                    Text(
-                        text = errorMessageForUrlState.idDeviceErrorMessage,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier
-                            .align(Alignment.Start)
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
             text = stringResource(R.string.web_socket),

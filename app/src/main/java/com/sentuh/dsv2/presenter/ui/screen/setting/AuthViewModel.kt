@@ -1,4 +1,4 @@
-package com.sentuh.dsv2.presenter
+package com.sentuh.dsv2.presenter.ui.screen.setting
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -13,10 +13,11 @@ import android.provider.Settings
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.pusher.client.Pusher
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
+import com.sentuh.dsv2.domain.model.DataItemSubscribe
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
+import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
 import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
@@ -25,6 +26,7 @@ import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -38,6 +40,7 @@ import kotlinx.coroutines.launch
 import java.net.Inet4Address
 import javax.inject.Inject
 import kotlin.math.roundToLong
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * @author riezky maisyar
@@ -295,12 +298,6 @@ class AuthViewModel @Inject constructor(
                 dataStore.setWebSocketUrl(state.value.hostWebSocketUrl)
             }
             launch {
-                dataStore.setIdContent(state.value.idContent)
-            }
-            launch {
-                dataStore.setIdDevice(state.value.idDevice)
-            }
-            launch {
                 validationEventChannel.send(AuthValidationEvent.SaveUrlInputSuccess)
             }
         }
@@ -350,11 +347,13 @@ class AuthViewModel @Inject constructor(
 
         useCase.registerDsPlayer(hostUrl, registerPayload).collectLatest { result ->
             result
-                .onSuccess { dataRegister ->
+                .onSuccess { dataRegisterDevice ->
+                    dataStore.setIdDevice(dataRegisterDevice?.id.toString())
                     _state.update { it.copy(isLoading = false) }
-                    Log.d(TAG, "registerDsPlayer => $dataRegister")
+
+                    Log.d(TAG, "registerDsPlayer => $dataRegisterDevice")
                     validationEventChannel.send(
-                        AuthValidationEvent.RegisterSuccess(dataRegister?.message.toString())
+                        AuthValidationEvent.RegisterSuccess(dataRegisterDevice?.message.toString())
                     )
                 }
                 .onFailure { _, msg, _ ->

@@ -25,10 +25,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.presenter.route.Route
-import com.sentuh.dsv2.presenter.ui.component.ContentScreen
-import com.sentuh.dsv2.presenter.ui.component.SettingScreen
+import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
+import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
+import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             DSV2Theme {
-
+                println("rootDir: ${FileUtils.rootDir}")
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val navController = rememberNavController()
                     NavHost(

@@ -30,6 +30,7 @@ import com.sentuh.dsv2.presenter.route.Route
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
+import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 import dagger.hilt.android.AndroidEntryPoint
@@ -45,6 +46,8 @@ class MainActivity : ComponentActivity() {
             DSV2Theme {
                 println("rootDir: ${FileUtils.rootDir}")
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val mainViewModel = hiltViewModel<MainViewModel>()
+
                     val navController = rememberNavController()
                     NavHost(
                         navController = navController,

@@ -20,6 +20,7 @@ interface DSignageDataStore {
     val idContent: Flow<String>
     val idDevice: Flow<String>
     val urlDownloadUpdateApk : Flow<String>
+    val serialNumberFromServer: Flow<String>
 
     suspend fun setDeviceName(deviceName: String)
     suspend fun setSerialNumber(serialNumber: String)
@@ -34,5 +35,6 @@ interface DSignageDataStore {
     suspend fun setIdContent(id: String)
     suspend fun setIdDevice(id: String)
     suspend fun setUrlDownloadUpdateApk(url: String)
+    suspend fun setSerialNumberFromServer(serialNumber: String)
 
 }

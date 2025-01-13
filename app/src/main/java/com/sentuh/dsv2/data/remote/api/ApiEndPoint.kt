@@ -14,3 +14,8 @@ class Api {
     @Resource("v3/device")
     class Register(val parent: Api = Api())
 }
+
+object ApiEndPoint {
+    const val API_LOGIN = "/api/login"
+    const val API_REGISTER_DEVICE = "/api/v3/device"
+}

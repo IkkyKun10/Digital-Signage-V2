@@ -4,15 +4,18 @@ import com.sentuh.dsv2.data.remote.api.ApiClient
 import com.sentuh.dsv2.data.remote.model.ErrorResponse
 import com.sentuh.dsv2.data.remote.model.LoginDto
 import com.sentuh.dsv2.data.remote.model.RegisterDto
+import com.sentuh.dsv2.data.remote.model.WebSocketDto
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.remote.pusher.AndroidPusherConnectSource
 import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.data.utils.ErrorType
 import com.sentuh.dsv2.data.utils.Resource
+import com.sentuh.dsv2.domain.model.DataWebSocket
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
+import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import io.ktor.client.call.body
 import io.ktor.client.network.sockets.SocketTimeoutException
@@ -23,7 +26,9 @@ import io.ktor.client.plugins.ServerResponseException
 import io.ktor.utils.io.errors.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 /**
@@ -94,13 +99,14 @@ class DSignageRepositoryImpl @Inject constructor(
 
     override fun registerDevice(
         hostUrl: String,
-        registerPayload: RegisterPayload
+        registerPayload: RegisterPayload,
+        token: String
     ): Flow<Resource<RegisterDomain, ErrorResponse>> {
         return flow {
             emit(Resource.Loading())
 
             val response: RegisterDto = try {
-                apiClient.register(registerPayload, hostUrl).body<RegisterDto>()
+                apiClient.registerDevice(registerPayload, hostUrl, token).body<RegisterDto>()
             } catch (e: ClientRequestException) {
                 emit(
                     Resource.Error(
@@ -150,8 +156,12 @@ class DSignageRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun connectForContentDSignageWebSockets(wsUrl: String): Flow<String> {
-        return webSocketDataSource.connectForContentDSignageWebSockets(wsUrl)
+    override suspend fun initWebSocket(wsUrl: String) {
+        webSocketDataSource.initWebSocket(wsUrl)
+    }
+
+    override fun connectForContentDSignageWebSockets(): Flow<WebSocketDto> {
+        return webSocketDataSource.connectForContentDSignageWebSockets()
     }
 
     override fun getPusherFromServer(idDevice: String): Flow<String> {

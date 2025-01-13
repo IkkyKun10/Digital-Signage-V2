@@ -15,18 +15,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
-import com.sentuh.dsv2.domain.model.DataItemSubscribe
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
-import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
-import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
+import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
 import com.sentuh.dsv2.presenter.ui.state.DataSettingState
 import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -40,7 +37,6 @@ import kotlinx.coroutines.launch
 import java.net.Inet4Address
 import javax.inject.Inject
 import kotlin.math.roundToLong
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * @author riezky maisyar
@@ -269,22 +265,16 @@ class AuthViewModel @Inject constructor(
     private fun saveUrlSignage() {
         val hostUrlResult = useCase.validateHostUrlExecute(state.value.hostUrl)
         val webSocketCheckResult = useCase.validateWebSocketUrlExecute(state.value.hostWebSocketUrl)
-        val idContentCheckResult = useCase.validateInputIdContentExecute(state.value.idContent)
-        val idDeviceCheckResult = useCase.validateInputIdDeviceExecute(state.value.idDevice)
 
         val hasError = listOf(
             hostUrlResult,
             webSocketCheckResult,
-            idContentCheckResult,
-            idDeviceCheckResult
         ).any { !it.successfull }
 
         _errorMessageState.update {
             it.copy(
                 hostUrlErrorMessage = hostUrlResult.errorMessage,
                 urlWebSocketErrorMessage = webSocketCheckResult.errorMessage,
-                idContentErrorMessage = idContentCheckResult.errorMessage,
-                idDeviceErrorMessage = idDeviceCheckResult.errorMessage
             )
         }
 
@@ -312,7 +302,7 @@ class AuthViewModel @Inject constructor(
                 .onSuccess {
                     Log.d("AuthViewModel", "loginDsPlayer => $it")
                     dataStore.setToken(it?.token.toString())
-                    registerDsPlayer(hostUrl)
+                    registerDsPlayer(hostUrl, it?.token.toString())
                 }.onFailure { _, msg, _ ->
                     _state.update { it.copy(isLoading = false) }
                     Log.e("AuthViewModel", "ErrorLoginDsPlayer => $msg")
@@ -323,7 +313,7 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    private suspend fun registerDsPlayer(hostUrl: String) {
+    private suspend fun registerDsPlayer(hostUrl: String, token: String) {
         val ipAddress = getIpAddress(context)
         val macAddress = getMacAddress()
         val wifiLevelDevice = getWifiSignalLevel(context)
@@ -345,10 +335,11 @@ class AuthViewModel @Inject constructor(
             uptime = uptime
         )
 
-        useCase.registerDsPlayer(hostUrl, registerPayload).collectLatest { result ->
+        useCase.registerDsPlayer(hostUrl, registerPayload, token).collectLatest { result ->
             result
                 .onSuccess { dataRegisterDevice ->
                     dataStore.setIdDevice(dataRegisterDevice?.id.toString())
+                    dataStore.setSerialNumberFromServer(dataRegisterDevice?.serialNumber.toString())
                     _state.update { it.copy(isLoading = false) }
 
                     Log.d(TAG, "registerDsPlayer => $dataRegisterDevice")

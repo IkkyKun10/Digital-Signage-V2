@@ -41,6 +41,7 @@ class DSignageDataStoreImpl(
     private val idContentKey = stringPreferencesKey(ID_CONTENT)
     private val idDeviceKey = stringPreferencesKey(ID_DEVICE)
     private val urlDownloadUpdateApkKey = stringPreferencesKey(URL_DOWNLOAD_UPDATE_APK)
+    private val serialNumberFromServerKey = stringPreferencesKey(SERIAL_NUMBER_FROM_SERVER)
 
 
     override val deviceName: Flow<String>
@@ -225,6 +226,20 @@ class DSignageDataStoreImpl(
                 value[urlDownloadUpdateApkKey] ?: ""
             }
 
+    override val serialNumberFromServer: Flow<String>
+        get() = context.dataStore.data
+            .catch { e ->
+                if (e is IOException) {
+                    Log.e("DataStore SerialNumberFromServer", e.message.toString())
+                    emit(emptyPreferences())
+                } else {
+                    throw e
+                }
+            }
+            .map { value ->
+                value[serialNumberFromServerKey] ?: ""
+            }
+
     override suspend fun setScreenSaverIsActiveOrNot(enable: Boolean) {
         context.dataStore.edit { pref ->
             pref[screenSaverIsActiveOrNotKey] = enable
@@ -303,6 +318,12 @@ class DSignageDataStoreImpl(
         }
     }
 
+    override suspend fun setSerialNumberFromServer(serialNumber: String) {
+        context.dataStore.edit { pref ->
+            pref[serialNumberFromServerKey] = serialNumber
+        }
+    }
+
     companion object {
         const val DEVICE_NAME = "device_name"
         const val SERIAL_NUMBER = "serial_number"
@@ -317,5 +338,6 @@ class DSignageDataStoreImpl(
         const val ID_CONTENT = "id_content"
         const val ID_DEVICE = "id_device"
         const val URL_DOWNLOAD_UPDATE_APK = "url_download_update_apk"
+        const val SERIAL_NUMBER_FROM_SERVER = "serial_number_from_server"
     }
 }

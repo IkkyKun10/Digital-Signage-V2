@@ -11,13 +11,15 @@ import javax.inject.Inject
 class DSignageUseCase @Inject constructor(
     private val repository: DSignageRepository
 ) {
-    fun connectForContentDSignageWebSockets(wsUrl: String) =
-        repository.connectForContentDSignageWebSockets(wsUrl)
+    fun connectForContentDSignageWebSockets() =
+        repository.connectForContentDSignageWebSockets()
 
     fun getPusherFromServer(idDevice: String) = repository.getPusherFromServer(idDevice)
 
     suspend fun subsribeToChannel(data: SubscribeToChannelModel) =
         repository.subscribeToChannel(data)
+
+    suspend fun initWebSocket(wsUrl: String) = repository.initWebSocket(wsUrl)
 
     suspend fun closeWebSocket() = repository.closeWebSocket()
 }

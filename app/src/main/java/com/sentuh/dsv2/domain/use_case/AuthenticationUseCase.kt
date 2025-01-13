@@ -59,7 +59,7 @@ class AuthenticationUseCase @Inject constructor (
     fun loginUser(hostUrl: String, username: String, password: String) =
         repository.login(hostUrl, username, password)
 
-    fun registerDsPlayer(hostUrl: String, registerPayload: RegisterPayload) =
-        repository.registerDevice(hostUrl, registerPayload)
+    fun registerDsPlayer(hostUrl: String, registerPayload: RegisterPayload, token: String) =
+        repository.registerDevice(hostUrl, registerPayload, token)
 
 }

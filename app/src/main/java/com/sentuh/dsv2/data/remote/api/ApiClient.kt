@@ -10,10 +10,14 @@ import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.FileUtils
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.request.headers
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import java.net.URL
 
 /**
@@ -31,18 +35,20 @@ class ApiClient(
         hostUrl: String,
         loginPayload: LoginPayload
     ) : HttpResponse {
-        return httpClient.post(hostUrl + Api.Login) {
-            ContentType.Application.Json
+        return httpClient.post(hostUrl + ApiEndPoint.API_LOGIN) {
+            contentType(ContentType.Application.Json)
             setBody(loginPayload) // or u can use mapOf("username" to username, "password" to password)
         }
     }
 
-    suspend fun register(
+    suspend fun registerDevice(
         registerPayload: RegisterPayload,
-        hostUrl: String
+        hostUrl: String,
+        token: String
     ) : HttpResponse {
-        return httpClient.post(hostUrl + Api.Register) {
-            ContentType.Application.Json
+        return httpClient.post(hostUrl + ApiEndPoint.API_REGISTER_DEVICE) {
+            header("Authorization", "Bearer $token")
+            contentType(ContentType.Application.Json)
             setBody(registerPayload)
         }
     }

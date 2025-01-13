@@ -1,5 +1,7 @@
 package com.sentuh.dsv2.data.remote.ws
 
+import com.google.gson.Gson
+import com.sentuh.dsv2.data.remote.model.WebSocketDto
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
@@ -14,7 +16,6 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
@@ -27,27 +28,36 @@ class WebSocketDataSource @Inject constructor(
 ) {
     private var session: WebSocketSession? = null
 
-    fun connectForContentDSignageWebSockets(wsUrl: String) : Flow<String> {
+    suspend fun initWebSocket(wsUrl: String) {
+        session = httpClient.webSocketSession {
+            url {
+                url(wsUrl)
+            }
+        }
+    }
+
+    fun connectForContentDSignageWebSockets() : Flow<WebSocketDto> {
         return flow {
-            session = httpClient.webSocketSession {
-                url {
-                    url(wsUrl)
-                }
+            if (session == null) {
+                throw Exception("Socket is not initialized")
             }
 
             val stateResult = session!!
                 .incoming
                 .consumeAsFlow()
                 .filterIsInstance<Frame.Text>()
-                .mapNotNull { it.readText() }
+                .mapNotNull { Json.decodeFromString(WebSocketDto.serializer(), it.readText()) }
 
             emitAll(stateResult)
         }
     }
 
     suspend fun subscribeToChannel(data: SubscribeToChannelModel) {
-        val message = Json.encodeToString(data)
-        session?.outgoing?.send(Frame.Text(message))
+        val gson = Gson()
+        val message = gson.toJson(data)
+//        val message = Json.encodeToString(SubscribeToChannelModel.serializer(), data)
+        session!!.outgoing.send(Frame.Text(message))
+        println("Subscribe to channel success\nmessage => $message")
     }
 
     suspend fun close() {

@@ -83,6 +83,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.livedata.ktx)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.gson)
 
     implementation(libs.coil.compose)
     implementation(libs.androidx.hilt.navigation.compose)
@@ -132,6 +133,7 @@ dependencies {
 
     //Pusher
     compileOnly(libs.pusher.android)
+    implementation(libs.java.websocket)
 }
 
 object Versioning {

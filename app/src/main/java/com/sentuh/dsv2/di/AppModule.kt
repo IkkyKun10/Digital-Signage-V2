@@ -60,20 +60,25 @@ object AppModule {
             }
 
             install(WebSockets) {
-                contentConverter = KotlinxWebsocketSerializationConverter(Json)
+                contentConverter = KotlinxWebsocketSerializationConverter(
+                    Json {
+                        prettyPrint = true
+                        isLenient = true
+                        ignoreUnknownKeys = true
+                    })
             }
         }
     }
 
     @Provides
     @Singleton
-    fun provideApiClient(httpClient: HttpClient) : ApiClient {
+    fun provideApiClient(httpClient: HttpClient): ApiClient {
         return ApiClient(httpClient)
     }
 
     @Provides
     @Singleton
-    fun provideWebSocketDataSource(httpClient: HttpClient) : WebSocketDataSource {
+    fun provideWebSocketDataSource(httpClient: HttpClient): WebSocketDataSource {
         return WebSocketDataSource(httpClient)
     }
 
@@ -85,13 +90,13 @@ object AppModule {
             DSignageDb::class.java,
             "dsignageV2.db"
         )
-        .fallbackToDestructiveMigration()
-        .build()
+            .fallbackToDestructiveMigration()
+            .build()
     }
 
     @Provides
     @Singleton
-    fun provideAndroidPusher() : AndroidPusherConnectSource {
+    fun provideAndroidPusher(): AndroidPusherConnectSource {
         return AndroidPusherConnectSource()
     }
 }

@@ -6,7 +6,7 @@ import com.sentuh.dsv2.domain.model.DownloadContentDomain
 
 @Entity(tableName = "download_content")
 data class DownloadContentEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int? = 0,
+    @PrimaryKey val idDevice: Int? = 0,
     val campaignId: String? = null,
     val contentTemplateId: Int? = null,
     val isCampaign: Boolean? = null,
@@ -15,7 +15,7 @@ data class DownloadContentEntity(
     val status: Boolean? = null
 ) {
     fun toDomain() = DownloadContentDomain(
-        id = id,
+        id = idDevice,
         campaignId = campaignId,
         contentTemplateId = contentTemplateId,
         isCampaign = isCampaign,

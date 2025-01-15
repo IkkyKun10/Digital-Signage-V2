@@ -1,10 +1,17 @@
 package com.sentuh.dsv2.presenter
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -27,24 +34,63 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.presenter.route.Route
-import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
-import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
+import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
+import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    // Register launcher for multiple permissions
+    private val requestMultiplePermissionsLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+            val grantedPermissions = permissions.filterValues { it }
+            val deniedPermissions = permissions.filterValues { !it }
+
+            if (grantedPermissions.isNotEmpty()) {
+                Toast.makeText(this, "Granted: $grantedPermissions", Toast.LENGTH_SHORT).show()
+            }
+
+            if (deniedPermissions.isNotEmpty()) {
+                Toast.makeText(this, "Denied: $deniedPermissions", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    // Register launcher for Manage External Storage
+    private val manageExternalStorageLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && isManageExternalStorageGranted()) {
+                Toast.makeText(this, "Manage External Storage Permission Granted", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Manage External Storage Permission Denied", Toast.LENGTH_SHORT).show()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        requestMultiplePermissionsLauncher.launch(
+            arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        )
+
+        val file = File(FileUtils.dirResource)
+        println(
+            "MainActivity: onCreate: ${file.listFiles()?.map { it.name }}"
+        )
+
         setContent {
             DSV2Theme {
-                println("rootDir: ${FileUtils.rootDir}")
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val mainViewModel = hiltViewModel<MainViewModel>()
 
@@ -183,5 +229,45 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // Check and request permissions
+    private fun requestStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // For Android 11 and higher
+            if (!isManageExternalStorageGranted()) {
+                val intent = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                manageExternalStorageLauncher.launch(intent)
+            } else {
+                Toast.makeText(this, "Manage External Storage Permission Already Granted", Toast.LENGTH_SHORT).show()
+            }
+        } else {
+            // For Android 10 and lower
+            if (shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                Toast.makeText(this, "We need permission to save files.", Toast.LENGTH_SHORT).show()
+            }
+            requestMultiplePermissionsLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                )
+            )
+        }
+    }
+
+    // Helper function to check Manage External Storage Permission
+    private fun isManageExternalStorageGranted(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            true
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        requestStoragePermission()
     }
 }

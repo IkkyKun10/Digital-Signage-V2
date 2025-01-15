@@ -16,7 +16,7 @@ data class WebSocketEntity(
     val data: DataWebSocket? = null,
     val channel: String? = null,
     val event: String? = null,
-    @PrimaryKey val id: Int = 0
+    @PrimaryKey val idDevice: Int = 0
 ) {
     fun toDomain() = WebSocketDomain(
         data = data,

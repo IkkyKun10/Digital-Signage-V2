@@ -1,20 +1,30 @@
 package com.sentuh.dsv2.presenter.ui.screen.home
 
+import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
 import com.sentuh.dsv2.domain.model.DataItemSubscribe
 import com.sentuh.dsv2.domain.model.DataWebSocket
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
+import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.use_case.DSignageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.java_websocket.client.WebSocketClient
@@ -32,9 +42,13 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val useCase: DSignageUseCase,
-    private val dataStore: DSignageDataStore
+    private val dataStore: DSignageDataStore,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
+    private var idDevice by mutableIntStateOf(0)
+    private var webSocketUrl by mutableStateOf("")
+    private var hostUrl by mutableStateOf("")
     private var mWebSocketClient: WebSocketClient? = null
 
     private suspend fun subscribeToChannelWS(wsUrl: String, idDevice: String) {
@@ -57,7 +71,68 @@ class MainViewModel @Inject constructor(
 
             useCase.subsribeToChannel(data)
         } else {
-            println("Subscribe to channel failed")
+            Log.e("MainViewModel", "Subscribe to channel failed")
+        }
+    }
+
+    private suspend fun validateToTriggerDownloadContent(
+        version: Int?,
+        idDevice: Int,
+        mapping: WebSocketDomain
+    ) {
+        if (idDevice != 0) {
+            useCase.getWebSocketEventFromLocal(idDevice.toString())
+                .collectLatest { eventFromEntity ->
+                    if (version != eventFromEntity?.data?.version) {
+                        useCase.insertWebSocketEventToLocal(mapping, idDevice)
+                        FileUtils.saveConfigFromSocketToInternalStorage(mapping)
+                        getDownloadContent(mapping.data?.templateId.toString())
+                    }
+                }
+        }
+    }
+
+    private fun getDownloadContent(
+        idContent: String
+    ) = viewModelScope.launch {
+        if (hostUrl.isNotEmpty()) {
+            useCase.getDownloadContentMedia(
+                hostUrl,
+                idContent,
+                idDevice.toString()
+            ).collectLatest { result ->
+                result
+                    .onLoading {
+
+                    }
+                    .onSuccess { dataContent ->
+                        withContext(Dispatchers.IO) {
+                            println("Loading Dimulai .....")
+                            dataContent?.listLayout?.forEachIndexed { idxListLayout, layoutDomain ->
+
+                                layoutDomain.data?.forEachIndexed { _, dataDomain ->
+                                    dataDomain.resources?.forEach {  resource ->
+                                        useCase.downloadFileContent(
+                                            urlDownload = hostUrl + resource.urlResource,
+                                            nameFile = resource.resource ?: "",
+                                            context = context,
+                                            onFinish = {
+                                                println("Download selesai: $it")
+                                            }
+                                        )
+                                    }
+                                }
+
+                                if (idxListLayout == dataContent.listLayout.lastIndex) {
+                                    println("Loading berakhir ...")
+                                }
+                            }
+                        }
+                    }
+                    .onFailure { _, msg, _ ->
+                        Log.e("MainViewModel", "Error getDownloadContent: $msg")
+                    }
+            }
         }
     }
 
@@ -67,7 +142,24 @@ class MainViewModel @Inject constructor(
             val json = Json { ignoreUnknownKeys = true }
             val dataItem = it.data?.let { data -> json.decodeFromString<DataWebSocket>(data) }
             val mapping = it.toDomain(dataItem = dataItem)
-            println("mapping -> $mapping")
+            Log.d("MainViewModel", "mapping -> $mapping")
+
+            launch {
+                if (mapping.event != MESSAGE_SUCCESS_SUBSCRIBE && mapping.event != MESSAGE_CONNECTION_SUCCESS) {
+                    validateToTriggerDownloadContent(
+                        mapping.data?.version,
+                        dataItem?.deviceId ?: idDevice,
+                        mapping
+                    )
+                }
+            }
+
+            launch {
+                mapping.data?.templateId?.let { idContent ->
+                    dataStore.setIdContent(idContent.toString())
+                }
+                Log.d("MainViewModel", "templateId: ${mapping.data?.templateId}")
+            }
         }
     }
 
@@ -126,8 +218,9 @@ class MainViewModel @Inject constructor(
     init {
         combine(
             dataStore.webSocketUrl.distinctUntilChanged(),
-            dataStore.idDevice.distinctUntilChanged()
-        ) { webSocketUrl, idDevice ->
+            dataStore.idDevice.distinctUntilChanged(),
+            dataStore.urlHostSignage.distinctUntilChanged()
+        ) { webSocketUrl, idDevice, hostUrl ->
             if (webSocketUrl.isEmpty()) {
                 getPusherFromServer(idDevice)
             } else {
@@ -136,8 +229,28 @@ class MainViewModel @Inject constructor(
                 subscribeToChannelWS(webSocketUrl, idDevice)
                 listenWebsocket()
             }
-            println("webSocketUrl: $webSocketUrl")
-            println("idDevice: $idDevice")
+            Log.d("MainViewModel", "webSocketUrl: $webSocketUrl")
+            Log.d("MainViewModel", "idDevice: $idDevice")
+            if (idDevice.isNotEmpty()) {
+                this.idDevice = idDevice.toInt()
+            }
+            if (webSocketUrl.isNotEmpty()) {
+                this.webSocketUrl = webSocketUrl
+            }
+            if (hostUrl.isNotEmpty()) {
+                this.hostUrl = hostUrl
+            }
         }.launchIn(viewModelScope)
+    }
+
+    init {
+        viewModelScope.launch {
+            FileUtils.initInternalStorageSentuhFolder()
+        }
+    }
+
+    companion object {
+        private const val MESSAGE_SUCCESS_SUBSCRIBE = "pusher_internal:subscription_succeeded"
+        private const val MESSAGE_CONNECTION_SUCCESS = "pusher:connection_established"
     }
 }

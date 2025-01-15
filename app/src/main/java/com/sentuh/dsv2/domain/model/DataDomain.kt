@@ -1,9 +1,12 @@
 package com.sentuh.dsv2.domain.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * @author riezky maisyar
  */
 
+@Serializable
 data class DataDomain(
     val description: String? = null,
     val ftype: String? = null,

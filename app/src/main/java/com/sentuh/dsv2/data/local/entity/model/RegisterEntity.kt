@@ -10,7 +10,7 @@ import com.sentuh.dsv2.domain.model.RegisterDomain
 
 @Entity(tableName = "register_data_cms")
 data class RegisterEntity(
-    @PrimaryKey var deviceCode: String,
+    @PrimaryKey var deviceCode: String = "id-",
 
     var statusResponse: Boolean? = null,
     var message: String? = null,

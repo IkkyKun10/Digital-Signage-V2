@@ -2,6 +2,7 @@ package com.sentuh.dsv2.domain.use_case
 
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
+import com.sentuh.dsv2.domain.model.RegisterDomain
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import com.sentuh.dsv2.domain.use_case.validate.ValidateHostUrl
 import com.sentuh.dsv2.domain.use_case.validate.ValidateInputIdContent
@@ -61,5 +62,8 @@ class AuthenticationUseCase @Inject constructor (
 
     fun registerDsPlayer(hostUrl: String, registerPayload: RegisterPayload, token: String) =
         repository.registerDevice(hostUrl, registerPayload, token)
+
+    suspend fun saveConfigRegisterToLocal(registerDomain: RegisterDomain) =
+        repository.saveConfigRegisterToLocal(registerDomain)
 
 }

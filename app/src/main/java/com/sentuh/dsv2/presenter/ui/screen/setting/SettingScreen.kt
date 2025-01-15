@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.text.isDigitsOnly
 import com.sentuh.dsv2.BuildConfig
 import com.sentuh.dsv2.R
+import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.SimpleAlertDialog
 import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
 import com.sentuh.dsv2.presenter.ui.state.DataSettingState
@@ -675,6 +676,10 @@ fun SettingScreen(
             dialogTitle = stringResource(R.string.update_confirm_title),
             dialogText = stringResource(R.string.update_confirm_desc),
         )
+    }
+
+    if (state.isLoading) {
+        LoadingDialog()
     }
 }
 

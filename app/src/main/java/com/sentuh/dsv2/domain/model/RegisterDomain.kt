@@ -1,5 +1,7 @@
 package com.sentuh.dsv2.domain.model
 
+import com.sentuh.dsv2.data.local.entity.model.RegisterEntity
+
 /**
  * @author riezky maisyar
  */
@@ -46,4 +48,47 @@ data class RegisterDomain(
     val templateId: String? = null,
     val freeSpace: String? = null,
     val status: String? = null,
-)
+) {
+    fun toEntity() = RegisterEntity(
+        statusResponse = statusResponse,
+        message = message,
+        lastStartup = lastStartup,
+        wifiLevel = wifiLevel,
+        ipLocal = ipLocal,
+        iotTopic = iotTopic,
+        token = token,
+        latitude = latitude,
+        description = description,
+        createdAt = createdAt,
+        iotDevice = iotDevice,
+        battery = battery,
+        areaId = areaId,
+        activateDeviceCode = activateDeviceCode,
+        wattage = wattage,
+        deviceName = deviceName,
+        usbEnabled = usbEnabled,
+        updatedAt = updatedAt,
+        macAddress = macAddress,
+        totalSpace = totalSpace,
+        temperature = temperature,
+        appRunning = appRunning,
+        id = id,
+        longitude = longitude,
+        snDevice = snDevice,
+        os = os,
+        companyId = companyId,
+        bandwidth = bandwidth,
+        serialNumber = serialNumber,
+        ipAddress = ipAddress,
+        statusByIot = statusByIot,
+        version = version,
+        uptime = uptime,
+        iotSchedule = iotSchedule,
+        groupId = groupId,
+        iotDeviceStatus = iotDeviceStatus,
+        jenisProduk = jenisProduk,
+        deviceCode = deviceCode.toString(),
+        templateId = templateId,
+        freeSpace = freeSpace,
+    )
+}

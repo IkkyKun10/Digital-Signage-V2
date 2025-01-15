@@ -1,9 +1,11 @@
 package com.sentuh.dsv2.domain.repository
 
+import android.content.Context
 import com.sentuh.dsv2.data.remote.model.ErrorResponse
 import com.sentuh.dsv2.data.remote.model.WebSocketDto
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.Resource
+import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
@@ -28,5 +30,25 @@ interface DSignageRepository {
     fun getPusherFromServer(idDevice: String) : Flow<String>
 
     suspend fun subscribeToChannel(data: SubscribeToChannelModel)
+
+    suspend fun insertWebSocketEvent(data: WebSocketDomain, idDevice: Int)
+
+    fun getDownloadContentMedia(
+        hostUrl: String,
+        idContent: String,
+        idDevice: String
+    ) : Flow<Resource<DownloadContentDomain, ErrorResponse>>
+
+    fun getWebSocketEvent(idDevice: String) : Flow<WebSocketDomain?>
+
+    suspend fun saveConfigRegisterToLocal(registerDomain: RegisterDomain)
+
+    fun downloadFileContent(
+        urlDownload: String,
+        nameFile: String,
+        context: Context,
+        onFinish: (filePath: String) -> Unit
+    )
+
     suspend fun closeWebSocket()
 }

@@ -5,19 +5,19 @@ import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
+import android.util.Log
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.FileUtils
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.headers
-import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import java.io.FileNotFoundException
 import java.net.URL
 
 /**
@@ -27,14 +27,14 @@ import java.net.URL
 class ApiClient(
     private val httpClient: HttpClient
 ) {
-    suspend fun getContentMedia(hostUrl: String, idContent: String, idDevice: String) : HttpResponse {
-        return httpClient.get("$hostUrl/api/template/layout/$idContent/$idDevice/false/view")
+    suspend fun getContentMedia(hostUrl: String, idContent: String, idDevice: String): HttpResponse {
+        return httpClient.get(hostUrl + ApiEndPoint.apiEndpointDownloadContent(idDevice, idContent))
     }
 
     suspend fun login(
         hostUrl: String,
         loginPayload: LoginPayload
-    ) : HttpResponse {
+    ): HttpResponse {
         return httpClient.post(hostUrl + ApiEndPoint.API_LOGIN) {
             contentType(ContentType.Application.Json)
             setBody(loginPayload) // or u can use mapOf("username" to username, "password" to password)
@@ -45,7 +45,7 @@ class ApiClient(
         registerPayload: RegisterPayload,
         hostUrl: String,
         token: String
-    ) : HttpResponse {
+    ): HttpResponse {
         return httpClient.post(hostUrl + ApiEndPoint.API_REGISTER_DEVICE) {
             header("Authorization", "Bearer $token")
             contentType(ContentType.Application.Json)
@@ -55,13 +55,13 @@ class ApiClient(
 
     fun downloadVideo(
         urlDownload: String,
-        nameFile: String = "test.mp4",
+        nameFile: String,
         context: Context,
         onFinish: (filePath: String) -> Unit
     ) {
         val resolver = context.contentResolver
         val contentValues = ContentValues()
-        val directory = FileUtils.directory
+        val directory = FileUtils.dirResource
 
         // Cek apakah file sudah ada
         val existingUri: Uri? = resolver.query(
@@ -106,13 +106,13 @@ class ApiClient(
 
     fun downloadImage(
         urlDownload: String,
-        nameFile: String = "test.jpg",
+        nameFile: String,
         context: Context,
         onFinish: (filePath: String) -> Unit
     ) {
         val resolver = context.contentResolver
         val contentValues = ContentValues()
-        val directory = FileUtils.directory
+        val directory = FileUtils.dirResource
 
         val existingUri: Uri? = resolver.query(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -133,8 +133,14 @@ class ApiClient(
             resolver.delete(it, null, null)
         }
 
+        val mimeType = when {
+            nameFile.endsWith(".jpg", true) -> "image/jpeg"
+            nameFile.endsWith(".png", true) -> "image/png"
+            else -> "image/jpeg"
+        }
+
         contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, nameFile)
-        contentValues.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+        contentValues.put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
         contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, directory)
         val uri: Uri? =
             resolver.insert(
@@ -148,6 +154,114 @@ class ApiClient(
                     inputStream.copyTo(outputStream)
                     onFinish("$directory/$nameFile")
                 }
+            }
+        }
+    }
+
+    fun downloadFileContent(
+        urlDownload: String,
+        nameFile: String,
+        context: Context,
+        onFinish: (filePath: String) -> Unit
+    ) {
+        val resolver = context.contentResolver
+        val contentValues = ContentValues()
+        val directory = FileUtils.dirResource
+
+        val existingUri: Uri? = resolver.query(
+            MediaStore.Files.getContentUri("external"),
+            arrayOf(MediaStore.MediaColumns._ID),
+            "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
+            arrayOf(nameFile, directory),
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val id = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID))
+                ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id)
+            } else {
+                null
+            }
+        }
+
+        existingUri?.let {
+            resolver.delete(it, null, null)
+        }
+
+        val mimeType = when {
+            nameFile.endsWith(".jpg", true) -> "image/jpeg"
+            nameFile.endsWith(".png", true) -> "image/png"
+            nameFile.endsWith(".mp4", true) -> "video/mp4"
+            nameFile.endsWith(".mp3", true) -> "audio/mpeg"
+            nameFile.endsWith(".pdf", true) -> "application/pdf"
+            nameFile.endsWith(".txt", true) -> "text/plain"
+            nameFile.endsWith(".html", true) -> "text/html"
+            nameFile.endsWith(
+                ".pptx",
+                true
+            ) -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+            nameFile.endsWith(".doc", true) -> "application/msword"
+            nameFile.endsWith(
+                ".docx",
+                true
+            ) -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+            nameFile.endsWith(".gif", true) -> "image/gif"
+            nameFile.endsWith(".website", true) -> "text/html"
+            nameFile.endsWith(".date", true) -> "application/octet-stream"
+            nameFile.endsWith(".clock", true) -> "application/octet-stream"
+            nameFile.endsWith(".ppt", true) -> "application/vnd.ms-powerpoint"
+            else -> "application/octet-stream"
+        }
+
+        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, nameFile.substring(0, nameFile.lastIndexOf(".")))
+        contentValues.put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+        contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, directory)
+
+        val uri: Uri? = when {
+            mimeType.startsWith("image/") -> {
+                resolver.insert(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    contentValues
+                )
+            }
+
+            mimeType.startsWith("video/") -> {
+                resolver.insert(
+                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    contentValues
+                )
+            }
+
+            mimeType.startsWith("audio/") -> {
+                resolver.insert(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    contentValues
+                )
+            }
+
+            else -> {
+                resolver.insert(
+                    MediaStore.Files.getContentUri("external"), // MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL // "external")
+                    contentValues
+                )
+            }
+        }
+
+        uri?.let {
+            try {
+                URL(urlDownload).openStream().use { inputStream ->
+                    resolver.openOutputStream(it)?.use { outputStream ->
+                        inputStream.copyTo(outputStream)
+                        onFinish("$directory/$nameFile")
+                    }
+                }
+            } catch (e: FileNotFoundException) {
+                e.printStackTrace()
+                Log.e("ApiClient", "Error FileNotFoundException: $e")
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Log.e("ApiClient", "Error Exception: $e")
             }
         }
     }

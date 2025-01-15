@@ -26,13 +26,14 @@ data class DownloadContentDto(
     @SerialName("status")
     val status: Boolean? = null
 ) {
-    fun toEntity() = DownloadContentEntity(
+    fun toEntity(idDevice: String) = DownloadContentEntity(
         campaignId = campaignId,
         contentTemplateId = contentTemplateId,
         isCampaign = isCampaign,
         listLayout = LayoutListEntity(layouts?.map { it.toEntity() }),
         message = message,
-        status = status
+        status = status,
+        idDevice = idDevice.toInt()
     )
 }
 

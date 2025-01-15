@@ -1,5 +1,8 @@
 package com.sentuh.dsv2.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class LayoutDomain(
     val backgroundColor: String? = null,
     val backgroundImage: String? = null,

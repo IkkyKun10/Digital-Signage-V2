@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
+import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
 import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
@@ -303,6 +304,9 @@ class AuthViewModel @Inject constructor(
                     Log.d("AuthViewModel", "loginDsPlayer => $it")
                     dataStore.setToken(it?.token.toString())
                     registerDsPlayer(hostUrl, it?.token.toString())
+                    it?.let {
+                        FileUtils.saveConfigCredentialsToInternalStorage(it)
+                    }
                 }.onFailure { _, msg, _ ->
                     _state.update { it.copy(isLoading = false) }
                     Log.e("AuthViewModel", "ErrorLoginDsPlayer => $msg")
@@ -343,6 +347,12 @@ class AuthViewModel @Inject constructor(
                     _state.update { it.copy(isLoading = false) }
 
                     Log.d(TAG, "registerDsPlayer => $dataRegisterDevice")
+                    dataRegisterDevice?.let {
+                        FileUtils.saveConfigDeviceRegisterToInternalStorage(it)
+                    }
+                    dataRegisterDevice?.let {
+                        useCase.saveConfigRegisterToLocal(it)
+                    }
                     validationEventChannel.send(
                         AuthValidationEvent.RegisterSuccess(dataRegisterDevice?.message.toString())
                     )

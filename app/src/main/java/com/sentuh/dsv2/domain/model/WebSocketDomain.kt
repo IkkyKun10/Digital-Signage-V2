@@ -8,15 +8,17 @@ import kotlinx.serialization.Serializable
  * @author riezky maisyar
  */
 
+@Serializable
 data class WebSocketDomain(
     val data: DataWebSocket? = null,
     val channel: String? = null,
     val event: String? = null
 ) {
-    fun toEntity() = WebSocketEntity(
+    fun toEntity(idDevice: Int) = WebSocketEntity(
         data = data,
         channel = channel,
-        event = event
+        event = event,
+        idDevice = idDevice
     )
 }
 

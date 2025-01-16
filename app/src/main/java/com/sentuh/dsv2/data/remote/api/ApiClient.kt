@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
@@ -166,7 +167,7 @@ class ApiClient(
     ) {
         val resolver = context.contentResolver
         val contentValues = ContentValues()
-        val directory = FileUtils.dirResource
+        val directory = "${Environment.DIRECTORY_DCIM}/SentuhOS/Resource"
 
         val existingUri: Uri? = resolver.query(
             MediaStore.Files.getContentUri("external"),
@@ -185,7 +186,8 @@ class ApiClient(
 
         existingUri?.let {
             resolver.delete(it, null, null)
-        }
+            Log.d("FileDelete", "File with URI $it has been deleted")
+        } ?: Log.d("FileDelete", "No existing file found for $nameFile")
 
         val mimeType = when {
             nameFile.endsWith(".jpg", true) -> "image/jpeg"
@@ -205,7 +207,7 @@ class ApiClient(
                 ".docx",
                 true
             ) -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-
+            nameFile.endsWith(".xls", true) -> "application/vnd.ms-excel"
             nameFile.endsWith(".gif", true) -> "image/gif"
             nameFile.endsWith(".website", true) -> "text/html"
             nameFile.endsWith(".date", true) -> "application/octet-stream"
@@ -214,7 +216,7 @@ class ApiClient(
             else -> "application/octet-stream"
         }
 
-        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, nameFile.substring(0, nameFile.lastIndexOf(".")))
+        contentValues.put(MediaStore.MediaColumns.DISPLAY_NAME, nameFile)
         contentValues.put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
         contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, directory)
 
@@ -248,7 +250,12 @@ class ApiClient(
             }
         }
 
-        uri?.let {
+        if (uri == null) {
+            Log.e("DownloadFileContent", "Failed to create Uri for $nameFile")
+            return
+        }
+
+        uri.let {
             try {
                 URL(urlDownload).openStream().use { inputStream ->
                     resolver.openOutputStream(it)?.use { outputStream ->

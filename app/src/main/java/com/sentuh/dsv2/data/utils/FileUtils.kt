@@ -83,10 +83,10 @@ object FileUtils {
             val jsonString = jsonOptions.encodeToString(data)
             val file = File(path)
             file.writeText(jsonString)
-            Log.d("MainViewModel", "saveConfigFromSocketToInternalStorage: ${file.absolutePath}")
+            Log.d("FileUtils", "saveConfigFromSocketToInternalStorage: ${file.absolutePath}")
         } catch (e: IOException) {
             e.printStackTrace()
-            Log.e("MainViewModel", "Error saveConfigFromSocketToInternalStorage: ${e.message}")
+            Log.e("FileUtils", "Error saveConfigFromSocketToInternalStorage: ${e.message}")
         }
     }
 

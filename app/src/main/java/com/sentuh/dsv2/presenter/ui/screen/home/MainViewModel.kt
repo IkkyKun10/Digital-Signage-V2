@@ -157,10 +157,10 @@ class MainViewModel @Inject constructor(
         val mapping = File(FileUtils.dirResource)
         val listFileResourceStorage = mapping.listFiles()?.map { it.name }
 
-        val commonFiles = listFileResourceStorage?.filterNot { it in listResource.map { res -> res.name } }
-        Log.e("MainViewModel", "commonFiles: $commonFiles")
-        if (commonFiles?.isNotEmpty() == true) {
-            commonFiles.forEach { resourceName ->
+        val oldFiles = listFileResourceStorage?.filterNot { it in listResource.map { res -> res.name } }
+        Log.e("MainViewModel", "commonFiles: $oldFiles")
+        if (oldFiles?.isNotEmpty() == true) {
+            oldFiles.forEach { resourceName ->
                 val file = File(FileUtils.dirResource, resourceName)
                 if (file.delete()) {
                     Log.e(TAG, "commonFile Delete: ${file.name} Success")

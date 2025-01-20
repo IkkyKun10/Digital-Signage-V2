@@ -15,6 +15,7 @@ import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.remote.pusher.AndroidPusherConnectSource
 import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.data.utils.ErrorType
+import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.data.utils.Resource
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.LoginDomain
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
+import java.io.File
 import javax.inject.Inject
 
 /**
@@ -273,7 +275,15 @@ class DSignageRepositoryImpl @Inject constructor(
         nameFile: String,
         context: Context,
         onFinish: (filePath: String) -> Unit
-    ) = apiClient.downloadFileContent(urlDownload, nameFile, context, onFinish)
+    ) {
+        val directoryResource = File(FileUtils.dirResource)
+        val filesResource = directoryResource.listFiles()?.map { it.name }
+        if (filesResource?.contains(nameFile)?.not() == true) {
+            apiClient.downloadFileContent(urlDownload, nameFile, context, onFinish)
+        } else {
+            Log.e(TAG, "downloadFileContent: File content is avalaible, Download ignore...!")
+        }
+    }
 
     override suspend fun closeWebSocket() {
         webSocketDataSource.close()

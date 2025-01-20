@@ -24,8 +24,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,7 +37,6 @@ import java.io.File
 import java.net.URI
 import java.net.URISyntaxException
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * @author riezky maisyar
@@ -92,20 +89,22 @@ class MainViewModel @Inject constructor(
             if (version != webSocketDomain?.data?.version) {
                 useCase.insertWebSocketEventToLocal(mapping, idDevice)
                 FileUtils.saveConfigFromSocketToInternalStorage(mapping)
+                println("getDownloadContent sebelum Dipanggil")
                 getDownloadContent(mapping.data?.templateId.toString())
             }
         }
     }
 
-    private fun getDownloadContent(
+    private suspend fun getDownloadContent(
         idContent: String
-    ) = viewModelScope.launch {
+    ) {
         if (hostUrl.isNotEmpty()) {
+            Log.d("MainViewModel", "getDownloadContent: $hostUrl")
             useCase.getDownloadContentMedia(
                 hostUrl,
                 idContent,
                 idDevice.toString()
-            ).collectLatest { result ->
+            ).collect { result ->
                 result
                     .onLoading {
 
@@ -117,19 +116,31 @@ class MainViewModel @Inject constructor(
                         Log.e("MainViewModel", "Error getDownloadContent: $msg")
                     }
             }
+            println("getDownloadContent Setelah Dipanggil")
         }
     }
 
-    private fun downloadContentWithFiltering(
+    private suspend fun downloadContentWithFiltering(
         dataContent: DownloadContentDomain?
-    ) = viewModelScope.launch(Dispatchers.IO) {
+    ) = withContext(Dispatchers.IO) {
         println("Loading Dimulai .....")
+        listResource.clear()
         dataContent?.listLayout?.forEachIndexed { idxListLayout, layoutDomain ->
             layoutDomain.data?.forEachIndexed { _, dataDomain ->
                 dataDomain.resources?.forEach { resource ->
                     if (resource.urlResource != null
                         && resource.resource != null
                     ) {
+                        useCase.downloadFileContent(
+                            urlDownload = hostUrl + resource.urlResource,
+                            nameFile = if (resource.resource.endsWith(".website")) {
+                                resource.resource + ".html"
+                            } else resource.resource,
+                            context = context,
+                            onFinish = {
+                                println("Download selesai: $it")
+                            }
+                        )
                         listResource.add(
                             DataResource(
                                 name = if (resource.resource.endsWith(".website")) {
@@ -143,27 +154,28 @@ class MainViewModel @Inject constructor(
             }
         }
 
-//        val mapping = File(FileUtils.dirResource)
-//        val listFileResourceStorage = mapping.listFiles()?.map { it.name }
-//
-//        val commonFiles = listResource.filterNot { it.name in listFileResourceStorage.orEmpty() }
-//        Log.i("MainViewModel", "commonFiles: $commonFiles")
-//        commonFiles.forEach { resource ->
-//            useCase.downloadFileContent(
-//                urlDownload = hostUrl + resource.urlResource,
-//                nameFile = resource.name,
-//                context = context,
-//                onFinish = {
-//                    println("Download selesai: $it")
-//                }
-//            )
-//        }
+        val mapping = File(FileUtils.dirResource)
+        val listFileResourceStorage = mapping.listFiles()?.map { it.name }
+
+        val commonFiles = listFileResourceStorage?.filterNot { it in listResource.map { res -> res.name } }
+        Log.e("MainViewModel", "commonFiles: $commonFiles")
+        if (commonFiles?.isNotEmpty() == true) {
+            commonFiles.forEach { resourceName ->
+                val file = File(FileUtils.dirResource, resourceName)
+                if (file.delete()) {
+                    Log.e(TAG, "commonFile Delete: ${file.name} Success")
+                } else {
+                    Log.e(TAG, "commonFile Delete: ${file.name} Failed")
+                }
+            }
+        }
 //
 //        withContext(Dispatchers.Main) {
 //            Log.i("MainViewModel", "listResource: $listResource")
 //            println("Loading berakhir ....")
 //            listResource.clear()
 //        }
+        println("Loading berakhir ....")
     }
 
     private fun listenWebsocket() = viewModelScope.launch {
@@ -261,18 +273,15 @@ class MainViewModel @Inject constructor(
             }
             Log.d("MainViewModel", "webSocketUrl: $webSocketUrl")
             Log.d("MainViewModel", "idDevice: $idDevice")
+            this.webSocketUrl = webSocketUrl
+            this.hostUrl = hostUrl
             if (idDevice.isNotEmpty()) {
                 this.idDevice = idDevice.toInt()
                 useCase.getWebSocketEventFromLocal(this.idDevice.toString())
                     .collectLatest {
                         webSocketDomain = it
+                        Log.d(TAG, "webSocketDomainFromLocal: $webSocketDomain")
                     }
-            }
-            if (webSocketUrl.isNotEmpty()) {
-                this.webSocketUrl = webSocketUrl
-            }
-            if (hostUrl.isNotEmpty()) {
-                this.hostUrl = hostUrl
             }
         }.launchIn(viewModelScope)
     }

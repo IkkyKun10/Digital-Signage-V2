@@ -3,10 +3,15 @@ package com.sentuh.dsv2.presenter.ui.screen.play
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.presenter.ui.component.item.CorouselItem
 import com.sentuh.dsv2.presenter.utils.carouselTransition
 
@@ -16,7 +21,8 @@ import com.sentuh.dsv2.presenter.utils.carouselTransition
 
 @Composable
 fun ContentScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dataContent: DownloadContentDomain,
 ) {
     val listImage = remember {
         listOf(
@@ -29,19 +35,28 @@ fun ContentScreen(
 
     val pagerState = rememberPagerState {
         listImage.size
+//        dataContent.listLayout?.size ?: 1
     }
 
     HorizontalPager(
         contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
         modifier = modifier,
         state = pagerState,
-        pageSpacing = 16.dp
+        pageSpacing = 16.dp,
     ) { index: Int ->
         val image = listImage[index]
-        CorouselItem(
-            modifier = modifier
-                .carouselTransition(index, pagerState),
-            urlImage = image
-        )
+        val itemLayout = dataContent.listLayout?.get(0)
+        Card(
+            modifier = modifier,
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(containerColor = Color.Black)
+        ) {
+            CorouselItem(
+                modifier = modifier
+                    .carouselTransition(index, pagerState),
+                urlImage = image,
+                itemLayout = itemLayout
+            )
+        }
     }
 }

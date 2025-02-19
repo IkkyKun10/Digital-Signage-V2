@@ -3,7 +3,6 @@ package com.sentuh.dsv2.presenter.ui.screen.home
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -19,14 +18,16 @@ import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.use_case.DSignageUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.supervisorScope
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.java_websocket.client.WebSocketClient
@@ -49,12 +50,16 @@ class MainViewModel @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private var idDevice by mutableIntStateOf(0)
+    private var idDevice by mutableStateOf("0")
     private var webSocketUrl by mutableStateOf("")
     private var hostUrl by mutableStateOf("")
     private var mWebSocketClient: WebSocketClient? = null
     private val listResource = mutableListOf<DataResource>()
     private var webSocketDomain: WebSocketDomain? = null
+
+    private var _contentMediaData = MutableStateFlow(DownloadContentDomain())
+    val contentMediaData = _contentMediaData.asStateFlow()
+    var isLoadingApp by mutableStateOf(false)
 
     private suspend fun subscribeToChannelWS(wsUrl: String, idDevice: String) {
         if (wsUrl.isNotEmpty() && idDevice.isNotEmpty()) {
@@ -85,13 +90,11 @@ class MainViewModel @Inject constructor(
         idDevice: Int,
         mapping: WebSocketDomain
     ) {
-        if (webSocketDomain != null) {
-            if (version != webSocketDomain?.data?.version) {
-                useCase.insertWebSocketEventToLocal(mapping, idDevice)
-                FileUtils.saveConfigFromSocketToInternalStorage(mapping)
-                println("getDownloadContent sebelum Dipanggil")
-                getDownloadContent(mapping.data?.templateId.toString())
-            }
+        if (version != (webSocketDomain?.data?.version ?: -1)) {
+            useCase.insertWebSocketEventToLocal(mapping, idDevice)
+            FileUtils.saveConfigFromSocketToInternalStorage(mapping)
+            println("getDownloadContent sebelum Dipanggil")
+            getDownloadContent(mapping.data?.templateId.toString())
         }
     }
 
@@ -103,7 +106,7 @@ class MainViewModel @Inject constructor(
             useCase.getDownloadContentMedia(
                 hostUrl,
                 idContent,
-                idDevice.toString()
+                idDevice
             ).collect { result ->
                 result
                     .onLoading {
@@ -122,8 +125,9 @@ class MainViewModel @Inject constructor(
 
     private suspend fun downloadContentWithFiltering(
         dataContent: DownloadContentDomain?
-    ) = withContext(Dispatchers.IO) {
+    ) {
         println("Loading Dimulai .....")
+        isLoadingApp = true
         listResource.clear()
         dataContent?.listLayout?.forEachIndexed { idxListLayout, layoutDomain ->
             layoutDomain.data?.forEachIndexed { _, dataDomain ->
@@ -154,18 +158,22 @@ class MainViewModel @Inject constructor(
             }
         }
 
+        dataContent?.let {
+            useCase.insertDownloadContentMediaToLocal(it, idDevice)
+        }
+
         val mapping = File(FileUtils.dirResource)
         val listFileResourceStorage = mapping.listFiles()?.map { it.name }
 
         val oldFiles = listFileResourceStorage?.filterNot { it in listResource.map { res -> res.name } }
-        Log.e("MainViewModel", "commonFiles: $oldFiles")
+        Log.e("MainViewModel", "oldFiles: $oldFiles")
         if (oldFiles?.isNotEmpty() == true) {
             oldFiles.forEach { resourceName ->
                 val file = File(FileUtils.dirResource, resourceName)
                 if (file.delete()) {
-                    Log.e(TAG, "commonFile Delete: ${file.name} Success")
+                    Log.e(TAG, "oldFiles Delete: ${file.name} Success")
                 } else {
-                    Log.e(TAG, "commonFile Delete: ${file.name} Failed")
+                    Log.e(TAG, "oldFiles Delete: ${file.name} Failed")
                 }
             }
         }
@@ -176,6 +184,7 @@ class MainViewModel @Inject constructor(
 //            listResource.clear()
 //        }
         println("Loading berakhir ....")
+        isLoadingApp = false
     }
 
     private fun listenWebsocket() = viewModelScope.launch {
@@ -190,7 +199,7 @@ class MainViewModel @Inject constructor(
                 if (mapping.event != MESSAGE_SUCCESS_SUBSCRIBE && mapping.event != MESSAGE_CONNECTION_SUCCESS) {
                     validateToTriggerDownloadContent(
                         mapping.data?.version,
-                        dataItem?.deviceId ?: idDevice,
+                        dataItem?.deviceId ?: idDevice.toInt(),
                         mapping
                     )
                 }
@@ -252,10 +261,16 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getPusherFromServer(idDevice: String) =
+    private fun getPusherFromServer(idDevice: String) = viewModelScope.launch {
+        // u can use viewmodelscope or coroutineScope here
         useCase.getPusherFromServer(idDevice).collectLatest {
             println("getPusherFromServer => $it")
         }
+    }
+
+    fun getListResourceContent() : List<File> {
+        return File(FileUtils.dirResource).listFiles()?.toList() ?: emptyList()
+    }
 
     init {
         combine(
@@ -263,7 +278,8 @@ class MainViewModel @Inject constructor(
             dataStore.idDevice.distinctUntilChanged(),
             dataStore.urlHostSignage.distinctUntilChanged(),
         ) { webSocketUrl, idDevice, hostUrl ->
-            if (webSocketUrl.isEmpty()) {
+            if (webSocketUrl.isEmpty() && idDevice.isNotEmpty()) {
+                // Possible lead to unstable performance or mistake logic
                 getPusherFromServer(idDevice)
             } else {
                 useCase.initWebSocket(webSocketUrl)
@@ -276,8 +292,8 @@ class MainViewModel @Inject constructor(
             this.webSocketUrl = webSocketUrl
             this.hostUrl = hostUrl
             if (idDevice.isNotEmpty()) {
-                this.idDevice = idDevice.toInt()
-                useCase.getWebSocketEventFromLocal(this.idDevice.toString())
+                this.idDevice = idDevice
+                useCase.getWebSocketEventFromLocal(this.idDevice)
                     .collectLatest {
                         webSocketDomain = it
                         Log.d(TAG, "webSocketDomainFromLocal: $webSocketDomain")
@@ -288,7 +304,26 @@ class MainViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            FileUtils.initInternalStorageSentuhFolder()
+            supervisorScope {
+                launch {
+                    FileUtils.initInternalStorageSentuhFolder()
+                }
+
+                launch {
+                    dataStore.idDevice.collectLatest { idDevice ->
+                        useCase.getDownloadContentMediaFromLocal(idDevice).collect { result ->
+                            result?.let { data ->
+                                _contentMediaData.update { data }
+                            }
+                            Log.d(TAG, "contentMediaData: ${_contentMediaData.value}")
+                        }
+                    }
+                }
+
+                launch {
+                    println("listdir => ${getListResourceContent()}")
+                }
+            }
         }
     }
 

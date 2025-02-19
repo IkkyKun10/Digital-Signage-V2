@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.domain.model
 
+import com.sentuh.dsv2.data.local.entity.model.ResourceEntity
 import kotlinx.serialization.Serializable
 
 /**
@@ -15,4 +16,14 @@ data class ResourceDomain(
     val resource: String? = null,
     val urlResource: String? = null,
     val waktu: Int? = null
-)
+) {
+    fun toEntity() = ResourceEntity(
+        button = button,
+        highlight = highlight,
+        resource = resource,
+        waktu = waktu,
+        description = description,
+        urlResource = urlResource,
+        id = id,
+    )
+}

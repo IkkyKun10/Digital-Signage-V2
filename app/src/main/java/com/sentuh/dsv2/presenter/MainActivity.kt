@@ -44,6 +44,7 @@ import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
+import com.sentuh.dsv2.presenter.utils.rememberFileResource
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import java.io.File
@@ -99,6 +100,8 @@ class MainActivity : ComponentActivity() {
             DSV2Theme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val mainViewModel = hiltViewModel<MainViewModel>()
+
+                    val contentMediaData by mainViewModel.contentMediaData.collectAsStateWithLifecycle()
 
                     val navController = rememberNavController()
                     NavHost(
@@ -229,7 +232,8 @@ class MainActivity : ComponentActivity() {
 
                         }
                         composable<Route.Content> {
-                            ContentScreen()
+                            println("contentMediaData: " + contentMediaData)
+                            ContentScreen(dataContent = contentMediaData)
                         }
                     }
                 }

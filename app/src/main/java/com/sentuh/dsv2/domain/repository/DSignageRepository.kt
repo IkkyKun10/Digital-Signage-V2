@@ -39,11 +39,18 @@ interface DSignageRepository {
         idDevice: String
     ) : Flow<Resource<DownloadContentDomain, ErrorResponse>>
 
+    fun getDownloadContentMediaFromLocal(idDevice: String) : Flow<DownloadContentDomain?>
+
+    suspend fun insertDownloadContentMediaToLocal(
+        downloadContentDomain: DownloadContentDomain,
+        idDevice: String
+    )
+
     fun getWebSocketEvent(idDevice: String) : Flow<WebSocketDomain?>
 
     suspend fun saveConfigRegisterToLocal(registerDomain: RegisterDomain)
 
-    fun downloadFileContent(
+    suspend fun downloadFileContent(
         urlDownload: String,
         nameFile: String,
         context: Context,

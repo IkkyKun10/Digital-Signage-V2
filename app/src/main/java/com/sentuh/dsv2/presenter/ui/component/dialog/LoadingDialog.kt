@@ -18,7 +18,7 @@ fun LoadingDialog(
     Dialog(onDismissRequest = {}) {
         CircularProgressIndicator(
             modifier = modifier
-                .size(32.dp),
+                .size(50.dp),
         )
     }
 }

@@ -33,7 +33,7 @@ data class DownloadContentDto(
         listLayout = LayoutListEntity(layouts?.map { it.toEntity() }),
         message = message,
         status = status,
-        idDevice = idDevice.toInt()
+        idDevice = idDevice
     )
 }
 

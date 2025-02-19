@@ -126,3 +126,16 @@ object FileUtils {
         }
     }
 }
+
+enum class TypeResource(val value: String) {
+    PNG(".png"),
+    JPG(".jpg"),
+    JPEG(".jpeg"),
+    MP4(".mp4"),
+    MKV(".mkv"),
+    TXT(".txt"),
+    PDF(".pdf"),
+    DATE(".date"),
+    CLOCK(".clock"),
+    MP3(".mp3")
+}

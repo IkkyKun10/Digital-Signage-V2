@@ -6,7 +6,7 @@ import com.sentuh.dsv2.domain.model.DownloadContentDomain
 
 @Entity(tableName = "download_content")
 data class DownloadContentEntity(
-    @PrimaryKey val idDevice: Int? = 0,
+    @PrimaryKey val idDevice: String = "",
     val campaignId: String? = null,
     val contentTemplateId: Int? = null,
     val isCampaign: Boolean? = null,

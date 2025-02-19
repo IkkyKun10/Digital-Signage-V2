@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface DSignageDao {
     @Query("SELECT * FROM register_data_cms WHERE deviceCode = :deviceCodeId LIMIT 1")
-    fun getDeviceRegister(deviceCodeId: String): Flow<RegisterEntity>
+    fun getDeviceRegister(deviceCodeId: String): Flow<RegisterEntity?>
 
     @Upsert
     suspend fun upsertRegister(registerEntity: RegisterEntity)
@@ -30,7 +30,7 @@ interface DSignageDao {
     suspend fun upsertDownloadContent(downloadContentEntity: DownloadContentEntity)
 
     @Query("SELECT * FROM download_content WHERE idDevice = :idDevice LIMIT 1")
-    fun getDownloadContent(idDevice: String): Flow<DownloadContentEntity>
+    fun getDownloadContent(idDevice: String): Flow<DownloadContentEntity?>
 
 
     @Query("DELETE FROM download_content")

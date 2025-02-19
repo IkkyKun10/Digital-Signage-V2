@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
+import androidx.media3.exoplayer.offline.Download
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.FileUtils
@@ -18,8 +19,13 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import java.io.FileNotFoundException
 import java.net.URL
+import java.util.concurrent.TimeUnit
 
 /**
  * @author riezky maisyar
@@ -159,7 +165,7 @@ class ApiClient(
         }
     }
 
-    fun downloadFileContent(
+    suspend fun downloadFileContent(
         urlDownload: String,
         nameFile: String,
         context: Context,
@@ -256,19 +262,39 @@ class ApiClient(
         }
 
         uri.let {
-            try {
-                URL(urlDownload).openStream().use { inputStream ->
-                    resolver.openOutputStream(it)?.use { outputStream ->
-                        inputStream.copyTo(outputStream)
-                        onFinish("$directory/$nameFile")
+            val client = OkHttpClient.Builder()
+                .retryOnConnectionFailure(true)
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .build()
+            val request = Request.Builder()
+                .url(urlDownload)
+                .build()
+
+            withContext(Dispatchers.IO) {
+                try {
+                    client.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) {
+                            Log.e("DownloadFileContent", "Failed to download $nameFile")
+                            return@withContext
+                        }
+                        response.body?.byteStream()?.use { inputStream ->
+                            resolver.openOutputStream(it)?.use { outputStream ->
+                                inputStream.copyTo(outputStream)
+                            }
+                        }
                     }
+
+                    withContext(Dispatchers.Main) {
+                        onFinish("Download Selesai di path: $directory/$nameFile")
+                    }
+                } catch (e: FileNotFoundException) {
+                    e.printStackTrace()
+                    Log.e("ApiClient", "Error FileNotFoundException: $e")
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    Log.e("ApiClient", "Error Exception: $e")
                 }
-            } catch (e: FileNotFoundException) {
-                e.printStackTrace()
-                Log.e("ApiClient", "Error FileNotFoundException: $e")
-            } catch (e: Exception) {
-                e.printStackTrace()
-                Log.e("ApiClient", "Error Exception: $e")
             }
         }
     }

@@ -218,15 +218,31 @@ class DSignageRepositoryImpl @Inject constructor(
             }
 
             val entity = response.toEntity(idDevice)
-
-            db.withTransaction {
-                db.dao.deleteAllDownloadContent()
-                db.dao.upsertDownloadContent(entity)
-            }
-
             val domain = entity.toDomain()
             emit(Resource.Success(domain))
         }
+    }
+
+    override suspend fun insertDownloadContentMediaToLocal(
+        downloadContentDomain: DownloadContentDomain,
+        idDevice: String
+    ) {
+        try {
+            db.withTransaction {
+                db.dao.upsertDownloadContent(downloadContentDomain.toEntity(idDevice))
+                Log.d(TAG, "insertDownloadContentMediaToLocal to DB: Success!")
+            }
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "insertDownloadContentMediaToLocal: Failed")
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "insertDownloadContentMediaToLocal: Failed")
+        }
+    }
+
+    override fun getDownloadContentMediaFromLocal(idDevice: String): Flow<DownloadContentDomain?> {
+        return db.dao.getDownloadContent(idDevice).map { it?.toDomain() }
     }
 
     override suspend fun initWebSocket(wsUrl: String) {
@@ -270,7 +286,7 @@ class DSignageRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun downloadFileContent(
+    override suspend fun downloadFileContent(
         urlDownload: String,
         nameFile: String,
         context: Context,
@@ -281,7 +297,7 @@ class DSignageRepositoryImpl @Inject constructor(
         if (filesResource?.contains(nameFile)?.not() == true) {
             apiClient.downloadFileContent(urlDownload, nameFile, context, onFinish)
         } else {
-            Log.e(TAG, "downloadFileContent: File content is avalaible, Download ignore...!")
+            Log.e(TAG, "downloadFileContent: $nameFile File content is available, Download ignore...!")
         }
     }
 

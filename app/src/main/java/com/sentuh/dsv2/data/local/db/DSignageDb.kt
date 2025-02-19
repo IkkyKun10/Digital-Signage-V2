@@ -20,7 +20,7 @@ import com.sentuh.dsv2.data.local.entity.model.WebSocketEntity
         DownloadContentEntity::class,
         WebSocketEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(value = [DSContentDownloadConverter::class])

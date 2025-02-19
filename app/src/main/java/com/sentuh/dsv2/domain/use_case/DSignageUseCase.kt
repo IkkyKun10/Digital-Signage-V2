@@ -1,9 +1,11 @@
 package com.sentuh.dsv2.domain.use_case
 
 import android.content.Context
+import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.repository.DSignageRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 /**
@@ -38,7 +40,18 @@ class DSignageUseCase @Inject constructor(
         idDevice
     )
 
-    fun downloadFileContent(
+    fun getDownloadContentMediaFromLocal(idDevice: String) : Flow<DownloadContentDomain?> =
+        repository.getDownloadContentMediaFromLocal(idDevice)
+
+    suspend fun insertDownloadContentMediaToLocal(
+        downloadContentDomain: DownloadContentDomain,
+        idDevice: String
+    ) = repository.insertDownloadContentMediaToLocal(
+        downloadContentDomain,
+        idDevice
+    )
+
+    suspend fun downloadFileContent(
         urlDownload: String,
         nameFile: String,
         context: Context,

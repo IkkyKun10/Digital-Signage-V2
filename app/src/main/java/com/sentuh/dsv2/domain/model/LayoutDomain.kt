@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.domain.model
 
+import com.sentuh.dsv2.data.local.entity.model.LayoutEntity
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -12,4 +13,17 @@ data class LayoutDomain(
     val id: Int? = null,
     val name: String? = null,
     val time: String? = null
-)
+) {
+    fun toEntity(): LayoutEntity {
+        return LayoutEntity(
+            backgroundColor = backgroundColor,
+            backgroundImage = backgroundImage,
+            backgroundImageUrl = backgroundImageUrl,
+            description = description,
+            id = id,
+            name = name,
+            time = time,
+            data = data?.map { it.toEntity() }
+        )
+    }
+}

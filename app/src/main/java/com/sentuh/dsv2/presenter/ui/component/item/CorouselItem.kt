@@ -25,14 +25,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.Player
 import coil.compose.SubcomposeAsyncImage
 import com.sentuh.dsv2.data.utils.TypeResource
 import com.sentuh.dsv2.domain.model.LayoutDomain
+import com.sentuh.dsv2.domain.model.RunningTextDomain
 import com.sentuh.dsv2.presenter.ui.component.item.content.ImageScreenComponent
+import com.sentuh.dsv2.presenter.ui.component.item.content.RunningTextComponent
+import com.sentuh.dsv2.presenter.ui.component.item.content.VideoPlayer
 import com.sentuh.dsv2.presenter.utils.pxToDp
 import com.sentuh.dsv2.presenter.utils.rememberFileResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 
 /**
  * @author riezky maisyar
@@ -44,6 +49,7 @@ fun CorouselItem(
     urlImage: String,
     itemLayout: LayoutDomain? = null,
     autoScrollDuration: Long = 3000,
+    player: (Player) -> Unit
 ) {
     Box(
         modifier = modifier
@@ -70,23 +76,6 @@ fun CorouselItem(
             }
 
             if (pagerState.pageCount > 1) {
-
-                val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-
-                if (isDragged.not()) {
-                    with(pagerState) {
-                        var currentPageKey by remember { mutableIntStateOf(0) }
-                        LaunchedEffect(currentPageKey) {
-                            launch {
-                                delay(timeMillis = autoScrollDuration)
-                                val nextPage = (currentPage + 1).mod(pagerState.pageCount)
-                                animateScrollToPage(page = nextPage)
-                                currentPageKey = nextPage
-                            }
-                        }
-                    }
-                }
-
                 HorizontalPager(
                     modifier = Modifier
                         .offset(
@@ -103,10 +92,35 @@ fun CorouselItem(
 
                     when {
                         resource?.resource?.endsWith(TypeResource.JPG.value) == true -> {
+                            val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+
+                            if (isDragged.not()) {
+                                with(pagerState) {
+                                    var currentPageKey by remember { mutableIntStateOf(0) }
+                                    LaunchedEffect(currentPageKey) {
+                                        launch {
+                                            delay(timeMillis = autoScrollDuration)
+                                            val nextPage = (currentPage + 1).mod(pagerState.pageCount)
+                                            animateScrollToPage(page = nextPage)
+                                            currentPageKey = nextPage
+                                        }
+                                    }
+                                }
+                            }
+
                             ImageScreenComponent(
                                 fileResource = fileResource,
                                 modifier = Modifier
                                     .fillMaxSize()
+                            )
+                        }
+
+                        resource?.resource?.endsWith(TypeResource.MP4.value) == true -> {
+                            VideoPlayer(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                videoFile = fileResource,
+                                playerView = player
                             )
                         }
                     }
@@ -178,7 +192,25 @@ fun CorouselItem(
                             ?.firstOrNull()
                             ?.resource
                             ?.endsWith(TypeResource.TXT.value) == true -> {
+                            val fileResource = rememberFileResource(dataDomain.resources.firstOrNull()?.resource.orEmpty())
 
+                            val jsonOption = remember {
+                                Json {
+                                    encodeDefaults = true
+                                    prettyPrint = true
+                                }
+                            }
+
+                            val modelDomain = fileResource?.readText()
+                                ?.let { jsonOption.decodeFromString<RunningTextDomain>(it) }
+
+                            modelDomain?.let {
+                                RunningTextComponent(
+                                    data = it,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                )
+                            }
                         }
 
                         dataDomain

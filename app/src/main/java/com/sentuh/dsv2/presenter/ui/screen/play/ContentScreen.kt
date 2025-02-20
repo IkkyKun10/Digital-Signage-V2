@@ -46,17 +46,32 @@ fun ContentScreen(
     ) { index: Int ->
         val image = listImage[index]
         val itemLayout = dataContent.listLayout?.get(0)
+        println("index content pager $index")
+        println("pagerState currentPage ${pagerState.currentPage}")
         Card(
             modifier = modifier,
             shape = MaterialTheme.shapes.extraLarge,
             colors = CardDefaults.cardColors(containerColor = Color.Black)
         ) {
-            CorouselItem(
-                modifier = modifier
-                    .carouselTransition(index, pagerState),
-                urlImage = image,
-                itemLayout = itemLayout
-            )
+            if (pagerState.currentPage == index) {
+                CorouselItem(
+                    modifier = modifier
+                        .carouselTransition(index, pagerState),
+                    urlImage = image,
+                    itemLayout = itemLayout
+                ) { player ->
+                    player.playWhenReady = true
+                }
+            } else {
+                CorouselItem(
+                    modifier = modifier
+                        .carouselTransition(index, pagerState),
+                    urlImage = image,
+                    itemLayout = itemLayout
+                ) { player ->
+                    player.playWhenReady = false
+                }
+            }
         }
     }
 }

@@ -48,7 +48,7 @@ import kotlinx.coroutines.isActive
 fun MarqueeText(
     text: String,
     modifier: Modifier = Modifier,
-    gradientEdgeColor: Color = Color.White,
+    gradientEdgeColor: Color = Color.Transparent /*Color.White*/,
     color: Color = Color.Unspecified,
     fontSize: TextUnit = TextUnit.Unspecified,
     fontStyle: FontStyle? = null,

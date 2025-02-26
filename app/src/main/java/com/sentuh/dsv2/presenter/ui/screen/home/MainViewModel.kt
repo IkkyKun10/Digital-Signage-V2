@@ -60,6 +60,7 @@ class MainViewModel @Inject constructor(
     private var _contentMediaData = MutableStateFlow(DownloadContentDomain())
     val contentMediaData = _contentMediaData.asStateFlow()
     var isLoadingApp by mutableStateOf(false)
+        private set
 
     private suspend fun subscribeToChannelWS(wsUrl: String, idDevice: String) {
         if (wsUrl.isNotEmpty() && idDevice.isNotEmpty()) {
@@ -130,6 +131,22 @@ class MainViewModel @Inject constructor(
         isLoadingApp = true
         listResource.clear()
         dataContent?.listLayout?.forEachIndexed { idxListLayout, layoutDomain ->
+            /*if (layoutDomain.backgroundImageUrl.isNullOrEmpty().not()) {
+                useCase.downloadFileContent(
+                    urlDownload = hostUrl + layoutDomain.backgroundImageUrl,
+                    nameFile = layoutDomain.name.orEmpty() + ".jpg",
+                    context = context,
+                    onFinish = {
+                        println("Download selesai: $it")
+                    }
+                )
+                listResource.add(
+                    DataResource(
+                        name = layoutDomain.name.orEmpty() + ".jpg",
+                        urlResource = layoutDomain.backgroundImageUrl.orEmpty()
+                    )
+                )
+            }*/
             layoutDomain.data?.forEachIndexed { _, dataDomain ->
                 dataDomain.resources?.forEach { resource ->
                     if (resource.urlResource != null
@@ -177,12 +194,7 @@ class MainViewModel @Inject constructor(
                 }
             }
         }
-//
-//        withContext(Dispatchers.Main) {
-//            Log.i("MainViewModel", "listResource: $listResource")
-//            println("Loading berakhir ....")
-//            listResource.clear()
-//        }
+
         println("Loading berakhir ....")
         isLoadingApp = false
     }

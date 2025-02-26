@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 
 /**
@@ -18,18 +18,18 @@ import androidx.compose.ui.unit.Dp
  */
 
 @Composable
-fun ControlButton(icon: Int, size: Dp, onClick: () -> Unit) {
+fun ControlButton(modifier: Modifier = Modifier, icon: ImageVector, onClick: () -> Unit) {
     Box(
-        modifier = Modifier
-            .size(size)
+        modifier = modifier
             .clip(CircleShape)
             .clickable {
                 onClick()
-            }, contentAlignment = Alignment.Center
+            },
+        contentAlignment = Alignment.Center
     ) {
         Icon(
-            modifier = Modifier.size(size / 1.5f),
-            painter = painterResource(id = icon),
+            modifier = Modifier.size(Dp(50f)),
+            imageVector = icon,
             tint = Color.Black,
             contentDescription = null
         )

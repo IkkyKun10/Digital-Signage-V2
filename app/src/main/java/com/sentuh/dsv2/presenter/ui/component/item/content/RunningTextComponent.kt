@@ -1,13 +1,8 @@
 package com.sentuh.dsv2.presenter.ui.component.item.content
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +12,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.sentuh.dsv2.domain.model.RunningTextDomain
+import com.sentuh.dsv2.presenter.utils.AppUtils
 
 /**
  * @author riezky maisyar
@@ -35,7 +31,7 @@ fun RunningTextComponent(
         contentAlignment = Alignment.Center
     ) {
         MarqueeText(
-            text = if (data.text.orEmpty().length > 80) data.text.orEmpty() else data.text.orEmpty() + "                                                                                                            ",
+            text = if (data.text.orEmpty().length > 80) data.text.orEmpty() else data.text.orEmpty() + AppUtils.spaceEmptyText,
             color = data.textColor?.toColorInt()?.let { Color(it) } ?: Color.White,
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Justify,

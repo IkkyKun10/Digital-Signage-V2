@@ -38,6 +38,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.presenter.route.Route
+import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
@@ -234,6 +235,10 @@ class MainActivity : ComponentActivity() {
                             println("contentMediaData: " + contentMediaData)
                             ContentScreen(dataContent = contentMediaData)
                         }
+                    }
+
+                    if (mainViewModel.isLoadingApp) {
+                        LoadingDialog()
                     }
                 }
             }

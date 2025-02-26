@@ -137,5 +137,12 @@ enum class TypeResource(val value: String) {
     PDF(".pdf"),
     DATE(".date"),
     CLOCK(".clock"),
-    MP3(".mp3")
+    MP3(".mp3"),
+    HTML(".website"),
+    PPTX(".pptx"),
+    PPT(".ppt"),
+    GIF(".gif"),
+    EXCEL(".xls"),
+    DOCX(".docx"),
+    DOC(".doc"),
 }

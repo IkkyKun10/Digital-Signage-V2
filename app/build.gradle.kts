@@ -86,6 +86,7 @@ dependencies {
     implementation(libs.gson)
 
     implementation(libs.coil.compose)
+    implementation(libs.coil.compose.gift)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.lottie.compose)
     implementation(libs.hilt)
@@ -134,6 +135,9 @@ dependencies {
     //Pusher
     compileOnly(libs.pusher.android)
     implementation(libs.java.websocket)
+
+    //Pdf render
+    implementation(libs.bouquet)
 }
 
 object Versioning {

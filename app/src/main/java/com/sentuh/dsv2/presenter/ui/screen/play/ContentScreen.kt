@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.presenter.ui.screen.play
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -12,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
-import com.sentuh.dsv2.presenter.ui.component.item.CorouselItem
+import com.sentuh.dsv2.presenter.ui.component.item.CarouselItem
 import com.sentuh.dsv2.presenter.utils.carouselTransition
 
 /**
@@ -34,8 +35,8 @@ fun ContentScreen(
     }
 
     val pagerState = rememberPagerState {
-        listImage.size
-//        dataContent.listLayout?.size ?: 1
+//        listImage.size
+        dataContent.listLayout?.size ?: 1
     }
 
     HorizontalPager(
@@ -44,29 +45,33 @@ fun ContentScreen(
         state = pagerState,
         pageSpacing = 16.dp,
     ) { index: Int ->
-        val image = listImage[index]
-        val itemLayout = dataContent.listLayout?.get(0)
+//        val image = listImage[index]
+        val itemLayout = remember(dataContent) {
+            dataContent.listLayout?.get(index)
+        }
+
         println("index content pager $index")
         println("pagerState currentPage ${pagerState.currentPage}")
+
         Card(
             modifier = modifier,
             shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = Color.Black)
+            colors = CardDefaults.cardColors(containerColor = Color.LightGray)
         ) {
             if (pagerState.currentPage == index) {
-                CorouselItem(
+                CarouselItem(
                     modifier = modifier
                         .carouselTransition(index, pagerState),
-                    urlImage = image,
+                    backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout
                 ) { player ->
                     player.playWhenReady = true
                 }
             } else {
-                CorouselItem(
+                CarouselItem(
                     modifier = modifier
                         .carouselTransition(index, pagerState),
-                    urlImage = image,
+                    backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout
                 ) { player ->
                     player.playWhenReady = false

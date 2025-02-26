@@ -1,6 +1,8 @@
 package com.sentuh.dsv2.presenter.utils
 
 import android.util.Log
+import org.json.JSONObject
+import java.io.File
 
 object AppUtils {
 
@@ -19,5 +21,18 @@ object AppUtils {
         } catch (ex: Exception) {
             Log.e(AppUtils::class.java.simpleName, "Sentuh Error :" + ex.message)
         }
+    }
+
+    const val spaceEmptyText = "                                                                                                            "
+}
+
+fun extractUrlFromJsonFile(file: File): String? {
+    return try {
+        val json = file.readText()
+        val jsonObject = JSONObject(json)
+        jsonObject.optString("url", "null")
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
     }
 }

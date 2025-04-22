@@ -1,0 +1,617 @@
+<resources>
+    <string name="app_name">OSM Mandiri</string>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="image">Image View</string>
+    <string name="icon">Icon</string>
+    <string name="stepper">Stepper</string>
+    <string name="resend_otp_sms_and_email"><u>Kirim Ulang Kode OTP SMS dan Email</u></string>
+    <string name="desc_otp">Apabila terdapat kendala dengan pengiriman Kode OTP, pastikan beberapa hal berikut : \n\n• Sinyal provider tercover dengan baik\n• Nomor handphone tidak dalam masa tenggang \n• Tidak ada pemblokiran penerimaan SMS kode OTP \n• Cek folder SPAM pada email</string>
+    <string name="otp_yang_anda_masukan_tidak_sesuai">OTP yang anda masukan tidak sesuai</string>
+    <string name="back">Kembali</string>
+    <string name="next">Lanjut</string>
+    <string name="tahap_ini_akan_ada_dua_verifikasi_yaitu">Tahap ini akan ada dua verifikasi yaitu</string>
+    <string name="langkah_1_verifikasi_e_ktp">Langkah 1. Verifikasi E-KTP</string>
+    <string name="jangan_memindahkan_e_ktp_anda_hingga_proses_verifikasi_selesai">Jangan Memindahkan e-ktp Anda Hingga Proses Verifikasi Selesai</string>
+    <string name="langkah2_verifikasi_sidik_jari">Langkah2. Verifikasi Sidik Jari</string>
+    <string name="put_your_finger_on_scanner">Silahkan letakkan jari telunjuk kanan anda pada tempat yang tersedia</string>
+    <string name="jangan_memindahkan_jari_telunjuk_anda_hingga_proses_verifikasi_selesai">Jangan Memindahkan Jari Telunjuk Anda Hingga Proses Verifikasi Selesai</string>
+    <string name="mulai_sekarang">Mulai Sekarang</string>
+    <string name="_1_letakkan_e_ktp_pada_posisi_nfc_di_atas">1. Letakkan e-KTP pada posisi NFC di atas</string>
+    <string name="_2_posisikan_e_ktp_menghadap_atas">2. Posisikan e-KTP menghadap atas</string>
+    <string name="_1_frame_untuk_sidik_jari_pada_frame_di_atas">1. Frame untuk sidik jari pada frame di atas</string>
+    <string name="_2_letakkan_jari_telunjuk_pada_frame_yang_tersedia">2. Letakkan jari telunjuk pada frame yang tersedia</string>
+    <string name="silahkan_scan_barcode_di_bawah_n_untuk_mengunduh_aplikasi_livin">Silahkan scan barcode di bawah untuk mengunduh\naplikasi Livin by Mandiri</string>
+    <string name="buka_rekening_nbank_mandiri_indonesia">Buka Rekening\nBank Mandiri</string>
+    <string name="buka_rekening">Buka Rekening</string>
+    <string name="hal_hal_yang_perlu_disiapkan">Hal-hal Yang Perlu Disiapkan</string>
+    <string name="ktp">KTP</string>
+    <string name="hp_dan_kuota">Handphone &amp; Memiliki Kuota Internet</string>
+    <string name="beranda">Beranda</string>
+    <string name="apakah_anda_sudah_meletakkan_e_ktp_anda_pada_tempat_yang_tersedia">Apakah anda sudah meletakkan e-KTP anda pada tempat yang tersedia</string>
+    <string name="mulai_scan_e_ktp">Mulai scan e-KTP</string>
+    <string name="benar">Benar</string>
+    <string name="foto_ulang">Foto ulang</string>
+    <string name="pastikan_foto_e_ktp_anda_di_atas_benar_sesuai_instruksi">Pastikan foto e-KTP anda di atas benar sesuai instruksi</string>
+    <string name="preview_foto_e_ktp">Preview Foto e-KTP</string>
+    <string name="verifikasi_e_ktp_gagal">Verifikasi e-KTP Gagal</string>
+    <string name="scan_ulang_e_ktp">Scan ulang e-KTP</string>
+    <string name="ulangi_scan_e_ktp_untuk_melanjutkan_proses_verifikasi">Ulangi scan e-KTP untuk melanjutkan proses verifikasi</string>
+    <string name="sidik_jari_tidak_terdeteksi">Sidik Jari Tidak Terdeteksi</string>
+    <string name="or">atau</string>
+    <string name="input_nik_manual">Input NIK Manual</string>
+    <string name="masukkan_nik">Masukkan NIK</string>
+    <string name="daftar_nik_manual">Daftar NIK Manual</string>
+    <string name="_5">5</string>
+    <string name="s">s</string>
+    <string name="letakan_jari_telunjuk_kanan_anda_npada_finger_scanner">Letakan jari <font color="#FFF0A3255"><b>Telunjuk Kanan</b></font> anda\npada finger scanner</string>
+    <string name="perkiraan_waktu">Perkiraan waktu</string>
+    <string name="_8">8</string>
+    <string name="mohon_tunggu_proses_npembacaan_e_ktp">Mohon tunggu proses\npembacaan e-ktp</string>
+    <string name="_10">10</string>
+    <string name="mohon_tunggu_proses_scanning_sidik_jari">Mohon tunggu proses scanning sidik jari</string>
+    <string name="letakkan_e_ktp_pada_tempat_yang_tersedia">Letakkan e-KTP pada tempat yang tersedia</string>
+    <string name="hasil_dari_scan_ktp_yang_benar_seperti_di_bawah">Hasil dari scan ktp yang benar seperti di bawah</string>
+    <string name="scan_e_ktp">Scan e-KTP</string>
+    <string name="step_1">Step 1</string>
+    <string name="nasabah_menempatkan_e_ktp_ke_wadah_scan">Nasabah menempatkan e-KTP ke wadah scan</string>
+    <string name="nasabah_scan_e_ktp_pastikan_posisinya_benar">Nasabah scan e-KTP pastikan posisinya benar</string>
+    <string name="step_2">Step 2</string>
+    <string name="pembacaan_e_ktp_dan_sidik_jari_berhasil">Pembacaan e-KTP dan Sidik Jari Berhasil</string>
+    <string name="hasil_scan_data">Hasil Scan Data</string>
+    <string name="nik">NIK</string>
+    <string name="nama_nasabah">Nama Nasabah</string>
+    <string name="pembacaan_e_ktp_berhasil">Pembacaan e-KTP Berhasil</string>
+    <string name="dilanjutkan_verifikasi_sidik_jari">Dilanjutkan verifikasi sidik jari</string>
+    <string name="scan_sidik_jari">Scan sidik jari</string>
+    <string name="masukkan_nomor_handpohone_dan_alamat_email_untuk_proses_verifikasi_data">Masukkan nomor handpohone dan alamat email untuk proses verifikasi data</string>
+    <string name="nomor_handphone">Nomor Handphone</string>
+    <string name="_62">+62</string>
+    <string name="masukkan_nomor_handphone">Masukkan nomor handphone</string>
+    <string name="pastikan_nomor_handphone_aktif_contoh_inputan_8234567890">Pastikan nomor handphone aktif, contoh inputan 8234567890</string>
+    <string name="alamat_email">Alamat Email</string>
+    <string name="masukkan_alamat_email">Masukkan Alamat Email</string>
+    <string name="gmail_com">\@gmail.com</string>
+    <string name="yahoo_co_id">\@yahoo.co.id</string>
+    <string name="textview">textview</string>
+    <string name="yahoo_com">\@yahoo.com</string>
+    <string name="masukan_kode_otp_yang_telah_dikirimkan_ke_nnomor_handphone_dan_email_anda">Masukan kode OTP yang telah dikirimkan ke\nNomor Handphone dan Email Anda</string>
+    <string name="otp_nomor_handphone">OTP Nomor Handphone</string>
+    <string name="masukkan_otp_dari_nomor_handphone">Masukkan OTP dari Nomor Handphone</string>
+    <string name="no_referensi_776553">No referensi: 776553</string>
+    <string name="otp_email">OTP Email</string>
+    <string name="masukkan_otp_dari_email">Masukkan OTP dari Email</string>
+    <string name="ubah_no_handphone_dan_email"><u>Ubah No Handphone dan Email</u></string>
+    <string name="android">Android</string>
+    <string name="ios">IOS</string>
+    <string name="pembukaan_rekening_dengan_3_langkah_mudah">Pembukaan Rekening dengan 3 Langkah Mudah</string>
+    <string name="pengisian_data_diri">Pengisian Data Diri</string>
+    <string name="pembuatan_kartu_debit">Pembuatan Kartu Debit</string>
+    <string name="verifikasi_e_ktp_nomor_handphone_dan_email">Verifikasi e-KTP, Nomor Handphone dan Email</string>
+    <string name="hour_format">09:30</string>
+    <string name="date_format">SENIN,\n17 MARET</string>
+    <string name="date_format_horizontal">11 Mei 2024</string>
+    <string name="npwp_opsional">NPWP (Opsional)</string>
+    <string name="check_again_your_data_profile">Periksa dan pastikan kembali data di bawah ini telah benar untuk memudahkan proses verifikasi.</string>
+    <string name="name">Nama</string>
+    <string name="gender">Jenis Kelamin</string>
+    <string name="man">Laki-laki</string>
+    <string name="female">Perempuan</string>
+    <string name="laki_laki">LAKI-LAKI</string>
+    <string name="perempuan">PEREMPUAN</string>
+    <string name="place_and_born_date">Tempat dan Tanggal Lahir</string>
+    <string name="alamat_sesuai_ktp">Alamat Sesuai E-KTP</string>
+    <string name="alamat_domisili">Alamat Domisili</string>
+    <string name="alamat_lengkap">Alamat Lengkap</string>
+    <string name="kode_pos">Kode Pos</string>
+    <string name="nama_ibu_kandung">Nama Ibu Kandung</string>
+    <string name="religion">Agama</string>
+    <string name="alamat_domisili_sama_dengan_e_ktp">Alamat Domisili Sama Dengan E-KTP?</string>
+    <string name="alamat_sama_dengan_e_ktp">Alamat sama dengan E-KTP</string>
+    <string name="berbeda_dengan_e_ktp">Berbeda dengan E-KTP</string>
+    <string name="the_data_is_correct">Saya menyatakan bahwa data di atas benar dan sesuai dengan e-KTP.</string>
+    <string name="periksa_kembali_data_e_ktp_anda">Periksa kembali data e-ktp anda</string>
+    <string name="random_number">7676252417627</string>
+    <string name="random_name">kurniawan</string>
+    <string name="ramdom_address">Jl. Raya Kemerdekaan</string>
+    <string name="pos_random">14444</string>
+    <string name="name_female_random">Siti</string>
+    <string name="correct">benar</string>
+    <string name="ubah">ubah</string>
+    <string name="please_fill_your_job">Silakan lengkapi data pekerjaan Anda (1/2)</string>
+    <string name="npwp">NPWP</string>
+    <string name="masukkan_nomor_npwp">Masukkan Nomor NPWP</string>
+    <string name="saya_tidak_memiliki_npwp">Saya tidak memiliki NPWP</string>
+    <string name="job">Pekerjaan</string>
+    <string name="job_hint">Pilih Pekerjaan</string>
+    <string name="company">Perusahaan</string>
+    <string name="company_hint">Pilih Perusahaan</string>
+    <string name="industry">Bidang Usaha</string>
+    <string name="industry_hint">Pilih Bidang Usaha</string>
+    <string name="nomor_npwp_tidak_sesuai">Nomor NPWP Tidak Sesuai</string>
+    <string name="silakan_lengkapi_data_pekerjaan_anda_2_2">Silakan lengkapi data pekerjaan anda (2/2)</string>
+    <string name="jabatan">Jabatan</string>
+    <string name="pilih_jabatan">Pilih Jabatan</string>
+    <string name="tanggal_mulai_bekerja">Tanggal Mulai Bekerja</string>
+    <string name="pilih_tanggal_mulai_bekerja">Pilih Tanggal Mulai Bekerja</string>
+    <string name="penghasilan_bulanan">Penghasilan Bulanan</string>
+    <string name="pilih_penghasilan_bulanan">Pilih Penghasilan Bulanan</string>
+    <string name="pendidikan_terakhir">Pendidikan Terakhir</string>
+    <string name="pilih_pendidikan_terakhir">Pilih Pendidikan Terakhir</string>
+    <string name="silahkan_lengkapi_data_pembukaan_rekening_anda">Silahkan Lengkapi Data Pembukaan Rekening Anda</string>
+    <string name="tujuan_pembuatan_rekening">Tujuan Pembuatan Rekening</string>
+    <string name="pilih_tujuan_pembuatan_rekening">Pilih Tujuan Pembuatan Rekening</string>
+    <string name="sumber_dana">Sumber Dana</string>
+    <string name="pilih_sumber_dana">Pilih Sumber Dana</string>
+    <string name="perkiraan_transaksi_bulanan">Perkiraan Transaksi Bulanan</string>
+    <string name="pilih_perkiraan_transaksi_bulanan">Pilih Perkiraan Transaksi Bulanan</string>
+    <string name="cabang_pembukaan_rekening">Cabang Pembukaan Rekening</string>
+    <string name="pilih_cabang_pembukaan_rekening">Pilih Cabang Pembukaan Rekening</string>
+    <string name="silahkan_periksa_kembali_data_diri_anda">Silahkan Periksa Kembali Data Diri Anda</string>
+    <string name="identitas_diri">Identitas diri</string>
+    <string name="tanggal_lahir">Tanggal Lahir</string>
+    <string name="informasi_pekerajaan">Informasi Pekerajaan</string>
+    <string name="pt_xyz">PT. XYZ</string>
+    <string name="informasi_data_rekening">Informasi Data Rekening</string>
+    <string name="tujuan_pembukaan_rekening">Tujuan Pembukaan Rekening</string>
+    <string name="silahkan_melakukan_pembuatan_pin_nuntuk_kartu_atm_anda">Silakan melakukan pembuatan PIN\nuntuk Kartu Debit Anda</string>
+    <string name="buat_pin_anda">Buat PIN Anda</string>
+    <string name="silakan_masukan_konfirmasi_pin_nuntuk_kartu_atm_anda">Silakan masukan Konfirmasi PIN\nuntuk Kartu Debit Anda</string>
+    <string name="konfirmasi_pin_anda">Konfirmasi PIN anda</string>
+    <string name="silahkan_melakukan_pembuatan_pin_nuntuk_mobile_banking_anda">Silahkan melakukan pembuatan PIN\nuntuk Mobile Banking Anda</string>
+    <string name="buat_mobile_pin_anda">Buat Mobile PIN anda</string>
+    <string name="konfirmasi_mobile_pin_anda">Konfirmasi Mobile PIN anda</string>
+    <string name="silakan_masukan_konfirmasi_pin_nuntuk_mobile_banking_anda">Silakan masukan konfirmasi PIN\nuntuk Mobile Banking Anda</string>
+    <string name="selamat_npembukaan_rekening_berhasil">Selamat\nPembukaan Rekening Berhasil</string>
+    <string name="berikut_nomor_rekening_dan_kartu_debit_anda_untuk_info_lebih_lengkap_akan_dikirim_melalui_email_yang_terdaftar_di_sistem_bank">Berikut Nomor Rekening dan Kartu Debit Anda. Untuk info lebih lengkap akan dikirim melalui email yang terdaftar di sistem bank</string>
+    <string name="nomor_rekening">Nomor Rekening</string>
+    <string name="nomor_kartu_debit">Nomor Kartu Debit</string>
+    <string name="download_dan_aktivasi_aplikasi_livin_by_mandiri_nuntuk_kemudahan_bertransaksi">Download dan Aktivasi Aplikasi Livin by Mandiri\nuntuk kemudahan bertransaksi</string>
+    <string name="digital_bank_mandiri">Digital Bank Mandiri</string>
+    <string name="terimakasih_sudah_menggunakan">Terimakasih sudah menggunakan</string>
+    <string name="cara_aktivasi_livin_by_mandiri">Cara Aktivasi Livin by Mandiri</string>
+    <string name="pembacaan_sidik_jari_berhasil">Pembacaan Sidik Jari Berhasil</string>
+    <string name="welcome_mandiri">Selamat Datang di Digital Banking Mandiri</string>
+    <string name="aktivasi_mobile_banking_livin_by_mandiri">Aktivasi Mobile Banking Livin By Mandiri</string>
+    <string name="ambil_kartu_debit_bank_mandiri">Ambil Kartu Debit\nBank Mandiri</string>
+    <string name="tiket_pesawat">Tiket Pesawat</string>
+    <string name="pesan_tiket_pesawat">Pesan Tiket Pesawat</string>
+    <string name="antrian_rumah_sakit">Antrian Rumah Sakit</string>
+    <string name="buat_antrian_rumah_sakit">Buat Antrian Rumah Sakit</string>
+    <string name="video_banking">Video Banking</string>
+    <string name="lakukan_video_call_dengan_customer_support">Video Banking Integrated with Digital Human (Al)</string>
+    <string name="ubah_pin">Ubah PIN</string>
+    <string name="ambil_kartu">Ambil Kartu</string>
+    <string name="tiket_bioskop">Tiket Bioskop</string>
+    <string name="ubah_pin_kartu_debit_nbank_mandiri">Ubah PIN Kartu Debit\nBank Mandiri</string>
+    <string name="pesan_tiket_bioskop">Pesan Tiket Bioskop</string>
+    <string name="persetujuan">Persetujuan Nasabah</string>
+    <string name="ketentuan_dan_persyaratan">KETENTUAN DAN PERSYARATAN TABUNGAN MELALUI MANDIRI\n\nA. UMUM\n\n1. Penempatan dana NASABAH pada produk penghimpunan dana berupa Tabungan (selanjutnya disebut “Tabungan”) dapat dilakukan oleh NASABAH pada PT Bank Mandiri, dilakukan melalui layanan Mandiri yang disediakan oleh PT Bank Mandiri (selanjutnya disebut “Bank Mandiri” atau ”BANK”) dengan cara mengunduh pada Play Store smartphone/tablet. \n2. Penempatan dana NASABAH pada Tabungan akan diselenggarakan berdasarkan Ketentuan dan Persyaratan Tabungan yang diberlakukan oleh BANK.\n3.Rekening Tabungan dapat dibuka pada Mandiri khusus diperuntukkan bagi NASABAH Perorangan dan tidak berlaku untuk pembukaan rekening di BANK dengan sumber dana tidak dimiliki atau tidak berasal dari dana miliknya sendiri dan/atau dibuka untuk kepentingan pihak lain selaku pemilik dana (selanjutnya disebut “Beneficial Owner”).
+    \n4. Setiap data yang diberikan berikut dengan keterangan, yang tercantum pada isian aplikasi Mandiri untuk pembukaan rekening, termasuk namun tidak terbatas pada setiap instruksi pengoperasian Tabungan NASABAH pada aplikasi Mumalat, adalah benar dan sah mengikat untuk setiap jenis Tabungan yang ada pada BANK.
+    \n5. NASABAH wajib segera memberitahukan kepada BANK secara tertulis terhadap perubahan identitas diri, termasuk namun tidak terbatas pada nama, alamat, nomor telepon, Nomor Pokok Wajib Pajak (NPWP), tanda-tangan, dan hal lain yang menyimpang/berbeda dari data/keterangan yang pernah diberikan. BANK tidak bertanggung jawab akibat kelalaian NASABAH karena tidak memberitahukan perubahan identitas diri tersebut.
+    \n6. Tabungan tidak dapat dipindahtangankan/dialihkan ke pihak lain serta tidak dapat dijaminkan dalam bentuk dan dengan cara apapun kepada pihak lain kecuali untuk dijaminkan kepada BANK sesuai ketentuan BANK mengenai agunan pembiayaan tunai.
+    \n7. NASABAH dengan ini menyatakan bahwa sumber dana tidak berasal dari dan/atau untuk tujuan pencucian uang dan pendanaan terorisme.
+    \n8. BANK berhak memblokir sementara rekening Tabungan atas permintaan NASABAH, pihak kepolisian, kejaksaan, Pengadilan dan atau instansi lain yang berwenang sesuai dengan ketentuan peraturan perundang-undangan yang berlaku serta ketentuan internal . BANK atau untuk memenuhi kewajiban yang belum diselesaikan oleh NASABAH kepada BANK dan/atau bila terdapat keterkaitan dengan unsur pelanggaran pidana atas ketentuan hukum yang berlaku.
+    \n9. NASABAH dan BANK sepakat untuk melaksanakan segala ketentuan dan persyaratan yang telah ditentukan untuk produk Tabungan ini.
+    \n10. Dalam hal terdapat penambahan dan/atau perubahan ketentuan atas Produk Tabungan (termasuk biaya-biaya yang menjadi kewajiban NASABAH), BANK akan melakukan pemberitahuan informasi penambahan dan/atau perubahan tersebut kepada NASABAH dalam waktu 30 Hari Kerja sebelum penambahan dan/atau perubahan ketentuan tersebut diberlakukan. Pemberitahuan tersebut dapat dilakukan melalui pengumuman pada counter atau media lain yang dianggap cukup oleh BANK. Jika dalam waktu 30 Hari Kerja sejak diberitahukannya informasi penambahan dan/atau perubahan tersebut oleh BANK, NASABAH tidak melakukan sanggahan/respon/pendapat/penolakan atas penambahan dan/atau perubahan tersebut, NASABAH dianggap menyetujui dan sepakat untuk tunduk pada ketentuan hasil penambahan dan/atau perubahan yang dilakukan oleh BANK.
+    \n11. Pembukaan rekening Tabungan melalui aplikasi Mandiri tidak berlaku untuk pembukaan rekening Tabungan Gabungan (Join Account).
+    \n12. Penempatan dana Tabungan pada aplikasi Mandiri hanya tersedia dalam mata uang Rupiah (IDR). NASABAH membuka rekening tabungan, maka NASABAH dianggap telah membaca, mengetahui, memahami dan menyetujui fitur, benefit, syarat dan ketentuan produk yang telah diinformasikan pada aplikasi Mandiri.
+    \n13. Simpanan dana penabung pada BANK dijamin oleh Lembaga Penjamin Simpanan (LPS) sesuai dengan nilai batas maksimal yang dijamin oleh LPS.</string>
+    <string name="setuju_dan_lanjut">Setuju dan Lanjut</string>
+    <string name="first_policy">Saya setuju Syarat dan Ketentuan Pembukaan Rekening dan Penyimpanan Data Pribadi Calon Nasabah</string>
+    <string name="second_policy">Saya tidak memiliki Kewajiban Pajak Luar Negeri</string>
+    <string name="third_policy">Saya setuju untuk memberikan data saya dalam rangka kegiatan promosi atau tujuan komersial lainnya (Silahkan lewati apabila tidak setuju)</string>
+    <string name="booking_com">Booking.Com</string>
+    <string name="diskon_10">Diskon 10%</string>
+    <string name="random_date">10 Februari 2024</string>
+    <string name="info_lebih_lanjut">Info Lebih Lanjut</string>
+    <string name="tutup_banner">Tutup Banner</string>
+    <string name="segera_hadir">Segera Hadir</string>
+    <string name="saat_ini_fitur_sedang_dalam_pengembangan_dan_akan_segera_hadir">Saat ini fitur sedang dalam pengembangan dan akan segera hadir</string>
+    <string name="oke">Oke</string>
+    <string name="please_create_sign">Silakan buat tanda tangan pada tempat yang disediakan. Pastikan tanda tangan Anda sesuai dengan e-KTP</string>
+    <string name="ulangi">Ulangi</string>
+    <string name="tidak">Tidak</string>
+    <string name="lanjutkan">Lanjutkan</string>
+    <string name="jika_tetap_ingin_melanjutkan_di_halaman_ini_nsilakan_klik_lanjutkan">Jika tetap ingin melanjutkan di halaman ini\nsilakan klik “Lanjutkan”</string>
+    <string name="apakah_anda_masih_ingin_nmelanjutkan_sesi_ini">Apakah Anda masih ingin\nmelanjutkan sesi ini?</string>
+    <string name="random_born_date">Kendari, 23 September 2000</string>
+    <string name="kembali_ke_halaman_utama">Kembali ke Halaman Utama</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="previous">Previous</string>
+
+    <string name="lorem_ipsum">
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nam in scelerisque sem. Mauris
+        volutpat, dolor id interdum ullamcorper, risus dolor egestas lectus, sit amet mattis purus
+        dui nec risus. Maecenas non sodales nisi, vel dictum dolor. Class aptent taciti sociosqu ad
+        litora torquent per conubia nostra, per inceptos himenaeos. Suspendisse blandit eleifend
+        diam, vel rutrum tellus vulputate quis. Aliquam eget libero aliquet, imperdiet nisl a,
+        ornare ex. Sed rhoncus est ut libero porta lobortis. Fusce in dictum tellus.\n\n
+        Suspendisse interdum ornare ante. Aliquam nec cursus lorem. Morbi id magna felis. Vivamus
+        egestas, est a condimentum egestas, turpis nisl iaculis ipsum, in dictum tellus dolor sed
+        neque. Morbi tellus erat, dapibus ut sem a, iaculis tincidunt dui. Interdum et malesuada
+        fames ac ante ipsum primis in faucibus. Curabitur et eros porttitor, ultricies urna vitae,
+        molestie nibh. Phasellus at commodo eros, non aliquet metus. Sed maximus nisl nec dolor
+        bibendum, vel congue leo egestas.\n\n
+        Sed interdum tortor nibh, in sagittis risus mollis quis. Curabitur mi odio, condimentum sit
+        amet auctor at, mollis non turpis. Nullam pretium libero vestibulum, finibus orci vel,
+        molestie quam. Fusce blandit tincidunt nulla, quis sollicitudin libero facilisis et. Integer
+        interdum nunc ligula, et fermentum metus hendrerit id. Vestibulum lectus felis, dictum at
+        lacinia sit amet, tristique id quam. Cras eu consequat dui. Suspendisse sodales nunc ligula,
+        in lobortis sem porta sed. Integer id ultrices magna, in luctus elit. Sed a pellentesque
+        est.\n\n
+        Aenean nunc velit, lacinia sed dolor sed, ultrices viverra nulla. Etiam a venenatis nibh.
+        Morbi laoreet, tortor sed facilisis varius, nibh orci rhoncus nulla, id elementum leo dui
+        non lorem. Nam mollis ipsum quis auctor varius. Quisque elementum eu libero sed commodo. In
+        eros nisl, imperdiet vel imperdiet et, scelerisque a mauris. Pellentesque varius ex nunc,
+        quis imperdiet eros placerat ac. Duis finibus orci et est auctor tincidunt. Sed non viverra
+        ipsum. Nunc quis augue egestas, cursus lorem at, molestie sem. Morbi a consectetur ipsum, a
+        placerat diam. Etiam vulputate dignissim convallis. Integer faucibus mauris sit amet finibus
+        convallis.\n\n
+        Phasellus in aliquet mi. Pellentesque habitant morbi tristique senectus et netus et
+        malesuada fames ac turpis egestas. In volutpat arcu ut felis sagittis, in finibus massa
+        gravida. Pellentesque id tellus orci. Integer dictum, lorem sed efficitur ullamcorper,
+        libero justo consectetur ipsum, in mollis nisl ex sed nisl. Donec maximus ullamcorper
+        sodales. Praesent bibendum rhoncus tellus nec feugiat. In a ornare nulla. Donec rhoncus
+        libero vel nunc consequat, quis tincidunt nisl eleifend. Cras bibendum enim a justo luctus
+        vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
+    </string>
+    <string name="masukkan_nomor_rekening_dan_nomor_kartu_nyang_ingin_diubah_pin">Masukkan nomor rekening dan nomor kartu\nyang ingin diubah PIN</string>
+    <string name="nomor_rekening_bank_mandiri">Nomor Rekening Bank Mandiri</string>
+    <string name="masukkan_nomor_rekening">Masukkan Nomor Rekening</string>
+    <string name="pastikan_nomor_rekening_aktif">Pastikan nomor rekening aktif</string>
+    <string name="nomor_kartu">Nomor Kartu</string>
+    <string name="masukkan_nomor_kartu">Masukkan Nomor Kartu</string>
+    <string name="pastikan_nomor_kartu_dan_rekening_sesuai">Pastikan nomor kartu dan rekening sesuai</string>
+    <string name="masa_berlaku_kartu">Masa Berlaku Kartu</string>
+    <string name="masukan_masa_berlaku_kartu_mm_yy">Masukan Masa Berlaku Kartu (MM/YY)</string>
+    <string name="format_input_mm_yy_contoh_08_28">Format input MM/YY, contoh 08/28</string>
+    <string name="silakan_melakukan_perubahan_pin_untuk_kartu_debit_anda">Silakan melakukan perubahan PIN untuk Kartu Debit Anda</string>
+    <string name="pin_baru_anda">PIN Baru Anda</string>
+    <string name="masukkan_pin_baru_anda">Masukkan PIN Baru Anda</string>
+    <string name="konfirmasi_pin_baru">Konfirmasi Pin Baru</string>
+    <string name="konfirmasi_pin_baru_anda">Konfirmasi Pin Baru Anda</string>
+    <string name="terima_kasih_sudah_menggunakan_nbank_mandiri">Terima kasih sudah menggunakan\n<b>Digital Bank Mandiri</b></string>
+    <string name="pin_berhasil_diganti">PIN Berhasil diganti</string>
+    <string name="apakah_anda_sudah_melakukan_pemesanan_kartu_debit_melalui_naplikasi_livin_by_mandiri">Apakah Anda sudah melakukan pemesanan kartu debit melalui\naplikasi Livin by Mandiri?</string>
+    <string name="sudah_memesan_melalui_aplikasi_livin_by_mandiri">Sudah memesan melalui Aplikasi Livin by Mandiri</string>
+    <string name="sudah_memesan_melalui_menu_manajemen_kartu_di_aplikasi_livin_by_mandiri">Sudah memesan melalui menu manajemen kartu di aplikasi Livin by Mandiri</string>
+    <string name="belum_memesan_melalui_aplikasi_livin_by_mandiri">Belum memesan melalui aplikasi Livin by Mandiri</string>
+    <string name="tidak_membawa_memiliki_handphone_dengan_aplikasi_livin_by_mandiri">Tidak membawa/memiliki handphone dengan aplikasi Livin by Mandiri</string>
+    <string name="silahkan_pilih_metode_validasi">Silahkan Pilih Metode Validasi</string>
+    <string name="gunakan_qr_code_pada_struk_pemesanan_yang_didapat_dari_proses_request_di_aplikasi_livin_by_mandiri">Gunakan QR Code pada struk pemesanan yang didapat dari proses request di Aplikasi Livin by Mandiri</string>
+    <string name="scan_qr_code">Scan QR Code</string>
+    <string name="gunakan_token_id_dengan_klik_tombol_di_bawah">Gunakan Token ID dengan klik tombol di bawah:</string>
+    <string name="gunakan_token_id">Gunakan Token ID</string>
+    <string name="silahkan_ambil_kartu_debit_anda_dengan_klik_tombol_di_bawah">Silahkan Ambil Kartu Debit Anda Dengan Klik Tombol di Bawah</string>
+    <string name="arahkan_qr_code_pada_bagian_bawah_mesin">Arahkan QR Code pada bagian bawah mesin</string>
+    <string name="lakukan_scan_qr_code">Lakukan Scan QR Code</string>
+    <string name="input_token_id">Input Token ID</string>
+    <string name="gunakan_qr_code"><u>Gunakan QR Code</u></string>
+    <string name="selesai">Selesai</string>
+    <string name="silahkan_ambil_kartu">Silahkan Ambil Kartu</string>
+    <string name="success_create_new_pin">PIN Berhasil Diganti</string>
+    <string name="success_create_account">Pembuatan Rekening Berhasil\nSilahkan Ambil Kartu Anda</string>
+    <string name="input_data_diri">Input Data Diri</string>
+    <string name="video_call_dengan_customer_support">Video Call Dengan Customer Support</string>
+    <string name="kc_jakarta_selatan">KC Jakarta Selatan</string>
+    <string name="rp3_juta_bulan">Rp3 juta/Bulan</string>
+    <string name="gaji_tabungan_pribadi">Gaji/Tabungan Pribadi</string>
+    <string name="operasional">Operasional</string>
+    <string name="s1">S1</string>
+    <string name="rp5_juta">Rp5 juta</string>
+    <string name="_15_november_1999">15 November 1999</string>
+    <string name="pelayanan">Pelayanan</string>
+    <string name="staff">Staff</string>
+    <string name="karyawan_swasta">Karyawan Swasta</string>
+    <string name="random_gmail">kurniawan@gmail.com</string>
+    <string name="random_phone">6281234567890</string>
+    <string name="random_religion">Islam</string>
+    <string name="random_dateofborn">15 November 1999</string>
+    <string name="lengkapi_validasi_data_berikut">Lengkapi validasi data berikut</string>
+    <string name="masukan_kode_pos_sesuai_alamat_e_ktp">Masukan kode pos sesuai alamat e-ktp</string>
+    <string name="masukkan_nama_ibu_kandung">Masukkan nama ibu kandung</string>
+    <string name="load">Loading...</string>
+    <string name="mohon_maaf_npengajuan_tidak_dapat_dilanjutkan">Mohon Maaf\nPengajuan Tidak Dapat Dilanjutkan</string>
+    <string name="silakan_kunjungi_cabang_terdekat_nuntuk_melakukan_pembukaan_rekening">Silakan kunjungi cabang terdekat\nuntuk melakukan pembukaan rekening.</string>
+    <string name="mengerti">Mengerti</string>
+    <string name="_2_km">2 km</string>
+    <string name="pencarian_tidak_ditemukan">Pencarian tidak ditemukan</string>
+    <string name="cari_lokasi">Cari Lokasi</string>
+    <string name="d">d</string>
+    <string name="input_data">Input Data</string>
+    <string name="input_WiFi">Hubungkan WiFi</string>
+    <string name="ip_address">IP Address</string>
+    <string name="ip_setting">IP Setting</string>
+    <string name="simpan">Simpan Parameter Koneksi</string>
+    <string name="simpanParam">Simpan Parameter MQTT</string>
+    <string name="cari">Pindai WiFi</string>
+    <string name="nama_perangkat">Nama Perangkat</string>
+    <string name="nama_SSID">Nama SSID</string>
+    <string name="IP_setting">IP Setting</string>
+    <string name="password_WiFi">Password</string>
+    <string name="IP_address">IP Address</string>
+    <string name="Subnet">Subnet Mask</string>
+    <string name="Gateway">Gateway</string>
+    <string name="Pref_DNS">Primary DNS</string>
+    <string name="device_name">Kiosk 123</string>
+    <string name="ssid_name">Nama WiFi</string>
+    <string name="server_name">http://devsign.sentuhdigital.id</string>
+    <string name="MQTTTopic">bni149</string>
+    <string name="MQTTServer">mq.sentuhdigital.id</string>
+    <string name="MQTTUsername">admin1</string>
+    <string name="Username">MQTT Username</string>
+    <string name="passwordMQTT">MQTT Password</string>
+    <string name="portMQTT">MQTT Port</string>
+    <string name="url_server">URL Server</string>
+    <string name="password_SSID">password</string>
+    <string name="IP_edit">192,168,1,10</string>
+    <string name="Subnet_edit">255,255,255,0</string>
+    <string name="Gateway_edit">192,168,1,1</string>
+    <string name="DNS_edit">0,0,0,0</string>
+    <string name="MQTTPort">1883</string>
+    <string name="MQTTPassw">admin2</string>
+    <string name="random_url">www.example.com</string>
+    <string name="lokasi_perangkat">Lokasi Perangkat</string>
+    <string name="bsd">BSD</string>
+    <string name="long_lat">Longitude Latitude</string>
+    <string name="ip_address_d">Ip Address: %s</string>
+    <string name="random_long_lat">106.672272 -6.305968</string>
+    <string name="silahkan_isi_form_berikut">Silahkan isi form berikut</string>
+    <string name="pilih_printer">Pilih Printer</string>
+    <string name="printer">Printer</string>
+    <string name="konfigurasi_printer">Konfigurasi Printer:</string>
+    <string name="random_lat">-3212.132</string>
+    <string name="random_long">312321312</string>
+    <string name="latitude">Latitude</string>
+    <string name="longitute">Longitute</string>
+    <string name="print">Print</string>
+    <string name="config_printer">Config Printer</string>
+    <string name="bank_mandiri">Bank Mandiri</string>
+    <string name="judul_struk">Judul Struk</string>
+    <string name="alamat_struk">Alamat Struk</string>
+    <string name="test_print">Test Print</string>
+    <string name="configuration_saved">Konfigurasi tersimpan</string>
+    <string name="room_devvcall">Room devvcall</string>
+    <string name="dummy">dummy/</string>
+    <string name="masukkan_password">Masukkan Password</string>
+    <string name="submit">Submit</string>
+    <string name="incorrect_pass">Password Salah</string>
+    <string name="enter_pass">Masukkan Password</string>
+    <string name="password">disentuh</string>
+    <string name="change_card">Ganti Kartu</string>
+    <string name="pergantian_kartu_debit_nbank_mandiri">Pergantian Kartu Debit\nBank Mandiri</string>
+    <string name="kartu_kredit_nbank_mandiri">Kartu Kredit\nBank Mandiri</string>
+    <string name="kartu_kredit">Kartu Kredit</string>
+    <string name="finish_change_card">Terima kasih telah menggunakan layanan kami, silahkan ambil kartu kredit baru Anda</string>
+    <string name="apakah_anda_membawa_kartu">Apakah Anda membawa Kartu?</string>
+    <string name="membawa_kartu_debit">Membawa Kartu Debit</string>
+    <string name="mengganti_kartu_debit_lama_anda_dengan_kartu_debit_baru_dengan_card_to_card_membawa_kartu_debit_lama_anda">Mengganti kartu debit lama Anda dengan kartu debit baru\n(membawa kartu debit lama)</string>
+    <string name="tidak_membawa_kartu_kredit">Tidak Membawa Kartu Debit</string>
+    <string name="mengganti_kartu_debit_lama_anda_dengan_kartu_debit_baru_tanpa_membawa_kartu_debit_karena_kartu_hilang">Mengganti kartu debit lama Anda dengan kartu debit baru\n(tanpa membawa kartu debit karena kartu hilang)</string>
+    <string name="silakan_masukkan_pin_nkartu_debit_lama_anda">Silakan masukkan PIN\nkartu debit lama Anda</string>
+    <string name="silakan_masukkan_pin_nkartu_debit_anda">Silakan masukkan PIN\nkartu debit Anda</string>
+    <string name="masukkan_pin_n_kartu_debit_anda">Masukkan PIN\n Kartu Debit Anda</string>
+    <string name="silakan_masukkan_kartu_debit_anda">Silakan masukkan kartu debit Anda</string>
+    <string name="biaya_pergantian_kartu_debit_nsebesar_rp_20_000_akan_dibebankan_nke_rekening_anda">Biaya pergantian Kartu Debit\nsebesar Rp.20.000 akan dibebankan\nke rekening anda</string>
+    <string name="setuju">Setuju</string>
+    <string name="tidak_setuju">Tidak Setuju</string>
+    <string name="masukkan_nomor_rekening_anda_yang_terhubung_digantikan">Masukkan nomor rekening Anda yang\nterhubung dengan kartu yang ingin\ndigantikan.</string>
+    <string name="masukkan_nomor_rekening_anda_yang_terhubung">Masukkan nomor rekening Anda yang\nterhubung dengan kartu.</string>
+    <string name="silakan_pilih_kartu_yang_ingin_anda_ganti">Silakan pilih kartu yang ingin Anda ganti</string>
+    <string name="silakan_pilih_kartu_pengganti">Silakan pilih kartu pengganti</string>
+    <string name="jenis_kartu">Jenis Kartu</string>
+    <string name="maksimum_tarik_ntunai_per_hari">Maksimum tarik\ntunai per hari</string>
+    <string name="transaksi_luar_negeri">Transaksi luar negeri</string>
+    <string name="transaksi_ecommerce">Transaksi eCommerce</string>
+    <string name="maksimum_transfer_antar_nbank_mandiri_per_hari">Maksimum transfer antar\nbank mandiri per hari</string>
+    <string name="biaya_bulanan">Biaya bulanan</string>
+    <string name="buka_blokir_kartu_debit_bank_mandiri">Buka Blokir dan Blokir\nKartu Bank Mandiri</string>
+    <string name="unblock_card">Buka Blokir Kartu</string>
+    <string name="masukkan_nomor_rekening_yang_ingin_dihubungkan_dengan_kartu_debit_mandiri">Masukkan nomor rekening yang ingin dihubungkan dengan kartu debit Mandiri</string>
+    <string name="kartu_debit">Kartu Debit</string>
+    <string name="pilih_kartu_debit_atau_kartu_kredit_nyang_ingin_diaktifkan_atau_dinonaktifkan">Pilih Kartu Debit atau Kartu Kredit\nyang ingin diaktifkan atau dinonaktifkan</string>
+    <string name="kartu_aktif_kembali">Kartu Aktif Kembali</string>
+    <string name="kartu_aktif_desc">Kini, Anda dapat kembali menikmati kemudahan bertransaksi dengan kartu ini. Selalu jaga keamanan kartu Anda, ya.</string>
+    <string name="kartu_diblokir">Kartu diblokir Permannen</string>
+    <string name="kartu_diblokir_desc">Kini, Anda sudah tidak dapat menggunakan kartu ini lagi.</string>
+    <string name="kartu_sementara">Kartu diblokir Sementara</string>
+    <string name="kartu_sementara_desc">Untuk sementara kartu Anda terblokir, Anda bisa mengaktifkan kembali atau memblokir permanen</string>
+    <string name="no_ref_d">No. Ref %d</string>
+    <string name="buka_blokir_kartu">Buka Blokir Kartu</string>
+    <string name="buka_blokir_kartu_desc">Untuk keamanan, pastikan kartu ini ada bersama Anda saat diaktifkan kembali</string>
+    <string name="blokir_permanen_kartu">Blokir Permanen Kartu</string>
+    <string name="blokir_permanen_kartu_desc">Anda tidak akan dapat menggunakan kartu ini lagi</string>
+    <string name="blokir_sementara_kartu">Blokir Sementara Kartu</string>
+    <string name="blokir_sementara_kartu_desc">Untuk sementara kartu Anda terblokir</string>
+    <string name="buka_blokir">Buka Blokir</string>
+    <string name="buka_blokir_desc">Kembali bertransaksi dengan kartu ini. Pastikan kartu ada bersama Anda untuk keamanan transaksi</string>
+    <string name="blokir_permanen">Blokir Permanen</string>
+    <string name="blokir_permanen_desc">Kartu hilang? Blokir permanen untuk keamanan Anda. Dapatkan kartu baru di cabang terdekat</string>
+    <string name="blokir_sementara">Blokir Sementara</string>
+    <string name="blokir_sementara_desc">Untuk sementara kartu Anda terblokir, tapi Anda bisa mengaktifkan kembali atau blokir permanen</string>
+    <string name="kartu_terblokir_sementara">Kartu Terblokir Sementara</string>
+    <string name="pilih_opsi_dibawah">Pilih opsi di bawah untuk pengaturan selanjutnya</string>
+    <string name="kartu_aktif">Kartu Aktif</string>
+    <string name="sentuh">Sentuh</string>
+    <string name="nominal_lainnya">Nominal Lainnya</string>
+    <string name="pilih_nominal">Pilih Nominal</string>
+    <string name="pilih_nominal_transfer">Pilih Nominal Transfer</string>
+    <string name="silakan_pilih_nominal_uang_yang_ingin_anda_tarik">Silakan pilih nominal uang yang ingin Anda tarik</string>
+    <string name="masukkan_nomor_rekening_tujuan">Masukkan nomor rekening tujuan</string>
+    <string name="nomor_rekening_tujuan">Nomor rekening tujuan</string>
+    <string name="pilih_bank_tujuan">Pilih Bank Tujuan</string>
+    <string name="bank_tujuan">Bank Tujuan</string>
+    <string name="silakan_lengkapi_data_untuk_melakuan_transfer">Silakan lengkapi data untuk melakuan transfer</string>
+    <string name="silakan_ambil_uangan_tunai_anda_n_terima_kasih_sudah_menggunakan_layanan_n_bank_digital_mandiri">Silakan ambil uang tunai Anda\n Terima kasih sudah menggunakan layanan\n Bank digital Mandiri</string>
+    <string name="masukkan_nomor_handphone_yang_terhubung_dengan_naplikasi_livin_by_mandiri">Masukkan nomor handphone yang terhubung dengan\naplikasi Livin by Mandiri</string>
+    <string name="pastikan_nomor_handphone_terhubung_dengan_aplikasi_livin">Pastikan nomor handPhone terhubung dengan aplikasi Livin</string>
+    <string name="input_token_livin">Input Token Livin</string>
+    <string name="transaksi_nbank_mandiri">Transaksi\nBank Mandiri</string>
+    <string name="transaksi">Transaksi</string>
+    <string name="pembayaran">Pembayaran</string>
+    <string name="catatan">Catatan</string>
+    <string name="status_transaksi">Status Transaksi</string>
+    <string name="berhasil">Berhasil</string>
+    <string name="transfer_ke_bank_mandiri">Transfer ke Bank Mandiri</string>
+    <string name="random_nominal">Rp 8.000.000</string>
+    <string name="dari">Dari</string>
+    <string name="random_number_sensor">345*****471</string>
+    <string name="ke">Ke</string>
+    <string name="random_name_2">Hadi Ramlan</string>
+    <string name="random_norek">34009127648</string>
+    <string name="pembelian_hp">Pembelian HP</string>
+    <string name="no_referensi">No. Referensi</string>
+    <string name="waktu">Waktu</string>
+    <string name="jenis_transfer">Jenis Transfer</string>
+    <string name="jadwal_transaksi">Jadwal Transaksi</string>
+    <string name="total">Total</string>
+    <string name="random_noref">0047</string>
+    <string name="date_time">3 Juni 2024 | 09:32 WIB</string>
+    <string name="online">Online</string>
+    <string name="transfer_sekarang">Transfer Sekarang</string>
+    <string name="kirim_uang_lebih_nyaman_dengan_bank_mandiri_n_bankmandiri_co_id">Kirim uang lebih nyaman dengan Bank Mandiri\n bankmandiri.co.id</string>
+    <string name="nama_penerima">Nama Penerima</string>
+    <string name="periksa_kembali_data_transfer_dan_pastikan_sudah_sesuai">Periksa Kembali Data Transfer dan Pastikan Sudah Benar</string>
+    <string name="nomor_rekening_saya">Nomor Rekening Saya</string>
+    <string name="nominal_transfer">Nominal Transfer</string>
+    <string name="pajak">Pajak</string>
+    <string name="rp_0">Rp 0</string>
+    <string name="bring_card">Bring Card</string>
+    <string name="card_cost">Dengan melanjutkan, Anda setuju biaya penggantian kartu debit sebesar <b>Rp 20.000</b> akan dipotong dari saldo rekening.</string>
+    <string name="change_card_fee">Proses ini akan <b>memotong</b> saldo di rekening Anda untuk biaya administrasi sebesar <b>IDR 20.000</b> untuk penggantian kartu debit yang baru.</string>
+    <string name="masukkan_pin_kartu_debit">Masukkan Pin Kartu Debit</string>
+    <string name="bawa_kartu">Bawa Kartu</string>
+    <string name="tidak_bawa">Tidak Bawa</string>
+    <string name="kembali">Kembali</string>
+    <string name="masukkan_kartu_debit">Masukkan Kartu Debit</string>
+    <string name="input_kiosk_card">Input Kiosk Card</string>
+    <string name="selanjutnya">Selanjutnya</string>
+    <string name="next_button">Next Button</string>
+    <string name="pin_tidak_sesuai">PIN Tidak Sesuai</string>
+    <string name="error">Error</string>
+    <string name="mohon_masukan_pin_yang_sesuai">Mohon masukan PIN yang sesuai</string>
+    <string name="button_close">Button Close</string>
+    <string name="dd_mm_yyyy">dd/mm/yyyy</string>
+    <string name="masukkan_tanggal_lahir">Masukkan Tanggal Lahir</string>
+    <string name="steps">Steps</string>
+    <string name="calendar">Calendar</string>
+    <string name="letakkan_e_ktp_anda_pada_tempat_yang_tersedia">Letakkan e-KTP Anda pada tempat yang tersedia</string>
+    <string name="letakan_telunjuk_kanan_anda_pada_finger_scanner">Letakan Telunjuk Kanan Anda Pada Finger Scanner</string>
+    <string name="pilih_mandiri_debit">Pilih Mandiri Debit</string>
+    <string name="maksimum_tarik_tunai_hari">Maksimum tarik tunai /hari</string>
+    <string name="maksimum_transfer_antar_bank_mandiri_per_hari">Maksimum transfer antar bank mandiri per hari</string>
+    <string name="apakah_anda_ingin_melanjutkan_proses_ini">Apakah Anda ingin melanjutkan proses ini?</string>
+    <string name="ambil_kartu_anda">Ambil Kartu Anda</string>
+    <string name="mohon_maaf_saldo_anda_kurang_proses_ini_tidak_dapat_dilanjutkan">Mohon Maaf Saldo Anda Kurang, Proses ini Tidak Dapat Dilanjutkan</string>
+    <string name="silakan_cek_saldo_anda">Silakan Cek Saldo Anda.</string>
+    <string name="buat_pin_baru">Buat PIN Baru</string>
+    <string name="buat_pin_baru_anda">Buat PIN Baru Anda</string>
+    <string name="jaga_kerahasiaan_pin_anda">Jaga kerahasiaan PIN Anda</string>
+    <string name="ulangi_buat_pin_baru">Ulangi Buat PIN Baru</string>
+    <string name="ulangi_pin_baru_anda">Ulangi PIN Baru Anda</string>
+    <string name="tanggal_lahir_salah">Tanggal Lahir Salah</string>
+    <string name="mohon_masukan_tanggal_lahir_yang_sesuai">Mohon masukan Tanggal lahir yang sesuai</string>
+    <string name="nomor_rekening_tidak_ditemukan">Nomor Rekening Tidak Ditemukan</string>
+    <string name="mohon_masukan_nomor_rekening_yang_sesuai">Mohon masukan Nomor Rekening yang sesuai</string>
+    <string name="ulangi_pin_baru">Ulangi PIN Baru</string>
+    <string name="harap_segera_ambil_kartu_anda">Harap segera ambil kartu anda</string>
+    <string name="_13_digit_nomor_rekening_mandiri">13 Digit Nomor rekening Mandiri</string>
+    <string name="pin_sudah_pernah_digunakan_harap_masukkan_pin_yang_baru">PIN sudah pernah digunakan, harap masukkan PIN yang baru</string>
+    <string name="s_kali_kesempatan_lagi">%s kali kesempatan lagi</string>
+    <string name="_30">30</string>
+
+    <string-array name="Job">
+        <item>PNS</item>
+        <item>Karyawan Swasta</item>
+        <item>Dokter</item>
+        <item>Pengusaha</item>
+    </string-array>
+
+    <string-array name="Income">
+        <item>&lt;Rp 1Jt</item>
+        <item>Rp 1Jt - Rp 5Jt</item>
+        <item>Rp5 - Rp 10Jt</item>
+        <item>&gt;Rp10 Jt</item>
+    </string-array>
+
+    <string-array name="business_Fields">
+        <item>Kesehatan</item>
+        <item>Keuangan</item>
+        <item>Pendidikan</item>
+        <item>Pelayanan</item>
+    </string-array>
+
+    <string-array name="position">
+        <item>Staff</item>
+        <item>Supervisor</item>
+        <item>Manager</item>
+        <item>Direktur</item>
+    </string-array>
+
+    <string-array name="education">
+        <item>SMA/SMK Setara</item>
+        <item>D3</item>
+        <item>S1</item>
+        <item>S2</item>
+        <item>S3</item>
+    </string-array>
+
+    <string-array name="purpose_open_acc">
+        <item>Gaji</item>
+        <item>Tabungan</item>
+        <item>Investasi</item>
+        <item>Lainnya</item>
+    </string-array>
+
+    <string-array name="source_funds">
+        <item>Gaji</item>
+        <item>Bisnis</item>
+        <item>Hadiah</item>
+        <item>Lainnya</item>
+    </string-array>
+
+    <string-array name="estimated_monthly_transaction">
+        <item>&lt;Rp 1Jt</item>
+        <item>Rp 1Jt - Rp 10Jt</item>
+        <item>Rp 10Jt - Rp 25Jt</item>
+        <item>Rp25Jt - Rp 50Jt</item>
+        <item>Rp50Jt - Rp 100Jt</item>
+        <item>&gt;Rp100 Jt</item>
+    </string-array>
+
+    <string-array name="branch">
+        <item>KC Jakarta Selatan</item>
+        <item>KC Jakarta Pusat</item>
+        <item>KC Jakarta Timur</item>
+        <item>KC Jakarta Barat</item>
+        <item>KC Jakarta Utara</item>
+        <item>KC Tangerang</item>
+    </string-array>
+
+    <string-array name="nominal">
+        <item>Rp 100ribu</item>
+        <item>Rp 200ribu</item>
+        <item>Rp 300ribu</item>
+        <item>Rp 400ribu</item>
+        <item>Rp 500ribu</item>
+        <item>Lainnya</item>
+    </string-array>
+
+    <string-array name="bank">
+        <item>Bank Mandiri</item>
+        <item>Bank Negara Indonesia</item>
+        <item>Bank Rakyat Indonesia</item>
+        <item>Bank Central Asia</item>
+        <item>Bank Syariah Indonesia</item>
+        <item>Lainnya</item>
+    </string-array>
+
+    <string-array name="choose_connectivity">
+        <item>DHCP</item>
+        <item>Static</item>
+    </string-array>
+
+
+</resources>

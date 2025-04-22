@@ -11,9 +11,14 @@
     <string name="id_content">Id Content</string>
     <string name="host_url">Host URL</string>
     <string name="delay_cms">Delay CMS</string>
-    <string name="cms_screensaver">CMS Screensaver</string>
+    <string name="cms_auto_start">CMS Auto Start</string>
     <string name="cms_config">CMS Config</string>
     <string name="update_aplikasi">Update Aplikasi</string>
     <string name="register">Register</string>
     <string name="save">Save</string>
+    <string name="iot_setting">IOT Setting</string>
+    <string name="placeholder_linkurl">https://linkurlapk/update/app.apk</string>
+    <string name="placeholder_websocketurl">wss://signage.sentuhdigital.id:6001/app/cms</string>
+    <string name="placeholder_hosturl">https://signage.sentuhdigital.id</string>
+    <string name="must_seconds">Dalam detik</string>
 </resources>

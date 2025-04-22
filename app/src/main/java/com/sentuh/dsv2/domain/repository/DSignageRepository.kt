@@ -58,4 +58,6 @@ interface DSignageRepository {
     )
 
     suspend fun closeWebSocket()
+
+    fun downloadAndInstallUpdateDevice(url: String) : Flow<Float>
 }

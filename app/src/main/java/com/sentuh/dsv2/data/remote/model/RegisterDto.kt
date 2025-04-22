@@ -148,7 +148,7 @@ data class Device(
     val companyId: String? = null,
 
     @SerialName("bandwidth")
-    val bandwidth: Int? = null,
+    val bandwidth: Double? = null,
 
     @SerialName("serial_number")
     val serialNumber: String? = null,

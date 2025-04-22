@@ -1,20 +1,25 @@
 package com.sentuh.dsv2.presenter.ui.screen.play
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.RectangleShape
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.presenter.ui.component.item.CarouselItem
 import com.sentuh.dsv2.presenter.utils.carouselTransition
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * @author riezky maisyar
@@ -39,11 +44,13 @@ fun ContentScreen(
         dataContent.listLayout?.size ?: 1
     }
 
+    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+
     HorizontalPager(
-        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+//        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
         modifier = modifier,
         state = pagerState,
-        pageSpacing = 16.dp,
+//        pageSpacing = 16.dp,
     ) { index: Int ->
 //        val image = listImage[index]
         val itemLayout = remember(dataContent) {
@@ -55,7 +62,7 @@ fun ContentScreen(
 
         Card(
             modifier = modifier,
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = Color.LightGray)
         ) {
             if (pagerState.currentPage == index) {
@@ -75,6 +82,22 @@ fun ContentScreen(
                     itemLayout = itemLayout
                 ) { player ->
                     player.playWhenReady = false
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(pagerState.currentPage) {
+        if (isDragged.not()) {
+            launch {
+                with(pagerState) {
+                    delay(75.seconds)
+                    val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
+                    animateScrollToPage(
+                        page = target, animationSpec = tween(
+                            durationMillis = 0, easing = FastOutLinearInEasing
+                        )
+                    )
                 }
             }
         }

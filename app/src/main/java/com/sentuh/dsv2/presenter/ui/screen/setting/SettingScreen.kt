@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.presenter.ui.screen.setting
 
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +62,7 @@ import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
 import com.sentuh.dsv2.presenter.ui.state.DataSettingState
 import com.sentuh.dsv2.presenter.ui.state.ErrorMessageState
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
+import com.sentuh.feature_iot.MainIOTActivity
 
 /**
  * @author riezky maisyar
@@ -82,7 +85,7 @@ fun SettingScreen(
 
     Column(
         modifier = modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 32.dp)
             .verticalScroll(rememberScrollState())
             .imePadding()
     ) {
@@ -107,7 +110,7 @@ fun SettingScreen(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = stringResource(R.string.cms_screensaver),
+                text = stringResource(R.string.cms_auto_start),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -156,7 +159,7 @@ fun SettingScreen(
                     actionEvent(SettingFormEvent.OnDelayContentChange(it))
                 },
                 label = {
-                    Text(text = "Dalam detik", fontSize = 12.sp)
+                    Text(text = stringResource(R.string.must_seconds), fontSize = 12.sp)
                 },
                 placeholder = {
                     Text(
@@ -227,7 +230,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "https://signage.sentuhdigital.id",
+                    text = stringResource(R.string.placeholder_hosturl),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -265,7 +268,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "wss://signage.sentuhdigital.id:6001/app/cms",
+                    text = stringResource(R.string.placeholder_websocketurl),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -556,7 +559,7 @@ fun SettingScreen(
             },
             placeholder = {
                 Text(
-                    text = "https://linkurlapk/update/app.apk",
+                    text = stringResource(R.string.placeholder_linkurl),
                     color = Color.Gray.copy(alpha = 0.7f)
                 )
             },
@@ -647,6 +650,27 @@ fun SettingScreen(
                 Text(text = "Update Sekarang")
             }
         }
+
+        Spacer(Modifier.height(16.dp))
+
+        TextButton(
+            onClick = {
+                Intent(context, MainIOTActivity::class.java).also {
+                    context.startActivity(it)
+                }
+            }
+        ) {
+            Text(
+                text = stringResource(R.string.iot_setting),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .fillMaxWidth(),
+                textAlign = TextAlign.Center
+            )
+        }
+
+        Spacer(Modifier.height(10.dp))
 
         Text(
             text = "Version ${BuildConfig.VERSION_NAME}",

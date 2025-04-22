@@ -16,8 +16,11 @@ import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.use_case.DSignageUseCase
+import com.sentuh.dsv2.presenter.ui.event.HomeEvent
+import com.sentuh.dsv2.presenter.ui.state.LoadingState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
@@ -53,6 +57,7 @@ class MainViewModel @Inject constructor(
     private var idDevice by mutableStateOf("0")
     private var webSocketUrl by mutableStateOf("")
     private var hostUrl by mutableStateOf("")
+    private var urlUpdateApk by mutableStateOf("")
     private var mWebSocketClient: WebSocketClient? = null
     private val listResource = mutableListOf<DataResource>()
     private var webSocketDomain: WebSocketDomain? = null
@@ -61,6 +66,39 @@ class MainViewModel @Inject constructor(
     val contentMediaData = _contentMediaData.asStateFlow()
     var isLoadingApp by mutableStateOf(false)
         private set
+
+    private val _loadingUpdateAppState = Channel<LoadingState>()
+    val loadingUpdateAppState = _loadingUpdateAppState.receiveAsFlow()
+
+    fun onEvent(event: HomeEvent) {
+        when (event) {
+            HomeEvent.RefreshContent -> {
+                viewModelScope.launch {
+                    webSocketDomain?.data?.templateId?.let {
+                        getDownloadContent(
+                            it.toString()
+                        )
+                    } ?: Log.e("MainViewModel", "Template Id or idContent is null")
+                }
+            }
+
+            HomeEvent.UpdateApplication -> {
+                viewModelScope.launch {
+                    if (urlUpdateApk.isNotEmpty()) {
+                        useCase.downloadAndInstallUpdateDevice(urlUpdateApk).collect {
+                            if (it > 0f && it < 1f) {
+                                _loadingUpdateAppState.send(LoadingState(isLoading = true, progress = it))
+                            } else {
+                                _loadingUpdateAppState.send(LoadingState(isLoading = false, progress = it))
+                            }
+                        }
+                    } else {
+                        Log.e(TAG, "UpdateApplication: url is empty")
+                    }
+                }
+            }
+        }
+    }
 
     private suspend fun subscribeToChannelWS(wsUrl: String, idDevice: String) {
         if (wsUrl.isNotEmpty() && idDevice.isNotEmpty()) {
@@ -289,7 +327,8 @@ class MainViewModel @Inject constructor(
             dataStore.webSocketUrl.distinctUntilChanged(),
             dataStore.idDevice.distinctUntilChanged(),
             dataStore.urlHostSignage.distinctUntilChanged(),
-        ) { webSocketUrl, idDevice, hostUrl ->
+            dataStore.urlDownloadUpdateApk.distinctUntilChanged()
+        ) { webSocketUrl, idDevice, hostUrl, urlUpdateApk ->
             if (webSocketUrl.isEmpty() && idDevice.isNotEmpty()) {
                 // Possible lead to unstable performance or mistake logic
                 getPusherFromServer(idDevice)
@@ -303,6 +342,7 @@ class MainViewModel @Inject constructor(
             Log.d("MainViewModel", "idDevice: $idDevice")
             this.webSocketUrl = webSocketUrl
             this.hostUrl = hostUrl
+            this.urlUpdateApk = urlUpdateApk
             if (idDevice.isNotEmpty()) {
                 this.idDevice = idDevice
                 useCase.getWebSocketEventFromLocal(this.idDevice)

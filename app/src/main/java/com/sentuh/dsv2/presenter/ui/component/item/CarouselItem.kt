@@ -1,7 +1,11 @@
 package com.sentuh.dsv2.presenter.ui.component.item
 
+import android.R.attr.resource
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
@@ -20,7 +24,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +39,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.ImageRequest
 import com.sentuh.dsv2.data.utils.TypeResource
 import com.sentuh.dsv2.domain.model.LayoutDomain
+import com.sentuh.dsv2.domain.model.ResourceDomain
 import com.sentuh.dsv2.domain.model.RunningTextDomain
 import com.sentuh.dsv2.presenter.ui.component.item.content.GiftScreenComponent
 import com.sentuh.dsv2.presenter.ui.component.item.content.ImageScreenComponent
@@ -50,6 +55,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * @author riezky maisyar
@@ -61,7 +68,7 @@ fun CarouselItem(
     backgroundColor: String?,
     backgroundLayoutImage: File? = null,
     itemLayout: LayoutDomain? = null,
-    autoScrollDuration: Long = 3000,
+    autoScrollDuration: Long = 10_000,
     player: (Player) -> Unit
 ) {
     val context = LocalContext.current
@@ -94,12 +101,16 @@ fun CarouselItem(
                 .fillMaxSize(),
             contentScale = ContentScale.FillBounds
         )
+
         itemLayout?.data?.forEachIndexed { index, dataDomain ->
             val pagerState = rememberPagerState {
                 dataDomain.resources?.size ?: 1
             }
 
             if (pagerState.pageCount > 1) {
+                val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+                var dataResourceForCheckStatusDragged by remember { mutableStateOf<ResourceDomain?>(null) }
+
                 HorizontalPager(
                     modifier = Modifier
                         .offset(
@@ -114,26 +125,14 @@ fun CarouselItem(
                     val resource = remember(dataDomain.resources) {
                         dataDomain.resources?.get(idx)
                     }
+
+                    dataResourceForCheckStatusDragged = dataDomain.resources?.get(pagerState.currentPage)
+
                     val fileResource = rememberFileResource(resource?.resource.orEmpty())
 
                     when {
                         resource?.resource?.endsWith(TypeResource.JPG.value) == true -> {
                             // fitur auto scrolling ini seharusnya di taruh di scope yang sama dengan fileResource
-                            val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-
-                            if (isDragged.not()) {
-                                with(pagerState) {
-                                    var currentPageKey by remember { mutableIntStateOf(0) }
-                                    LaunchedEffect(currentPageKey) {
-                                        launch {
-                                            delay(timeMillis = autoScrollDuration)
-                                            val nextPage = (currentPage + 1).mod(pagerState.pageCount)
-                                            animateScrollToPage(page = nextPage)
-                                            currentPageKey = nextPage
-                                        }
-                                    }
-                                }
-                            }
 
                             ImageScreenComponent(
                                 fileResource = fileResource,
@@ -143,12 +142,33 @@ fun CarouselItem(
                         }
 
                         resource?.resource?.endsWith(TypeResource.MP4.value) == true -> {
-                            VideoPlayer(
-                                modifier = Modifier
-                                    .fillMaxSize(),
-                                videoFile = fileResource,
-                                playerView = player
-                            )
+                            if (pagerState.currentPage == idx) {
+                                VideoPlayer(
+                                    modifier = Modifier
+                                        .fillMaxSize(),
+                                    videoFile = fileResource,
+                                    playerView = player,
+                                    duration = {
+                                        val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                        val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                        Log.d("Carousel Item", "Duration Video .mp4 $minutes:$seconds")
+                                    }
+                                )
+                            } else {
+                                VideoPlayer(
+                                    modifier = Modifier
+                                        .fillMaxSize(),
+                                    videoFile = fileResource,
+                                    playerView = {
+                                        it.playWhenReady = false
+                                    },
+                                    duration = {
+                                        val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                        val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                        Log.d("Carousel Item", "Duration Video .mp4 $minutes:$seconds")
+                                    }
+                                )
+                            }
                         }
 
                         resource?.resource?.endsWith(TypeResource.MKV.value) == true -> {
@@ -156,27 +176,16 @@ fun CarouselItem(
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 videoFile = fileResource,
-                                playerView = player
+                                playerView = player,
+                                duration = {
+                                    val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                    val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                    Log.d("Carousel Item", "Duration Video .mkv $minutes:$seconds")
+                                }
                             )
                         }
 
                         resource?.resource?.endsWith(TypeResource.PNG.value) == true -> {
-                            val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-
-                            if (isDragged.not()) {
-                                with(pagerState) {
-                                    var currentPageKey by remember { mutableIntStateOf(0) }
-                                    LaunchedEffect(currentPageKey) {
-                                        launch {
-                                            delay(timeMillis = autoScrollDuration)
-                                            val nextPage = (currentPage + 1).mod(pagerState.pageCount)
-                                            animateScrollToPage(page = nextPage)
-                                            currentPageKey = nextPage
-                                        }
-                                    }
-                                }
-                            }
-
                             ImageScreenComponent(
                                 fileResource = fileResource,
                                 modifier = Modifier
@@ -185,22 +194,6 @@ fun CarouselItem(
                         }
 
                         resource?.resource?.endsWith(TypeResource.JPEG.value) == true -> {
-                            val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
-
-                            if (isDragged.not()) {
-                                with(pagerState) {
-                                    var currentPageKey by remember { mutableIntStateOf(0) }
-                                    LaunchedEffect(currentPageKey) {
-                                        launch {
-                                            delay(timeMillis = autoScrollDuration)
-                                            val nextPage = (currentPage + 1).mod(pagerState.pageCount)
-                                            animateScrollToPage(page = nextPage)
-                                            currentPageKey = nextPage
-                                        }
-                                    }
-                                }
-                            }
-
                             ImageScreenComponent(
                                 fileResource = fileResource,
                                 modifier = Modifier
@@ -226,7 +219,12 @@ fun CarouselItem(
                                     modifier = Modifier
                                         .align(Alignment.Center)
                                         .fillMaxWidth()
-                                        .padding(paddingValues = PaddingValues(horizontal = 32.dp))
+                                        .padding(paddingValues = PaddingValues(horizontal = 32.dp)),
+                                    duration = {
+                                        val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                        val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                        Log.d("Carousel Item", "Duration Music .mp3 $minutes:$seconds")
+                                    }
                                 )
                             }
                         }
@@ -296,8 +294,44 @@ fun CarouselItem(
                                 )
                             }
                         }
+
+                        resource?.resource?.endsWith(TypeResource.HTML.value) == true -> {}
                     }
                 }
+
+                LaunchedEffect(pagerState.currentPage) {
+                    if (isDragged.not()) {
+                        launch {
+                            delay(2.seconds)
+                            with(pagerState) {
+                                when {
+                                    dataResourceForCheckStatusDragged?.resource?.endsWith(TypeResource.JPG.value) == true -> {
+                                        delay(8.seconds)
+                                    }
+                                    dataResourceForCheckStatusDragged?.resource?.endsWith(TypeResource.MP4.value) == true -> {
+                                        delay(10.seconds)
+                                    }
+                                    dataResourceForCheckStatusDragged?.resource?.endsWith(TypeResource.MKV.value) == true -> {
+                                        delay(10.seconds)
+                                    }
+                                    dataResourceForCheckStatusDragged?.resource?.endsWith(TypeResource.PNG.value) == true -> {
+                                        delay(8.seconds)
+                                    }
+                                    dataResourceForCheckStatusDragged?.resource?.endsWith(TypeResource.JPEG.value) == true -> {
+                                        delay(8.seconds)
+                                    }
+                                }
+                                val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
+                                animateScrollToPage(
+                                    page = target, animationSpec = tween(
+                                        durationMillis = 0, easing = FastOutLinearInEasing
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+
             } else {
                 Box(
                     modifier = Modifier
@@ -353,6 +387,20 @@ fun CarouselItem(
                             ?.resource
                             ?.endsWith(TypeResource.MP4.value) == true -> {
 
+                            val fileResource =
+                                rememberFileResource(dataDomain.resources.firstOrNull()?.resource.orEmpty())
+
+                            VideoPlayer(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                videoFile = fileResource,
+                                playerView = player,
+                                duration = {
+                                    val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                    val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                    Log.d("Carousel Item", "Duration Video .mp4 $minutes:$seconds")
+                                }
+                            )
                         }
 
                         dataDomain
@@ -361,6 +409,20 @@ fun CarouselItem(
                             ?.resource
                             ?.endsWith(TypeResource.MKV.value) == true -> {
 
+                            val fileResource =
+                                rememberFileResource(dataDomain.resources.firstOrNull()?.resource.orEmpty())
+
+                            VideoPlayer(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                videoFile = fileResource,
+                                playerView = player,
+                                duration = {
+                                    val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                    val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                    Log.d("Carousel Item", "Duration Video .mp4 $minutes:$seconds")
+                                }
+                            )
                         }
 
                         dataDomain
@@ -439,7 +501,12 @@ fun CarouselItem(
                                     modifier = Modifier
                                         .align(Alignment.Center)
                                         .fillMaxWidth()
-                                        .padding(paddingValues = PaddingValues(horizontal = 32.dp))
+                                        .padding(paddingValues = PaddingValues(horizontal = 32.dp)),
+                                    duration = {
+                                        val minutes = TimeUnit.MILLISECONDS.toMinutes(it)
+                                        val seconds = TimeUnit.MILLISECONDS.toSeconds(it) % 60
+                                        Log.d("Carousel Item", "Duration Music .mp3 $minutes:$seconds")
+                                    }
                                 )
                             }
                         }
@@ -449,6 +516,7 @@ fun CarouselItem(
                             ?.firstOrNull()
                             ?.resource
                             ?.endsWith(TypeResource.HTML.value) == true -> {
+                            var isLoading by remember { mutableStateOf(false) }
                             val fileResource =
                                 rememberFileResource(dataDomain.resources.firstOrNull()?.resource.orEmpty() + ".html")
                             println("memanggil webview ${fileResource?.absolutePath}")
@@ -457,7 +525,16 @@ fun CarouselItem(
                                 WebviewScreen(
                                     modifier = Modifier
                                         .fillMaxSize(),
-                                    file = fileResource
+                                    file = fileResource,
+                                    isLoadingPage = {
+                                        isLoading = it
+                                    }
+                                )
+                            }
+
+                            if (isLoading) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.align(Alignment.Center)
                                 )
                             }
                         }

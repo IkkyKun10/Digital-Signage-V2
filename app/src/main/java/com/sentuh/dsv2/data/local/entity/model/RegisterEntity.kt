@@ -39,7 +39,7 @@ data class RegisterEntity(
     var snDevice: String? = null,
     var os: String? = null,
     var companyId: String? = null,
-    var bandwidth: Int? = null,
+    var bandwidth: Double? = null,
     var serialNumber: String? = null,
     var ipAddress: String? = null,
     var statusByIot: Int? = null,

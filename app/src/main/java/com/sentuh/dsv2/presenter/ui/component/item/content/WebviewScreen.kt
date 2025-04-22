@@ -20,7 +20,8 @@ import java.io.File
 @Composable
 fun WebviewScreen(
     modifier: Modifier = Modifier,
-    file: File
+    file: File,
+    isLoadingPage: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val sourceWebsite = remember {
@@ -33,15 +34,24 @@ fun WebviewScreen(
         factory = {
             WebView(context).apply {
                 settings.javaScriptEnabled = true
-                webViewClient = WebViewClient()
+                webViewClient = object : WebViewClient() {
+                    override fun onPageFinished(view: WebView?, url: String?) {
+                        super.onPageFinished(view, url)
+                        isLoadingPage.invoke(false)
+                    }
+                }
 
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
                 settings.setSupportZoom(true)
+                settings.allowFileAccess = true
+                settings.domStorageEnabled = true
+                settings.loadsImagesAutomatically = true
             }
         },
         modifier = modifier,
         update = { webview ->
+            isLoadingPage.invoke(true)
             sourceWebsite?.let {
                 webview.loadUrl(it)
             } ?: webview.loadData("<h2>Error: URL not found</h2>", "text/html", "UTF-8")

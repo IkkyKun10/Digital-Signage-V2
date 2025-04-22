@@ -1,12 +1,15 @@
 package com.sentuh.dsv2.presenter.ui.component.item.content
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import androidx.compose.foundation.border
+import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -31,57 +33,42 @@ fun OfficeDocumentViewerComponent(
     officeFile: File
 ) {
     val context = LocalContext.current
-    var isLoading by remember { mutableStateOf(false) }
-    var contentUri by remember { mutableStateOf(Uri.EMPTY) }
 
     Box(
         modifier = modifier
+            .background(Color.DarkGray),
+        contentAlignment = Alignment.Center,
     ) {
-        AndroidView(
-            factory = {
-                WebView(context).apply {
-                    settings.apply {
-                        javaScriptEnabled = true
-                        allowFileAccess = true
-                        domStorageEnabled = true
-                        loadsImagesAutomatically = true
-                    }
-
-                    webViewClient = object : WebViewClient() {
-                        override fun onPageFinished(view: WebView?, url: String?) {
-                            super.onPageFinished(view, url)
-                            isLoading = false
-                        }
-                    }
-
-                    contentUri = try {
-                        FileProvider.getUriForFile(
-                            context,
-                            "${context.packageName}.fileprovider",
-                            officeFile
-                        )
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        null
-                    }
-                }
+        Button(
+            onClick = {
+                openOfficeFile(context, officeFile)
             },
-            update = {
-                if (contentUri != Uri.EMPTY) {
-                    isLoading = true
-                    val encodedUrl = Uri.encode(contentUri.toString())
-                    it.loadUrl("https://docs.google.com/viewer?embedded=true&url=$encodedUrl")
-                }
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .border(1.dp, Color.LightGray)
-        )
-
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center)
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Text(
+                "Open Document"
             )
         }
+    }
+}
+
+private fun openOfficeFile(context: Context, file: File) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+    val mimeType = when {
+        file.name.endsWith(".doc", true) || file.name.endsWith(".docx", true) -> "application/*"
+        file.name.endsWith(".xls", true) || file.name.endsWith(".xlsx", true) -> "application/*"
+        file.name.endsWith(".ppt", true) || file.name.endsWith(".pptx", true) -> "application/*"
+        else -> "*/*"
+    }
+
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, mimeType)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, "Tidak ada aplikasi untuk membuka file ini", Toast.LENGTH_LONG).show()
     }
 }

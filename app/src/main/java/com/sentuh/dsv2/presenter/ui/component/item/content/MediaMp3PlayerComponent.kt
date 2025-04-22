@@ -47,7 +47,8 @@ import java.io.File
 @Composable
 fun MediaMp3PlayerComponent(
     modifier: Modifier = Modifier,
-    mp3File: File
+    mp3File: File,
+    duration: (Long) -> Unit
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
@@ -110,6 +111,7 @@ fun MediaMp3PlayerComponent(
     LaunchedEffect(exoPlayer.duration) {
         if (exoPlayer.duration > 0) {
             totalDuration.longValue = exoPlayer.duration
+            duration(totalDuration.longValue)
         }
     }
 

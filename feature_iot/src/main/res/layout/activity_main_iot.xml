@@ -1,0 +1,564 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <include
+            android:id="@+id/header_app"
+            layout="@layout/header_connect_wifi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <include
+            android:id="@+id/btnHome"
+            layout="@layout/beranda_back_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/header_app" />
+
+        <!-- TextView Definition -->
+        <TextView
+            android:id="@+id/textView1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="128dp"
+            android:layout_marginTop="0dp"
+            android:text="@string/input_WiFi"
+            android:textColor="@color/blue_md"
+            android:textSize="22sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/ellipseDot"
+            app:layout_constraintTop_toBottomOf="@id/btnHome"
+            />
+
+        <View
+            android:id="@+id/ellipseDot"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginStart="20dp"
+            android:background="@drawable/ellipse_dot"
+            android:width="2dp"
+            android:color="#FFFFFF"
+            app:layout_constraintStart_toEndOf="@+id/textView1"
+            app:layout_constraintTop_toBottomOf="@id/btnHome"  />
+
+        <!-- MaterialButton Definition -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnScan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/ubuntu_medium"
+            android:paddingVertical="16dp"
+            android:text="@string/cari"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:layout_marginEnd="128dp"
+            app:backgroundTint="@color/blue_md"
+            app:cornerRadius="@dimen/dimen_64"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textView1"
+            app:layout_constraintBottom_toBottomOf="@id/textView1"
+            />
+        <!--  Auto layout, variables, and unit scale are not yet supported -->
+
+        <ListView
+            android:id="@+id/ssid_list_view"
+            android:layout_width="600dp"
+            android:layout_height="150dp"
+            android:layout_marginStart="150dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="150dp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnScan"/>
+
+        <TextView
+            android:id="@+id/textView3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="30dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/IP_setting"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintEnd_toStartOf="@+id/mySpinner"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/ssid_list_view" />
+
+        <Spinner
+            android:id="@+id/mySpinner"
+            android:layout_width="310dp"
+            android:layout_height="50dp"
+            android:layout_marginTop="16dp"
+            android:textSize="14sp"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginEnd="@dimen/dimen_128"
+            app:layout_constraintStart_toEndOf="@+id/textView3"
+            app:layout_constraintTop_toBottomOf="@+id/ssid_list_view"
+            app:layout_constraintEnd_toEndOf="parent" />
+        <!-- android:background="@drawable/spinner_border" -->
+
+        <TextView
+            android:id="@+id/textView4"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="22dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/nama_SSID"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/mySpinner"
+            />
+
+        <EditText
+            android:id="@+id/editTextName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/ssid_name"
+            android:inputType="text"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/mySpinner"
+            app:layout_constraintStart_toEndOf="@+id/textView4" />
+
+        <TextView
+            android:id="@+id/textView2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="32dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/password_WiFi"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textView4"/>
+
+        <EditText
+            android:id="@+id/editTextPassword"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/password_SSID"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/editTextName"
+            app:layout_constraintStart_toStartOf="@+id/editTextName"/>
+
+        <!-- android:text="Bismill4h" -->
+
+        <TextView
+            android:id="@+id/textView5"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="35dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/IP_address"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@+id/textView2"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editTextIPAddr"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/IP_edit"
+            android:padding="16sp"
+            android:textSize="14sp"
+            android:visibility="gone"
+            android:inputType="number|numberDecimal"
+            android:digits="0123456789,"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView5"
+            app:layout_constraintTop_toBottomOf="@+id/editTextPassword" />
+
+        <TextView
+            android:id="@+id/textView6"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="35dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/Subnet"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@+id/textView5"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editSubnetMask"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/Subnet_edit"
+            android:padding="16sp"
+            android:textSize="14sp"
+            android:visibility="gone"
+            android:inputType="number|numberDecimal"
+            android:digits="0123456789,"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView6"
+            app:layout_constraintTop_toBottomOf="@+id/editTextIPAddr"
+            app:layout_constraintStart_toStartOf="@+id/editTextIPAddr" />
+
+
+        <TextView
+            android:id="@+id/textView7"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="35dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/Gateway"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@+id/textView6"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editGateway"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/Gateway_edit"
+            android:padding="16sp"
+            android:textSize="14sp"
+            android:inputType="number|numberDecimal"
+            android:digits="0123456789,"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView7"
+            app:layout_constraintTop_toBottomOf="@+id/editSubnetMask"
+            app:layout_constraintStart_toStartOf="@+id/editSubnetMask" />
+
+        <TextView
+            android:id="@+id/textView8"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="35dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/Pref_DNS"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@+id/textView7"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editPrefDNS"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/DNS_edit"
+            android:padding="16sp"
+            android:textSize="14sp"
+            android:visibility="gone"
+            android:inputType="number|numberDecimal"
+            android:digits="0123456789,"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView7"
+            app:layout_constraintTop_toBottomOf="@+id/editGateway"
+            app:layout_constraintStart_toStartOf="@+id/editGateway" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSave"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="36dp"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:fontFamily="@font/ubuntu_medium"
+            android:paddingVertical="16dp"
+            android:text="@string/simpan"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            app:backgroundTint="@color/blue_md"
+            app:cornerRadius="@dimen/dimen_64"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/editPrefDNS"/>
+
+        <TextView
+            android:id="@+id/textView9"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="80dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="Nama Server"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btnSave"
+            />
+
+        <EditText
+            android:id="@+id/editNameServer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="@dimen/dimen_64"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/server_name"
+            android:text="@string/server_name"
+            android:inputType="text"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btnSave"
+            app:layout_constraintStart_toEndOf="@+id/textView9" />
+
+        <TextView
+            android:id="@+id/textView10"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="38dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="MQTT Topic"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textView9"/>
+
+        <EditText
+            android:id="@+id/editMQTTTopic"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/MQTTTopic"
+            android:text="@string/MQTTTopic"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/editNameServer"
+            app:layout_constraintStart_toStartOf="@+id/editNameServer"/>
+
+        <TextView
+            android:id="@+id/textView11"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="38dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="MQTTServer"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@+id/textView10"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editMQTTServer"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/MQTTServer"
+            android:text="@string/MQTTServer"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView11"
+            app:layout_constraintTop_toBottomOf="@+id/editMQTTTopic" />
+
+        <TextView
+            android:id="@+id/textView12"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="38dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/Username"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@+id/textView11"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editMQTTUser"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/MQTTUsername"
+            android:text="@string/MQTTUsername"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView6"
+            app:layout_constraintTop_toBottomOf="@+id/editMQTTServer"
+            app:layout_constraintStart_toStartOf="@+id/editMQTTServer" />
+
+
+        <TextView
+            android:id="@+id/textView13"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="38dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/passwordMQTT"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@+id/textView12"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editMQTTPass"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/MQTTPassw"
+            android:text="@string/MQTTPassw"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView13"
+            app:layout_constraintTop_toBottomOf="@+id/editMQTTUser"
+            app:layout_constraintStart_toStartOf="@+id/editMQTTUser" />
+
+        <TextView
+            android:id="@+id/textView14"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="38dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text="@string/portMQTT"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            app:layout_constraintTop_toBottomOf="@+id/textView13"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <EditText
+            android:id="@+id/editMQTTPort"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/dimen_8"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:autofillHints=""
+            android:background="@drawable/bg_edt_white"
+            android:hint="@string/MQTTPort"
+            android:text="@string/MQTTPort"
+            android:padding="16sp"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@+id/textView14"
+            app:layout_constraintTop_toBottomOf="@+id/editMQTTPass"
+            app:layout_constraintStart_toStartOf="@+id/editMQTTPass" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaveMQTT"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="50dp"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:fontFamily="@font/ubuntu_medium"
+            android:paddingVertical="16dp"
+            android:text="@string/simpanParam"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            app:backgroundTint="@color/blue_md"
+            app:cornerRadius="@dimen/dimen_64"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/editMQTTPort"  />
+
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHideKeyboard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="50dp"
+            android:layout_marginEnd="@dimen/dimen_128"
+            android:fontFamily="@font/ubuntu_medium"
+            android:paddingVertical="16dp"
+            android:text="Tutup Keyboard"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="22sp"
+            app:backgroundTint="@color/blue_md"
+            app:cornerRadius="@dimen/dimen_64"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btnSaveMQTT"  />
+
+        <TextView
+            android:id="@+id/textView15"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/dimen_128"
+            android:layout_marginTop="400dp"
+            android:fontFamily="@font/ubuntu_medium"
+            android:text=""
+            app:layout_constraintTop_toBottomOf="@+id/btnHideKeyboard"
+            app:layout_constraintStart_toStartOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</ScrollView>

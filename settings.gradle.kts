@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "DSV2"
 include(":app")
+include(":feature_iot")

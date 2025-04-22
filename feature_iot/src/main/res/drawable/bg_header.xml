@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Bottom Shadow -->
+    <item>
+        <shape>
+            <solid android:color="@android:color/darker_gray" />
+            <corners
+                android:bottomLeftRadius="@dimen/dimen_16"
+                android:bottomRightRadius="@dimen/dimen_16" />
+        </shape>
+    </item>
+
+    <!-- Background Shape -->
+    <item>
+        <shape>
+            <solid android:color="@color/blue_md" />
+            <corners
+                android:bottomLeftRadius="@dimen/dimen_16"
+                android:bottomRightRadius="@dimen/dimen_16" />
+        </shape>
+    </item>
+
+</layer-list>

@@ -4,10 +4,10 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
-import androidx.media3.exoplayer.offline.Download
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.FileUtils
@@ -173,7 +173,7 @@ class ApiClient(
     ) {
         val resolver = context.contentResolver
         val contentValues = ContentValues()
-        val directory = "${Environment.DIRECTORY_DCIM}/SentuhOS/Resource"
+        val directory = "${Environment.DIRECTORY_DOWNLOADS}/SentuhOS/Resource"
 
         val existingUri: Uri? = resolver.query(
             MediaStore.Files.getContentUri("external"),
@@ -192,8 +192,8 @@ class ApiClient(
 
         existingUri?.let {
             resolver.delete(it, null, null)
-            Log.d("FileDelete", "File with URI $it has been deleted")
-        } ?: Log.d("FileDelete", "No existing file found for $nameFile")
+            Log.d("ApiClient", "File with URI $it has been deleted")
+        } ?: Log.d("ApiClient", "No existing file found for $nameFile")
 
         val mimeType = when {
             nameFile.endsWith(".jpg", true) -> "image/jpeg"
@@ -228,31 +228,59 @@ class ApiClient(
 
         val uri: Uri? = when {
             mimeType.startsWith("image/") -> {
-                resolver.insert(
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    resolver.insert(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                } else {
+                    resolver.insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                }
             }
 
             mimeType.startsWith("video/") -> {
-                resolver.insert(
-                    MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    resolver.insert(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                } else {
+                    resolver.insert(
+                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                }
             }
 
             mimeType.startsWith("audio/") -> {
-                resolver.insert(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    contentValues
-                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    resolver.insert(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                } else {
+                    resolver.insert(
+                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                }
             }
 
             else -> {
-                resolver.insert(
-                    MediaStore.Files.getContentUri("external"), // MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL // "external")
-                    contentValues
-                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    resolver.insert(
+                        MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                        contentValues
+                    )
+                } else {
+                    resolver.insert(
+                        MediaStore.Files.getContentUri("external"), // MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL // "external")
+                        contentValues
+                    )
+                }
             }
         }
 

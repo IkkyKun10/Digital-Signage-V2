@@ -1,7 +1,10 @@
 [versions]
+accompanistSystemuicontrollerVersion = "0.36.0"
 agp = "8.7.2"
+batikTranscoder = "1.14"
 bouquet = "1.1.2"
 gson = "2.10.1"
+itextpdf = "5.5.13.3"
 javaWebsocket = "1.5.4"
 kotlin = "2.0.21"
 coreKtx = "1.15.0"
@@ -9,17 +12,18 @@ junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
 lifecycleRuntimeKtx = "2.8.7"
-activityCompose = "1.9.3"
-composeBom = "2024.12.01"
+activityCompose = "1.10.1"
+composeBom = "2025.02.00"
 floatingWindowVersion = "1.0"
-accompanistSystemuicontroller = "0.27.0"
+accompanistSystemuicontroller = "0.36.0"
 kotlin-ksp = "2.0.21-1.0.28"
 ktorClientCore = "2.3.13"
 playServicesLocation = "21.3.0"
-activity-ktx-ver = "1.9.3"
+activity-ktx-ver = "1.10.1"
 material-ver = "1.12.0"
-constraintLayout-ver = "2.2.0"
-composeAnimation = "1.7.6"
+constraintLayout-ver = "2.2.1"
+composeAnimation = "1.7.8"
+poi = "5.2.3"
 zxingAndroidEmbedded = "4.3.0"
 coilCompose = "2.5.0"
 dagger-hilt = "2.51.1"
@@ -27,27 +31,32 @@ datastore-ver = "1.0.0"
 lottie-compose = "6.4.1"
 hiltNavigationCompose = "1.2.0"
 appcompat-ver = "1.7.0"
-navigationCompose = "2.8.5"
+navigationCompose = "2.8.8"
 kotlinxCoroutinesCore = "1.9.0"
 accompanistPermissions = "0.31.3-beta"
-materialIconsExtended = "1.7.6"
+materialIconsExtended = "1.7.8"
 workRuntimeKtx = "2.10.0"
 zxing-core-version = "3.4.1"
-media3Exoplayer = "1.5.0"
+media3Exoplayer = "1.5.1"
 roomRuntime = "2.6.1"
 roomCompiler = "2.6.1"
 hiltWork = "1.1.0-alpha01"
 kotlinxSerializationJson = "1.7.3"
-foundation = "1.7.6"
+foundation = "1.7.8"
 cameraCore = "1.4.1"
 composeWebview = "0.33.6"
-constraintlayoutCompose = "1.1.0"
+constraintlayoutCompose = "1.1.1"
 pusher = "2.2.1"
+usbSerial = "3.8.1"
+timerx = "3.1.0"
+navigationUiKtx = "2.8.8"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+batik-transcoder = { module = "org.apache.xmlgraphics:batik-transcoder", version.ref = "batikTranscoder" }
 bouquet = { module = "io.github.grizzi91:bouquet", version.ref = "bouquet" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+itextpdf = { module = "com.itextpdf:itextpdf", version.ref = "itextpdf" }
 java-websocket = { module = "org.java-websocket:Java-WebSocket", version.ref = "javaWebsocket" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -55,6 +64,10 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+
+androidx-navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigationUiKtx" }
+androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUiKtx" }
+
 androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
@@ -109,6 +122,9 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
 lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-ktx", version.ref = "lifecycleRuntimeKtx" }
+poi = { module = "org.apache.poi:poi", version.ref = "poi" }
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
+poi-scratchpad = { module = "org.apache.poi:poi-scratchpad", version.ref = "poi" }
 zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxingAndroidEmbedded" }
 
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
@@ -122,6 +138,8 @@ datastore = { module = "androidx.datastore:datastore-preferences", version.ref =
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing-core-version" }
 pusher-android = { module = 'com.pusher:pusher-java-client', version.ref = "pusher" }
+usbSerial = {group = "com.github.mik3y", name = "usb-serial-for-android", version.ref = "usbSerial"}
+timerx = { group = "com.github.arsvechkarev", name = "TimerX", version.ref = "timerx" }
 
 [bundles]
 ktor-client = [
@@ -143,4 +161,5 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 daggerHiltApp = { id = "com.google.dagger.hilt.android", version.ref = "dagger-hilt" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 

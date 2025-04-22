@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -13,6 +14,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -32,7 +34,8 @@ import java.io.File
 fun VideoPlayer(
     modifier: Modifier = Modifier,
     videoFile: File?,
-    playerView: (Player) -> Unit
+    playerView: (Player) -> Unit,
+    duration: (Long) -> Unit
 ) {
     val context = LocalContext.current
     val lifeCycleOwner = LocalLifecycleOwner.current
@@ -54,11 +57,13 @@ fun VideoPlayer(
             when(event) {
                 Lifecycle.Event.ON_PAUSE -> {
 //                    exoplayer.pause()
+                    exoplayer.playWhenReady = false
                     exoplayer.stop()
                     exoplayer.clearMediaItems()
                     exoplayer.release()
                 }
                 Lifecycle.Event.ON_STOP -> {
+                    exoplayer.playWhenReady = false
                     exoplayer.stop()
                     exoplayer.clearMediaItems()
                     exoplayer.release()
@@ -74,6 +79,19 @@ fun VideoPlayer(
             exoplayer.release()
             lifeCycleOwner.lifecycle.removeObserver(observer)
         }
+    }
+
+    LaunchedEffect(key1 = exoplayer, key2 = videoFile?.name) {
+        exoplayer.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) {
+                    val duration = exoplayer.duration
+                    if (duration != C.TIME_UNSET) {
+                        duration(duration)
+                    }
+                }
+            }
+        })
     }
 
     AndroidView(

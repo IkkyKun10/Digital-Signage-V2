@@ -11,16 +11,18 @@ import java.io.File
 import java.io.IOException
 
 object FileUtils {
-    val baseRoot =
+    val baseRoot: File =
         Environment.getExternalStorageDirectory() // File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SentuhOS")
     val dirSentuhOsFolder =
-        baseRoot.absolutePath + File.separator + Environment.DIRECTORY_DCIM + File.separator + "SentuhOS"
+        baseRoot.absolutePath + File.separator + Environment.DIRECTORY_DOWNLOADS + File.separator + "SentuhOS"
     val dirSentuhOsFolderAndroidUnder12 = baseRoot.absolutePath + File.separator + "SentuhOS"
 
     val dirResource = dirSentuhOsFolder + File.separator + "Resource"
     val dirViews = dirSentuhOsFolder + File.separator + "Views"
     val dirConfig = dirSentuhOsFolder + File.separator + "Config"
     val dirSystem = dirSentuhOsFolder + File.separator + "System"
+    val dirGps = dirSentuhOsFolder + File.separator + "Gps"
+    val dirUpdate = dirSentuhOsFolder + File.separator + "Update"
     val fileConfigSocketPath = dirConfig + File.separator + "config.txt"
     val fileConfigDeviceRegisterPath = dirSystem + File.separator + "device_register.txt"
     val fileConfigCredentialsPath = dirSystem + File.separator + "credentials.txt"
@@ -29,6 +31,8 @@ object FileUtils {
     val dirViewsAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Views"
     val dirConfigAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Config"
     val dirSystemAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "System"
+    val dirGpsAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Gps"
+    val dirUpdateAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Update"
     val fileConfigPathAndroidUnder12 = dirConfigAndroidUnder12 + File.separator + "config.txt"
     val fileConfigDeviceRegisterPathAndroidUnder12 = dirSystemAndroidUnder12 + File.separator + "device_register.txt"
     val fileConfigCredentialsPathAndroidUnder12 = dirSystemAndroidUnder12 + File.separator + "credentials.txt"
@@ -70,6 +74,16 @@ object FileUtils {
         val fileSystem = File(dirSystem)
         if (!fileSystem.exists()) {
             fileSystem.mkdirs()
+        }
+
+        val fileGps = File(dirGps)
+        if (!fileGps.exists()) {
+            fileGps.mkdirs()
+        }
+
+        val fileUpdate = File(dirUpdate)
+        if (!fileUpdate.exists()) {
+            fileUpdate.mkdirs()
         }
     }
 

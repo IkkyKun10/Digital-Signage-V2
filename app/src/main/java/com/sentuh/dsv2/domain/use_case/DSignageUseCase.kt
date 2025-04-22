@@ -59,4 +59,6 @@ class DSignageUseCase @Inject constructor(
     ) = repository.downloadFileContent(urlDownload, nameFile, context, onFinish)
 
     suspend fun closeWebSocket() = repository.closeWebSocket()
+
+    fun downloadAndInstallUpdateDevice(url: String) : Flow<Float> = repository.downloadAndInstallUpdateDevice(url)
 }

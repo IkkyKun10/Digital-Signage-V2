@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="dark_blue">#FF500878</color>
+    <color name="grey_shade3">#80F2F2F2</color>
+    <color name="violet_indigo">#FF500878</color>
+    <color name="green_mantis">#7FC241</color>
+    <color name="grey_dim">#707070</color>
+    <color name="grey_charcoal">#FF434343</color>
+    <color name="grey_charcoal_half_op">#80434343</color>
+    <color name="grey_shade">#FF737373</color>
+    <color name="grey_shade1">#FFF8F8F9</color>
+    <color name="grey_shade2">#FFD4D4D4</color>
+    <color name="grey_shade4">#FF86858E</color>
+    <color name="grey_shade100">#FAFAFA</color>
+    <color name="grey_light">#FFCAC8CE</color>
+    <color name="grey">#FF86858E</color>
+    <color name="yellow_corn_silk">#FFFFFAE6</color>
+    <color name="ascent_grey">#FF595862</color>
+    <color name="cream">#FFFAE6</color>
+    <color name="purple">#733993</color>
+    <color name="blue">#1375D0</color>
+    <color name="grey_shade5">#EEEEEE</color>
+    <color name="red">#FF0000</color>
+    <color name="grey_stroke">#FF838383</color>
+    <color name="blue_md">#003D79</color>
+    <color name="yellow_md">#FFB700</color>
+    <color name="grey_line">#B3B3B3</color>
+    <color name="light_blue">#E8F3FC</color>
+</resources>

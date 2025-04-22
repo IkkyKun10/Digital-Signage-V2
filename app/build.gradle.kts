@@ -1,3 +1,4 @@
+import org.gradle.kotlin.dsl.implementation
 import org.jetbrains.kotlin.ir.backend.js.compile
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -56,6 +57,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":feature_iot"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -85,6 +87,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.gson)
 
+    implementation(libs.accompanist.systemuicontroller)
     implementation(libs.coil.compose)
     implementation(libs.coil.compose.gift)
     implementation(libs.androidx.hilt.navigation.compose)
@@ -138,10 +141,16 @@ dependencies {
 
     //Pdf render
     implementation(libs.bouquet)
+
+    //Apache POI
+    /*implementation(libs.poi)
+    implementation(libs.poi.ooxml)
+    implementation(libs.poi.scratchpad)
+    implementation(libs.itextpdf)*/
 }
 
 object Versioning {
     const val MAJOR = 1
     const val MINOR = 0
-    const val PATCH = 0
+    const val PATCH = 1
 }

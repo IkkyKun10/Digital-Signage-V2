@@ -34,7 +34,7 @@ data class RegisterDomain(
     val snDevice: String? = null,
     val os: String? = null,
     val companyId: String? = null,
-    val bandwidth: Int? = null,
+    val bandwidth: Double? = null,
     val serialNumber: String? = null,
     val ipAddress: String? = null,
     val statusByIot: Int? = null,

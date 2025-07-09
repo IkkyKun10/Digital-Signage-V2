@@ -5,32 +5,44 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.Uri
 import android.os.Build
-import android.os.Environment
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.room.withTransaction
 import com.sentuh.dsv2.BuildConfig
 import com.sentuh.dsv2.data.local.db.DSignageDb
 import com.sentuh.dsv2.data.remote.api.ApiClient
+import com.sentuh.dsv2.data.remote.model.CampaignResultDto
 import com.sentuh.dsv2.data.remote.model.DownloadContentDto
 import com.sentuh.dsv2.data.remote.model.ErrorResponse
 import com.sentuh.dsv2.data.remote.model.LoginDto
+import com.sentuh.dsv2.data.remote.model.MessageDto
 import com.sentuh.dsv2.data.remote.model.RegisterDto
+import com.sentuh.dsv2.data.remote.model.TemplateInfoDto
+import com.sentuh.dsv2.data.remote.model.TemplateResultDto
+import com.sentuh.dsv2.data.remote.model.TemplateVersionDto
 import com.sentuh.dsv2.data.remote.model.WebSocketDto
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
+import com.sentuh.dsv2.data.remote.payload.MediaAnalyticItem
+import com.sentuh.dsv2.data.remote.payload.MediaParamsPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.remote.pusher.AndroidPusherConnectSource
 import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.data.utils.ErrorType
 import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.data.utils.Resource
+import com.sentuh.dsv2.domain.model.CampaignResultDomain
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.LoginDomain
+import com.sentuh.dsv2.domain.model.MediaAnalyticItemDomain
+import com.sentuh.dsv2.domain.model.MessageDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
+import com.sentuh.dsv2.domain.model.TemplateInfoDomain
+import com.sentuh.dsv2.domain.model.TemplateResultDomain
+import com.sentuh.dsv2.domain.model.TemplateVersionDomain
 import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,6 +53,8 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.utils.io.errors.IOException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.flow
@@ -48,8 +62,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.SerializationException
 import java.io.File
 import javax.inject.Inject
-import androidx.core.net.toUri
-import kotlinx.coroutines.delay
+import kotlin.coroutines.coroutineContext
 
 /**
  * @author riezky maisyar
@@ -181,13 +194,19 @@ class DSignageRepositoryImpl @Inject constructor(
     override fun getDownloadContentMedia(
         hostUrl: String,
         idContent: String,
-        idDevice: String
+        idDevice: String,
+        fromChangeTemplate: Boolean
     ): Flow<Resource<DownloadContentDomain, ErrorResponse>> {
         return flow {
             emit(Resource.Loading())
 
             val response: DownloadContentDto = try {
-                apiClient.getContentMedia(hostUrl, idContent, idDevice).body<DownloadContentDto>()
+                apiClient.getContentMedia(
+                    hostUrl = hostUrl,
+                    templateId = idContent,
+                    deviceId = idDevice,
+                    fromChangeTemplate = fromChangeTemplate
+                ).body<DownloadContentDto>()
             } catch (e: ClientRequestException) {
                 emit(
                     Resource.Error(
@@ -264,8 +283,11 @@ class DSignageRepositoryImpl @Inject constructor(
         webSocketDataSource.initWebSocket(wsUrl)
     }
 
-    override fun connectForContentDSignageWebSockets(): Flow<WebSocketDto> {
-        return webSocketDataSource.connectForContentDSignageWebSockets()
+    override fun connectForContentDSignageWebSockets(
+        wsUrl: String,
+        data: SubscribeToChannelModel
+    ): Flow<WebSocketDto> {
+        return webSocketDataSource.connectForContentDSignageWebSockets(wsUrl, data)
     }
 
     override fun getPusherFromServer(idDevice: String): Flow<String> {
@@ -273,7 +295,7 @@ class DSignageRepositoryImpl @Inject constructor(
     }
 
     override suspend fun subscribeToChannel(data: SubscribeToChannelModel) {
-        webSocketDataSource.subscribeToChannel(data)
+//        webSocketDataSource.subscribeToChannel(data)
     }
 
     override suspend fun insertWebSocketEvent(data: WebSocketDomain, idDevice: Int) {
@@ -458,6 +480,372 @@ class DSignageRepositoryImpl @Inject constructor(
                 "Gagal membuka file untuk instalasi.",
                 Toast.LENGTH_LONG
             ).show()
+        }
+    }
+
+    override fun getTemplateInfo(
+        hostUrl: String,
+        templateId: Int,
+    ): Flow<Resource<TemplateInfoDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response: TemplateInfoDto = try {
+                val responseHttp = apiClient.getTemplateInfo(hostUrl, templateId.toString())
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<TemplateInfoDto>()
+                    }
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: ResponseException) {
+                emit(Resource.Error(ErrorType.HTTP_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+
+
+    }
+
+    override fun getTemplateVersion(
+        hostUrl: String,
+        deviceId: Int
+    ): Flow<Resource<TemplateVersionDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response = try {
+                val responseHttp = apiClient.checkVersionTemplateDevice(hostUrl, deviceId.toString())
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<TemplateVersionDto>()
+                    }
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+    }
+
+    override fun sendMediaAnalytics(
+        hostUrl: String,
+        payload: MediaParamsPayload,
+        token: String
+    ): Flow<Resource<MessageDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response = try {
+                val responseHttp = apiClient.sendMediaAnalytics(hostUrl, payload, token)
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<MessageDto>()
+                    }
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+    }
+
+    override fun getCampaignSchedule(
+        hostUrl: String,
+        deviceId: String,
+        token: String
+    ): Flow<Resource<CampaignResultDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response = try {
+                val responseHttp = apiClient.getCampaignSchedule(hostUrl, deviceId, token)
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<CampaignResultDto>()
+                    }
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+    }
+
+    override fun getSearchTemplate(
+        hostUrl: String,
+        query: String,
+        token: String
+    ): Flow<Resource<TemplateResultDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response = try {
+                val responseHttp = apiClient.searchTemplate(hostUrl, token, query)
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<TemplateResultDto>()
+                    }
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+    }
+
+    override fun uploadCaptureScreen(
+        hostUrl: String,
+        file: File,
+        token: String,
+        deviceId: String
+    ): Flow<Resource<MessageDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response = try {
+                val responseHttp = apiClient.uploadCaptureScreen(hostUrl, deviceId, file, token)
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<MessageDto>()
+                    }
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+    }
+
+    override fun getMediaAnalyticsFromEntity(): Flow<List<MediaAnalyticItem>?> {
+        return db.dao.getMediaAnalytics().map { list ->
+            list.map { it.toPayload() }
+        }
+    }
+
+    override suspend fun insertMediaAnalytics(mediaAnalytic: MediaAnalyticItemDomain) : Boolean {
+        val entity = mediaAnalytic.toEntity()
+        return try {
+            db.withTransaction {
+                db.dao.upsertMediaAnalytics(entity)
+                Log.d(TAG, "insertMediaAnalytics to DB: Success!")
+                true
+            }
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "insertMediaAnalytics: Failed")
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "insertMediaAnalytics: Failed")
+            false
+        }
+    }
+
+    override suspend fun deleteAllMediaAnalytics(): Boolean {
+        return try {
+            db.withTransaction {
+                db.dao.deleteAllMediaAnalytics()
+                Log.d(TAG, "deleteAllMediaAnalytics to DB: Success!")
+                true
+            }
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteAllMediaAnalytics: Failed")
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteAllMediaAnalytics: Failed")
+            false
         }
     }
 

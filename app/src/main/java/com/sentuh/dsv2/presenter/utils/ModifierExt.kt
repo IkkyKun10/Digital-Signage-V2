@@ -10,7 +10,7 @@ import kotlin.math.absoluteValue
  * @author riezky maisyar
  */
 
-fun Modifier.carouselTransition(page: Int, pagerState: PagerState) =
+fun Modifier.carouselVisualPosition(page: Int, pagerState: PagerState) =
     graphicsLayer {
         val pageOffset =
             ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).absoluteValue

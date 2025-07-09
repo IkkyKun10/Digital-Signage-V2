@@ -39,7 +39,7 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.activity.ktx)
-    implementation(libs.appcompat)
+    implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

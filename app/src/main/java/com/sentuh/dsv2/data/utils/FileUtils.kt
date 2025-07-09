@@ -2,9 +2,12 @@ package com.sentuh.dsv2.data.utils
 
 import android.os.Environment
 import android.util.Log
+import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
 import com.sentuh.dsv2.domain.model.WebSocketDomain
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -14,8 +17,8 @@ object FileUtils {
     val baseRoot: File =
         Environment.getExternalStorageDirectory() // File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "SentuhOS")
     val dirSentuhOsFolder =
-        baseRoot.absolutePath + File.separator + Environment.DIRECTORY_DOWNLOADS + File.separator + "SentuhOS"
-    val dirSentuhOsFolderAndroidUnder12 = baseRoot.absolutePath + File.separator + "SentuhOS"
+        baseRoot.absolutePath + File.separator + Environment.DIRECTORY_DOWNLOADS + File.separator + "NewSentuhOS"
+    val dirSentuhOsFolderAndroidUnder12 = baseRoot.absolutePath + File.separator + "NewSentuhOS"
 
     val dirResource = dirSentuhOsFolder + File.separator + "Resource"
     val dirViews = dirSentuhOsFolder + File.separator + "Views"
@@ -23,9 +26,17 @@ object FileUtils {
     val dirSystem = dirSentuhOsFolder + File.separator + "System"
     val dirGps = dirSentuhOsFolder + File.separator + "Gps"
     val dirUpdate = dirSentuhOsFolder + File.separator + "Update"
+    val dirScreenShoot = dirSentuhOsFolder + File.separator + "ScreenShoot"
+    val dirCampaign = dirSentuhOsFolder + File.separator + "Campaign"
+    val dirResourceCampaign = dirCampaign + File.separator + "Resource"
+    val dirViewsCampaign = dirCampaign + File.separator + "Views"
+    val dirConfigCampaign = dirCampaign + File.separator + "Config"
+    val dirSystemCampaign = dirCampaign + File.separator + "System"
+
     val fileConfigSocketPath = dirConfig + File.separator + "config.txt"
     val fileConfigDeviceRegisterPath = dirSystem + File.separator + "device_register.txt"
     val fileConfigCredentialsPath = dirSystem + File.separator + "credentials.txt"
+    val fileContentViewerPath = dirViews + File.separator + "content_viewer.txt"
 
     val dirResourceAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Resource"
     val dirViewsAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Views"
@@ -33,22 +44,16 @@ object FileUtils {
     val dirSystemAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "System"
     val dirGpsAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Gps"
     val dirUpdateAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Update"
+    val dirScreenShootAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "ScreenShoot"
+    val dirCampaignAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Campaign"
     val fileConfigPathAndroidUnder12 = dirConfigAndroidUnder12 + File.separator + "config.txt"
     val fileConfigDeviceRegisterPathAndroidUnder12 = dirSystemAndroidUnder12 + File.separator + "device_register.txt"
     val fileConfigCredentialsPathAndroidUnder12 = dirSystemAndroidUnder12 + File.separator + "credentials.txt"
+    val fileContentViewerPathAndroidUnder12 = dirViewsAndroidUnder12 + File.separator + "content_viewer.txt"
 
-    val listTypeResource = listOf(
-        "image",
-        "text",
-        "video",
-        "audio",
-        "clock",
-        "date",
-        "html",
-        "pdf",
-        "powerpoint",
-        "gif",
-    )
+    val configFileFromDSv1 = baseRoot.absolutePath + File.separator + "SentuhOS" + File.separator + "Config" + File.separator + "config.txt"
+    val credentialsFileFromDSv1 = baseRoot.absolutePath + File.separator + "SentuhOS" + File.separator + "System" + File.separator + "credentials.txt"
+    val deviceAnalyticFileFromDSv1 = baseRoot.absolutePath + File.separator + "SentuhOS" + File.separator + "System" + File.separator + "device_analytic.txt"
 
     fun initInternalStorageSentuhFolder() {
         val file = File(dirSentuhOsFolder)
@@ -85,6 +90,31 @@ object FileUtils {
         if (!fileUpdate.exists()) {
             fileUpdate.mkdirs()
         }
+
+        val fileCampaign = File(dirCampaign)
+        if (!fileCampaign.exists()) {
+            fileCampaign.mkdirs()
+        }
+
+        val fileResourceCampaign = File(dirResourceCampaign)
+        if (!fileResourceCampaign.exists()) {
+            fileResourceCampaign.mkdirs()
+        }
+
+        val fileViewsCampaign = File(dirViewsCampaign)
+        if (!fileViewsCampaign.exists()) {
+            fileViewsCampaign.mkdirs()
+        }
+
+        val fileConfigCampaign = File(dirConfigCampaign)
+        if (!fileConfigCampaign.exists()) {
+            fileConfigCampaign.mkdirs()
+        }
+
+        val fileSystemCampaign = File(dirSystemCampaign)
+        if (!fileSystemCampaign.exists()) {
+            fileSystemCampaign.mkdirs()
+        }
     }
 
     fun saveConfigFromSocketToInternalStorage(data: WebSocketDomain) {
@@ -114,10 +144,10 @@ object FileUtils {
             val jsonString = jsonOptions.encodeToString(data)
             val file = File(path)
             file.writeText(jsonString)
-            Log.d("MainViewModel", "saveConfigDeviceRegisterToInternalStorage: ${file.absolutePath}")
+            Log.d("FileUtils", "saveConfigDeviceRegisterToInternalStorage: ${file.absolutePath}")
         } catch (e: IOException) {
             e.printStackTrace()
-            Log.e("MainViewModel", "Error saveConfigDeviceRegisterToInternalStorage: ${e.message}")
+            Log.e("FileUtils", "Error saveConfigDeviceRegisterToInternalStorage: ${e.message}")
         }
     }
 
@@ -133,10 +163,31 @@ object FileUtils {
             )
             val file = File(path)
             file.writeText(jsonString)
-            Log.d("MainViewModel", "saveConfigCredentialsToInternalStorage: ${file.absolutePath}")
+            Log.d("FileUtils", "saveConfigCredentialsToInternalStorage: ${file.absolutePath}")
         } catch (e: IOException) {
             e.printStackTrace()
-            Log.e("MainViewModel", "Error saveConfigCredentialsToInternalStorage: ${e.message}")
+            Log.e("FileUtils", "Error saveConfigCredentialsToInternalStorage: ${e.message}")
+        }
+    }
+
+    suspend fun insertDownloadContentResponseToInternalStorage(
+        data: DownloadContentDomain
+    ) = withContext(Dispatchers.IO) {
+        try {
+            val jsonOption = Json {
+                encodeDefaults = true
+                ignoreUnknownKeys = true
+                prettyPrint = true
+            }
+
+            val rawJson = jsonOption.encodeToString(data)
+            val path = fileContentViewerPath
+            val file = File(path)
+            file.writeText(rawJson)
+            Log.d("FileUtils", "insertDownloadContentResponseToInternalStorage: ${file.absolutePath}")
+        } catch (e: IOException) {
+            e.printStackTrace()
+            Log.e("FileUtils", "Error insertDownloadContentResponseToInternalStorage: ${e.message}")
         }
     }
 }

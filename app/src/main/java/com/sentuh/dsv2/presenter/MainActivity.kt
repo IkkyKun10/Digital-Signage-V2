@@ -6,26 +6,43 @@ import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.Manifest.permission.READ_MEDIA_VIDEO
 import android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
 import android.content.Intent
+import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -38,19 +55,23 @@ import com.sentuh.dsv2.presenter.route.Route
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingWithIndicator
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
+import com.sentuh.dsv2.presenter.ui.event.HomeEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.HomeScreen
 import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
+import com.sentuh.dsv2.presenter.ui.screen.splash.SplashPreviewScreen
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
+import com.sentuh.dsv2.presenter.utils.AppUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     // Register launcher for multiple permissions
     private val requestMultiplePermissionsLauncher =
@@ -88,9 +109,28 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+    private val captureLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            AppUtils.takeScreenshotWithRoot()
+        } else {
+            Log.e("MainActivity", "Capture permission denied")
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        // Membuat konten aplikasi tampil di bawah status bar
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Menyembunyikan status bar
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.statusBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
 
         val file = File(FileUtils.dirResource)
         println(
@@ -114,9 +154,17 @@ class MainActivity : ComponentActivity() {
 
         checkAndRequestUnknownSourcePermission()
 
+        val projectionManager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+
         setContent {
             DSV2Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                val snackbarHostState = remember { SnackbarHostState() }
+                Log.d("MainActivity", "cacheDir: ${cacheDir?.listFiles()?.toList()} ")
+
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+                ) { innerPadding ->
                     val mainViewModel = hiltViewModel<MainViewModel>()
 
                     val contentMediaData by mainViewModel.contentMediaData.collectAsStateWithLifecycle()
@@ -124,11 +172,60 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     NavHost(
                         navController = navController,
-                        startDestination = Route.Home,
+                        startDestination = Route.Splash,
                         modifier = Modifier.padding(innerPadding)
                     ) {
+                        composable<Route.Splash> {
+                            SplashPreviewScreen(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(innerPadding),
+                                onNavigateToHomeScreen = {
+                                    navController.navigate(Route.Home) {
+                                        popUpTo(Route.Splash) {
+                                            inclusive = true
+                                        }
+                                    }
+                                },
+                                onNavigateToContentScreen = {
+                                    navController.navigate(Route.Content) {
+                                        popUpTo(Route.Splash) {
+                                            inclusive = true
+                                        }
+                                    }
+                                }
+                            )
+                        }
                         composable<Route.Home> {
-                            val loadingUpdateAppState = mainViewModel.loadingUpdateAppState.collectAsState(null)
+                            var isLoadingUpdate by remember { mutableStateOf(false) }
+                            var progressUpdate by remember { mutableFloatStateOf(0f) }
+                            val mainState by mainViewModel.mainState.collectAsStateWithLifecycle()
+
+                            LaunchedEffect(key1 = Unit) {
+                                mainViewModel.loadingUpdateAppState.collect {
+                                    when (it) {
+                                        is UpdateAppEvent.UpdateProgressAppState -> {
+                                            isLoadingUpdate = true
+                                            progressUpdate = it.progress
+                                        }
+                                        is UpdateAppEvent.FinishedUpdate -> {
+                                            isLoadingUpdate = false
+                                        }
+                                        is UpdateAppEvent.FailedUpdate -> {
+                                            isLoadingUpdate = false
+                                            Toast.makeText(this@MainActivity, it.message, Toast.LENGTH_SHORT).show()
+                                        }
+                                        UpdateAppEvent.FinishedDownloadContent -> {
+                                            delay(1.seconds)
+                                            navController.navigate(Route.Content) {
+                                                popUpTo(Route.Home) {
+                                                    inclusive = true
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
 
                             HomeScreen(
                                 modifier = Modifier
@@ -139,15 +236,14 @@ class MainActivity : ComponentActivity() {
                                 settingOnClick = {
                                     navController.navigate(Route.Setting)
                                 },
-                                onEvent = mainViewModel::onEvent
+                                onEvent = mainViewModel::onEvent,
+                                state = mainState,
                             )
-                            
-                            loadingUpdateAppState.value?.let {
-                                if (it.isLoading) {
-                                    LoadingWithIndicator(
-                                        progress = it.progress,
-                                    )
-                                }
+
+                            if (isLoadingUpdate) {
+                                LoadingWithIndicator(
+                                    progress = progressUpdate
+                                )
                             }
                         }
                         composable<Route.Setting> {
@@ -156,6 +252,7 @@ class MainActivity : ComponentActivity() {
                             val state by authViewModel.state.collectAsStateWithLifecycle()
                             val errorMessageForUrlState by authViewModel.errorMessageState.collectAsStateWithLifecycle()
                             val context = LocalContext.current
+                            val serialNumber by authViewModel.serialNumber.collectAsStateWithLifecycle()
 
                             LaunchedEffect(key1 = Unit) {
                                 authViewModel.validationEvents.collect { event ->
@@ -225,6 +322,20 @@ class MainActivity : ComponentActivity() {
                                                     inclusive = true
                                                 }
                                             }
+                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
+                                        }
+
+                                        is AuthValidationEvent.MigrateBackupDataSuccess -> {
+                                            snackbarHostState.showSnackbar(
+                                                event.message
+                                            )
+                                            delay(2.seconds)
+                                            navController.navigate(Route.Home) {
+                                                popUpTo(Route.Setting) {
+                                                    inclusive = true
+                                                }
+                                            }
+                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
                                         }
                                     }
                                 }
@@ -235,6 +346,7 @@ class MainActivity : ComponentActivity() {
                                     .fillMaxSize(),
                                 actionEvent = authViewModel::onAction,
                                 state = state,
+                                serialNumber = serialNumber,
                                 errorMessageForUrlState = errorMessageForUrlState
                             )
 
@@ -243,11 +355,37 @@ class MainActivity : ComponentActivity() {
                             val systemUiController: SystemUiController = rememberSystemUiController()
                             systemUiController.isStatusBarVisible = false
 
-                            println("contentMediaData: " + contentMediaData)
+                            println("contentMediaData: $contentMediaData")
                             ContentScreen(
                                 modifier = Modifier,
                                 dataContent = contentMediaData
                             )
+
+                            Box(
+                                contentAlignment = Alignment.BottomStart,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .combinedClickable(
+                                            onLongClick = {
+                                                navController.navigate(Route.Home) {
+                                                    popUpTo(Route.Home) {
+                                                        inclusive = true
+                                                    }
+                                                }
+                                            },
+                                            onClick = {
+
+                                            }
+                                        )
+                                        .padding(12.dp)
+                                        .background(Color.Transparent)
+                                        .size(50.dp)
+                                )
+                            }
                         }
                     }
 

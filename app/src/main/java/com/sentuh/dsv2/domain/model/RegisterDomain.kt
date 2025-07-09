@@ -1,11 +1,13 @@
 package com.sentuh.dsv2.domain.model
 
 import com.sentuh.dsv2.data.local.entity.model.RegisterEntity
+import kotlinx.serialization.Serializable
 
 /**
  * @author riezky maisyar
  */
 
+@Serializable
 data class RegisterDomain(
     val statusResponse: Boolean? = null,
     val message: String? = null,

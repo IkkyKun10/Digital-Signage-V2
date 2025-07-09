@@ -9,7 +9,8 @@ import kotlinx.coroutines.flow.Flow
 interface DSignageDataStore {
     val deviceName: Flow<String>
     val serialNumber: Flow<String>
-    val deviceId: Flow<String>
+    //below value is device board id android
+    val deviceBoardId: Flow<String>
     val webSocketUrl: Flow<String>
     val descriptionRunningText: Flow<String>
     val username: Flow<String>
@@ -17,14 +18,16 @@ interface DSignageDataStore {
     val screenSaverIsActiveOrNot: Flow<Boolean>
     val delayContentCms: Flow<String>
     val urlHostSignage: Flow<String>
-    val idContent: Flow<String>
+    val templateId: Flow<String>
     val idDevice: Flow<String>
     val urlDownloadUpdateApk : Flow<String>
     val serialNumberFromServer: Flow<String>
+    val isMigrateFinished: Flow<Boolean>
 
     suspend fun setDeviceName(deviceName: String)
     suspend fun setSerialNumber(serialNumber: String)
-    suspend fun setDeviceId(deviceId: String)
+    //below value is device board id android
+    suspend fun setDeviceBoardId(deviceId: String)
     suspend fun setWebSocketUrl(webSocketUrl: String)
     suspend fun setDescriptionRunningText(descriptionRunningText: String)
     suspend fun setUsername(username: String)
@@ -32,9 +35,10 @@ interface DSignageDataStore {
     suspend fun setScreenSaverIsActiveOrNot(enable: Boolean)
     suspend fun setDelayContentCms(delay: String)
     suspend fun setUrlHostSignage(url: String)
-    suspend fun setIdContent(id: String)
+    suspend fun setTemplateId(id: String)
     suspend fun setIdDevice(id: String)
     suspend fun setUrlDownloadUpdateApk(url: String)
     suspend fun setSerialNumberFromServer(serialNumber: String)
+    suspend fun setIsMigrateFinished(isMigrateFinished: Boolean)
 
 }

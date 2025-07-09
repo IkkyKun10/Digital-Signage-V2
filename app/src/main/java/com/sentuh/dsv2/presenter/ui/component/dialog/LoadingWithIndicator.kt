@@ -17,7 +17,7 @@ fun LoadingWithIndicator(
     progress: Float,
     modifier: Modifier = Modifier
 ) {
-    var textProgress = remember {
+    val textProgress = remember(progress) {
         (progress * 100).toInt().toString()
     }
     Dialog(onDismissRequest = {}) {

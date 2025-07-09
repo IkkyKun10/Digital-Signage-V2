@@ -15,8 +15,10 @@ import javax.inject.Inject
 class DSignageUseCase @Inject constructor(
     private val repository: DSignageRepository
 ) {
-    fun connectForContentDSignageWebSockets() =
-        repository.connectForContentDSignageWebSockets()
+    fun connectForContentDSignageWebSockets(
+        wsUrl: String,
+        data: SubscribeToChannelModel
+    ) = repository.connectForContentDSignageWebSockets(wsUrl, data)
 
     fun getPusherFromServer(idDevice: String) = repository.getPusherFromServer(idDevice)
 
@@ -33,11 +35,13 @@ class DSignageUseCase @Inject constructor(
     fun getDownloadContentMedia(
         hostUrl: String,
         idContent: String,
-        idDevice: String
+        idDevice: String,
+        fromChangeTemplate: Boolean
     ) = repository.getDownloadContentMedia(
         hostUrl,
         idContent,
-        idDevice
+        idDevice,
+        fromChangeTemplate
     )
 
     fun getDownloadContentMediaFromLocal(idDevice: String) : Flow<DownloadContentDomain?> =
@@ -61,4 +65,15 @@ class DSignageUseCase @Inject constructor(
     suspend fun closeWebSocket() = repository.closeWebSocket()
 
     fun downloadAndInstallUpdateDevice(url: String) : Flow<Float> = repository.downloadAndInstallUpdateDevice(url)
+
+    fun getTemplateInfo(
+        hostUrl: String,
+        templateId: Int,
+    ) = repository.getTemplateInfo(hostUrl, templateId)
+
+    fun getSearchTemplate(
+        hostUrl: String,
+        searchQuery: String,
+        token: String
+    ) = repository.getSearchTemplate(hostUrl, searchQuery, token)
 }

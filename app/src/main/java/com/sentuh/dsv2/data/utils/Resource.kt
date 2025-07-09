@@ -17,19 +17,20 @@ sealed class Resource<T, U>(
         data: T? = null,
         errorResponse: U? = null
     ) : Resource<T, U>(data, message, statusCode, errorResponse)
+
     class Loading<T, U>(data: T? = null) : Resource<T, U>(data)
 
-    suspend fun onLoading(block: (T?) -> Unit) : Resource<T, U> {
+    suspend fun onLoading(block: (T?) -> Unit): Resource<T, U> {
         if (this is Loading) block(data)
         return this
     }
 
-    suspend fun onSuccess(block: suspend (T?) -> Unit) : Resource<T, U> {
+    suspend fun onSuccess(block: suspend (T?) -> Unit): Resource<T, U> {
         if (this is Success) block(data)
         return this
     }
 
-    suspend fun onFailure(block: suspend (ErrorType, String?, T?) -> Unit) : Resource<T, U> {
+    suspend fun onFailure(block: suspend (ErrorType, String?, T?) -> Unit): Resource<T, U> {
         if (this is Error) block(statusCode, message, data)
         return this
     }

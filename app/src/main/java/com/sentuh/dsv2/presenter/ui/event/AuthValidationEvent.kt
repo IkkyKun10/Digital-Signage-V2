@@ -11,6 +11,7 @@ sealed class AuthValidationEvent {
     data object SaveDelayContentSuccess : AuthValidationEvent()
     data object SaveUrlUpdateApkSuccess : AuthValidationEvent()
     data class SwitchScreenSaverOnClick(val isChecked: Boolean) : AuthValidationEvent()
+    data class MigrateBackupDataSuccess(val message: String) : AuthValidationEvent()
 
     data class LoginFailed(val msg: String) : AuthValidationEvent()
     data class RegisterFailed(val msg: String) : AuthValidationEvent()

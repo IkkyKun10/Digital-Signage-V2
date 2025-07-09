@@ -36,11 +36,22 @@ class WebSocketDataSource @Inject constructor(
         }
     }
 
-    fun connectForContentDSignageWebSockets() : Flow<WebSocketDto> {
+    fun connectForContentDSignageWebSockets(
+        wsUrl: String,
+        data: SubscribeToChannelModel
+    ) : Flow<WebSocketDto> {
         return flow {
+            session = httpClient.webSocketSession {
+                url {
+                    url(wsUrl)
+                }
+            }
+
             if (session == null) {
                 throw Exception("Socket is not initialized")
             }
+
+            subscribeToChannel(data)
 
             val stateResult = session!!
                 .incoming
@@ -52,10 +63,9 @@ class WebSocketDataSource @Inject constructor(
         }
     }
 
-    suspend fun subscribeToChannel(data: SubscribeToChannelModel) {
+    private suspend fun subscribeToChannel(data: SubscribeToChannelModel) {
         val gson = Gson()
         val message = gson.toJson(data)
-//        val message = Json.encodeToString(SubscribeToChannelModel.serializer(), data)
         session!!.outgoing.send(Frame.Text(message))
         println("Subscribe to channel success\nmessage => $message")
     }

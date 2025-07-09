@@ -1,14 +1,15 @@
 package com.sentuh.dsv2.presenter.utils
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.State
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import com.sentuh.dsv2.data.utils.FileUtils
 import java.io.File
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * @author riezky maisyar
@@ -50,8 +51,6 @@ fun Long.convertToText(): String {
 }
 
 @Composable
-fun String.convertFromTimeToSeconds(): Int {
-    val formatter = DateTimeFormatter.ofPattern("mm:ss")
-    val time = LocalTime.parse(this, formatter)
-    return remember(this) { time.minute * 60 + time.second }
+fun isKeyboardOpen(): State<Boolean> {
+    return rememberUpdatedState(WindowInsets.ime.getBottom(LocalDensity.current) > 0)
 }

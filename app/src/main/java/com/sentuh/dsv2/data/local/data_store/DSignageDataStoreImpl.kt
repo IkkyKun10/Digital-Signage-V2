@@ -1,6 +1,7 @@
 package com.sentuh.dsv2.data.local.data_store
 
 import android.content.Context
+import android.provider.Settings.Global.DEVICE_NAME
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -42,6 +43,7 @@ class DSignageDataStoreImpl(
     private val idDeviceKey = stringPreferencesKey(ID_DEVICE)
     private val urlDownloadUpdateApkKey = stringPreferencesKey(URL_DOWNLOAD_UPDATE_APK)
     private val serialNumberFromServerKey = stringPreferencesKey(SERIAL_NUMBER_FROM_SERVER)
+    private val isMigrateFinishedKey = booleanPreferencesKey(IS_MIGRATE_FINISHED)
 
 
     override val deviceName: Flow<String>
@@ -72,7 +74,7 @@ class DSignageDataStoreImpl(
                 value[serialNumberKey] ?: ""
             }
 
-    override val deviceId: Flow<String>
+    override val deviceBoardId: Flow<String>
         get() = context.dataStore.data
             .catch { e ->
                 if (e is IOException) {
@@ -184,7 +186,7 @@ class DSignageDataStoreImpl(
                 value[urlHostSignageKey] ?: ""
             }
 
-    override val idContent: Flow<String>
+    override val templateId: Flow<String>
         get() = context.dataStore.data
             .catch { e ->
                 if (e is IOException) {
@@ -240,6 +242,26 @@ class DSignageDataStoreImpl(
                 value[serialNumberFromServerKey] ?: ""
             }
 
+    override val isMigrateFinished: Flow<Boolean>
+        get() = context.dataStore.data
+            .catch { e ->
+                if (e is IOException) {
+                    Log.e("DataStore IsMigrateFinished", e.message.toString())
+                    emit(emptyPreferences())
+                } else {
+                    throw e
+                }
+            }
+            .map { value ->
+                value[isMigrateFinishedKey] == true
+            }
+
+    override suspend fun setIsMigrateFinished(isMigrateFinished: Boolean) {
+        context.dataStore.edit { pref ->
+            pref[isMigrateFinishedKey] = isMigrateFinished
+        }
+    }
+
     override suspend fun setScreenSaverIsActiveOrNot(enable: Boolean) {
         context.dataStore.edit { pref ->
             pref[screenSaverIsActiveOrNotKey] = enable
@@ -258,7 +280,7 @@ class DSignageDataStoreImpl(
         }
     }
 
-    override suspend fun setIdContent(id: String) {
+    override suspend fun setTemplateId(id: String) {
         context.dataStore.edit { pref ->
             pref[idContentKey] = id
         }
@@ -288,7 +310,7 @@ class DSignageDataStoreImpl(
         }
     }
 
-    override suspend fun setDeviceId(deviceId: String) {
+    override suspend fun setDeviceBoardId(deviceId: String) {
         context.dataStore.edit { pref ->
             pref[deviceIdKey] = deviceId
         }
@@ -339,5 +361,7 @@ class DSignageDataStoreImpl(
         const val ID_DEVICE = "id_device"
         const val URL_DOWNLOAD_UPDATE_APK = "url_download_update_apk"
         const val SERIAL_NUMBER_FROM_SERVER = "serial_number_from_server"
+        const val IS_MIGRATE_FINISHED = "is_migrate_finished"
+
     }
 }

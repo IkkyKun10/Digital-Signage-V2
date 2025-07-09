@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import com.sentuh.dsv2.data.local.entity.model.DownloadContentEntity
+import com.sentuh.dsv2.data.local.entity.model.MediaAnalyticItemEntity
 import com.sentuh.dsv2.data.local.entity.model.RegisterEntity
 import com.sentuh.dsv2.data.local.entity.model.WebSocketEntity
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +33,15 @@ interface DSignageDao {
     @Query("SELECT * FROM download_content WHERE idDevice = :idDevice LIMIT 1")
     fun getDownloadContent(idDevice: String): Flow<DownloadContentEntity?>
 
+    @Upsert
+    suspend fun upsertMediaAnalytics(mediaAnalytic: MediaAnalyticItemEntity)
+
+    @Query("SELECT * FROM media_analytics")
+    fun getMediaAnalytics(): Flow<List<MediaAnalyticItemEntity>>
 
     @Query("DELETE FROM download_content")
     suspend fun deleteAllDownloadContent()
+
+    @Query("DELETE FROM media_analytics")
+    suspend fun deleteAllMediaAnalytics()
 }

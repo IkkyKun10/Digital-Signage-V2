@@ -1,58 +1,63 @@
 [versions]
 accompanistSystemuicontrollerVersion = "0.36.0"
 agp = "8.7.2"
+androidNetworking = "1.0.4"
 batikTranscoder = "1.14"
 bouquet = "1.1.2"
-gson = "2.10.1"
+fragment = "1.8.8"
+gson = "2.13.1"
 itextpdf = "5.5.13.3"
-javaWebsocket = "1.5.4"
+javaWebsocket = "1.6.0"
 kotlin = "2.0.21"
 coreKtx = "1.15.0"
 junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
-lifecycleRuntimeKtx = "2.8.7"
+lifecycleRuntimeKtx = "2.9.1"
 activityCompose = "1.10.1"
-composeBom = "2025.02.00"
-floatingWindowVersion = "1.0"
+composeBom = "2025.06.01"
+floatingWindowVersion = "1.1.1"
 accompanistSystemuicontroller = "0.36.0"
 kotlin-ksp = "2.0.21-1.0.28"
-ktorClientCore = "2.3.13"
+ktorClientCore = "3.0.3"
 playServicesLocation = "21.3.0"
 activity-ktx-ver = "1.10.1"
 material-ver = "1.12.0"
 constraintLayout-ver = "2.2.1"
-composeAnimation = "1.7.8"
+composeAnimation = "1.8.3"
 poi = "5.2.3"
 zxingAndroidEmbedded = "4.3.0"
-coilCompose = "2.5.0"
-dagger-hilt = "2.51.1"
+coilCompose = "2.7.0"
+dagger-hilt = "2.56.2"
 datastore-ver = "1.0.0"
-lottie-compose = "6.4.1"
+lottie-compose = "6.6.7"
 hiltNavigationCompose = "1.2.0"
-appcompat-ver = "1.7.0"
-navigationCompose = "2.8.8"
-kotlinxCoroutinesCore = "1.9.0"
-accompanistPermissions = "0.31.3-beta"
+navigationCompose = "2.9.0"
+kotlinxCoroutinesCore = "1.10.2"
+accompanistPermissions = "0.37.3"
 materialIconsExtended = "1.7.8"
 workRuntimeKtx = "2.10.0"
 zxing-core-version = "3.4.1"
-media3Exoplayer = "1.5.1"
-roomRuntime = "2.6.1"
-roomCompiler = "2.6.1"
+media3Exoplayer = "1.7.1"
+roomRuntime = "2.7.2"
+roomCompiler = "2.7.2"
 hiltWork = "1.1.0-alpha01"
 kotlinxSerializationJson = "1.7.3"
-foundation = "1.7.8"
-cameraCore = "1.4.1"
+foundation = "1.8.3"
+cameraCore = "1.4.2"
 composeWebview = "0.33.6"
 constraintlayoutCompose = "1.1.1"
 pusher = "2.2.1"
 usbSerial = "3.8.1"
 timerx = "3.1.0"
-navigationUiKtx = "2.8.8"
+navigationUiKtx = "2.9.0"
+appcompat = "1.7.1"
 
 [libraries]
+android-networking = { module = "com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking", version.ref = "androidNetworking" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-fragment-compose = { module = "androidx.fragment:fragment-compose", version.ref = "fragment" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment" }
 batik-transcoder = { module = "org.apache.xmlgraphics:batik-transcoder", version.ref = "batikTranscoder" }
 bouquet = { module = "io.github.grizzi91:bouquet", version.ref = "bouquet" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
@@ -77,7 +82,6 @@ androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 material = { module = "com.google.android.material:material", version.ref = "material-ver" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx-ver" }
-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat-ver" }
 
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cameraCore" }
 androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "cameraCore" }
@@ -133,13 +137,14 @@ coil-compose-gift = { module = "io.coil-kt:coil-gif", version.ref = "coilCompose
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie-compose" }
 hilt = { group = "com.google.dagger", name = "hilt-android", version.ref = "dagger-hilt" }
-compiler-hilt = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "dagger-hilt" }
+compiler-hilt = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "dagger-hilt" }
 datastore = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-ver" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing-core-version" }
 pusher-android = { module = 'com.pusher:pusher-java-client', version.ref = "pusher" }
 usbSerial = {group = "com.github.mik3y", name = "usb-serial-for-android", version.ref = "usbSerial"}
 timerx = { group = "com.github.arsvechkarev", name = "TimerX", version.ref = "timerx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 
 [bundles]
 ktor-client = [

@@ -11,6 +11,7 @@ sealed interface SettingFormEvent {
     data object OnSaveUrlSignage : SettingFormEvent
     data object OnSaveRegisterAndLoginData : SettingFormEvent
     data object OnUpdateUrlUpdateApk : SettingFormEvent
+    data object MigrateBackupData : SettingFormEvent
     data class OnHostUrlChange(val hostUrl: String) : SettingFormEvent
     data class OnUrlWebSocketChange(val urlWebSocket: String) : SettingFormEvent
     data class OnIdContentChange(val idContent: String) : SettingFormEvent

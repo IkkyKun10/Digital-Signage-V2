@@ -3,7 +3,6 @@ package com.sentuh.dsv2.presenter.ui.component.item.content
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,10 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,6 +45,33 @@ fun OfficeDocumentViewerComponent(
             )
         }
     }
+
+//    var path by remember(officeFile) { mutableStateOf<File?>(null) }
+//
+//    LaunchedEffect(true) {
+//        val pdfFromPpt = PptToPdf.convert(officeFile, context)
+//        Log.d("OfficeDocumentViewer", "OfficeDocumentViewerComponent: $pdfFromPpt")
+//        path = File(context.cacheDir, officeFile.nameWithoutExtension + ".pdf")
+//    }
+
+//
+//    val pdfState = rememberVerticalPdfReaderState(
+//        isZoomEnable = true,
+//        resource = ResourceType.Local(
+//            uri = Uri.fromFile(File(context.cacheDir, officeFile.nameWithoutExtension + ".pdf"))
+//        )
+//    )
+//
+//    LaunchedEffect(key1 = pdfState.error) {
+//        pdfState.error?.let {
+//            Log.e("OfficeDocumentViewer", "OfficeDocumentViewerComponent: $it")
+//        }
+//    }
+//
+//    VerticalPDFReader(
+//        state = pdfState,
+//        modifier = modifier
+//    )
 }
 
 private fun openOfficeFile(context: Context, file: File) {

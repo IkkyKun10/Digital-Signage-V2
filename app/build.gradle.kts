@@ -58,6 +58,8 @@ android {
 
 dependencies {
     implementation(project(":feature_iot"))
+    implementation(files("libs/aspose-slides-25.3-android.via.java.jar"))
+    implementation(project(":pptfrag"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -68,6 +70,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.constraintlayout.compose)
+    implementation(libs.androidx.appcompat)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -120,8 +123,9 @@ dependencies {
     //floating service
     implementation(libs.floating.window)
 
-    //ktor
+    //android networking
     implementation(libs.bundles.ktor.client)
+    implementation(libs.android.networking)
 
     //view pager compose
     implementation(libs.androidx.foundation)
@@ -142,11 +146,24 @@ dependencies {
     //Pdf render
     implementation(libs.bouquet)
 
+    implementation(libs.androidx.fragment.ktx)
+    // Compose
+    implementation(libs.androidx.fragment.compose)
+
     //Apache POI
     /*implementation(libs.poi)
     implementation(libs.poi.ooxml)
     implementation(libs.poi.scratchpad)
     implementation(libs.itextpdf)*/
+    // Apache POI untuk PPTX (.ppt support via poi-scratchpad)
+//    implementation("org.apache.poi:poi-ooxml:5.2.3")
+//    implementation("org.apache.poi:poi-scratchpad:5.2.3")
+//    // PDFBox untuk membuat PDF
+//    implementation("org.apache.pdfbox:pdfbox-android:2.0.27")
+//    // POI stripped-down untuk Android (include AWT-stub + POI core)
+//    implementation("com.github.SUPERCILEX:poi-android:5.2.3")
+//// Untuk gambar (awt -> Android tidak langsung support, tapi bisa diatasi)
+//    implementation("org.apache.xmlgraphics:batik-transcoder:1.14")
 }
 
 object Versioning {

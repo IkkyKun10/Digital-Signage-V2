@@ -16,22 +16,32 @@ import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.model.WebSocketDomain
 import com.sentuh.dsv2.domain.use_case.DSignageUseCase
+import com.sentuh.dsv2.domain.use_case.MediaAnalyticsUseCase
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
-import com.sentuh.dsv2.presenter.ui.state.LoadingState
+import com.sentuh.dsv2.presenter.ui.state.MainState
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.java_websocket.client.WebSocketClient
@@ -51,6 +61,7 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val useCase: DSignageUseCase,
     private val dataStore: DSignageDataStore,
+    private val mediaAnalyticsUseCase: MediaAnalyticsUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -61,13 +72,25 @@ class MainViewModel @Inject constructor(
     private var mWebSocketClient: WebSocketClient? = null
     private val listResource = mutableListOf<DataResource>()
     private var webSocketDomain: WebSocketDomain? = null
+    private val _mainState = MutableStateFlow(MainState())
+
+    val mainState = _mainState
+        .onStart {
+            delay(2000L) // Delay to ensure webSocketDomain is initialized
+            getTemplateInfo()
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000L),
+            initialValue = MainState()
+        )
 
     private var _contentMediaData = MutableStateFlow(DownloadContentDomain())
     val contentMediaData = _contentMediaData.asStateFlow()
     var isLoadingApp by mutableStateOf(false)
         private set
 
-    private val _loadingUpdateAppState = Channel<LoadingState>()
+    private val _loadingUpdateAppState = Channel<UpdateAppEvent>()
     val loadingUpdateAppState = _loadingUpdateAppState.receiveAsFlow()
 
     fun onEvent(event: HomeEvent) {
@@ -87,20 +110,65 @@ class MainViewModel @Inject constructor(
                     if (urlUpdateApk.isNotEmpty()) {
                         useCase.downloadAndInstallUpdateDevice(urlUpdateApk).collect {
                             if (it > 0f && it < 1f) {
-                                _loadingUpdateAppState.send(LoadingState(isLoading = true, progress = it))
+                                _loadingUpdateAppState.send(
+                                    UpdateProgressAppState(
+                                        progress = it,
+                                        message = "Sedang Mengunduh Aplikasi, Harap tunggu!"
+                                    )
+                                )
                             } else {
-                                _loadingUpdateAppState.send(LoadingState(isLoading = false, progress = it))
+                                _loadingUpdateAppState.send(
+                                    FinishedUpdate(
+                                        message = "Berhasil Mengunduh Aplikasi!"
+                                    )
+                                )
                             }
                         }
                     } else {
+                        _loadingUpdateAppState.send(
+                            FailedUpdate(
+                                message = "Url Update Tidak Ditemukan"
+                            )
+                        )
                         Log.e(TAG, "UpdateApplication: url is empty")
                     }
+                }
+            }
+
+            HomeEvent.RefreshTemplate -> {
+                getTemplateInfo()
+            }
+
+            is HomeEvent.InsertMediaItemToEntity -> {
+                viewModelScope.launch {
+                    mediaAnalyticsUseCase.insertMediaAnalyticsToLocal(event.mediaItem)
+                }
+            }
+
+            HomeEvent.OnSearchClicked -> {
+                getSearchTemplate(
+                    searchQuery = _mainState.value.searchQuery
+                )
+            }
+
+            is HomeEvent.OnSearchQueryChange -> {
+                _mainState.update { state ->
+                    state.copy(
+                        searchQuery = event.query
+                    )
+                }
+            }
+
+            is HomeEvent.onPickTemplateResult -> {
+                viewModelScope.launch {
+                    Log.d(TAG, "onPickTemplateResult: ${event.templateId}")
+                    pickTemplateFromServer(event.templateId)
                 }
             }
         }
     }
 
-    private suspend fun subscribeToChannelWS(wsUrl: String, idDevice: String) {
+    private fun subscribeToChannelWS(wsUrl: String, idDevice: String) {
         if (wsUrl.isNotEmpty() && idDevice.isNotEmpty()) {
             val item = DataItemSubscribe(
                 channel = "device-channel.$idDevice"
@@ -118,7 +186,7 @@ class MainViewModel @Inject constructor(
             val json = jsonOptions.encodeToString(data)
             Log.d(MainViewModel::class.simpleName, "json => $json ")
 
-            useCase.subsribeToChannel(data)
+            listenWebsocket(wsUrl, data)
         } else {
             Log.e("MainViewModel", "Subscribe to channel failed")
         }
@@ -129,6 +197,11 @@ class MainViewModel @Inject constructor(
         idDevice: Int,
         mapping: WebSocketDomain
     ) {
+        if (version == null) {
+            Log.e(TAG, "validateToTriggerDownloadContent: version is null")
+            return
+        }
+
         if (version != (webSocketDomain?.data?.version ?: -1)) {
             useCase.insertWebSocketEventToLocal(mapping, idDevice)
             FileUtils.saveConfigFromSocketToInternalStorage(mapping)
@@ -138,14 +211,16 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun getDownloadContent(
-        idContent: String
+        templateId: String,
+        fromChangeTemplate: Boolean = false
     ) {
         if (hostUrl.isNotEmpty()) {
             Log.d("MainViewModel", "getDownloadContent: $hostUrl")
             useCase.getDownloadContentMedia(
-                hostUrl,
-                idContent,
-                idDevice
+                hostUrl = hostUrl,
+                idContent = templateId,
+                idDevice = idDevice,
+                fromChangeTemplate = fromChangeTemplate
             ).collect { result ->
                 result
                     .onLoading {
@@ -169,10 +244,10 @@ class MainViewModel @Inject constructor(
         isLoadingApp = true
         listResource.clear()
         dataContent?.listLayout?.forEachIndexed { idxListLayout, layoutDomain ->
-            /*if (layoutDomain.backgroundImageUrl.isNullOrEmpty().not()) {
+            if (layoutDomain.backgroundImageUrl.isNullOrEmpty().not()) {
                 useCase.downloadFileContent(
                     urlDownload = hostUrl + layoutDomain.backgroundImageUrl,
-                    nameFile = layoutDomain.name.orEmpty() + ".jpg",
+                    nameFile = layoutDomain.backgroundImage ?: (layoutDomain.name.orEmpty() + ".jpg"),
                     context = context,
                     onFinish = {
                         println("Download selesai: $it")
@@ -180,11 +255,11 @@ class MainViewModel @Inject constructor(
                 )
                 listResource.add(
                     DataResource(
-                        name = layoutDomain.name.orEmpty() + ".jpg",
-                        urlResource = layoutDomain.backgroundImageUrl.orEmpty()
+                        name = layoutDomain.backgroundImage ?: (layoutDomain.name.orEmpty() + ".jpg"),
+                        urlResource = layoutDomain.backgroundImageUrl
                     )
                 )
-            }*/
+            }
             layoutDomain.data?.forEachIndexed { _, dataDomain ->
                 dataDomain.resources?.forEach { resource ->
                     if (resource.urlResource != null
@@ -213,8 +288,9 @@ class MainViewModel @Inject constructor(
             }
         }
 
-        dataContent?.let {
-            useCase.insertDownloadContentMediaToLocal(it, idDevice)
+        dataContent?.let { dataContent ->
+            useCase.insertDownloadContentMediaToLocal(dataContent, idDevice)
+            FileUtils.insertDownloadContentResponseToInternalStorage(dataContent)
         }
 
         val mapping = File(FileUtils.dirResource)
@@ -235,31 +311,35 @@ class MainViewModel @Inject constructor(
 
         println("Loading berakhir ....")
         isLoadingApp = false
+        _loadingUpdateAppState.send(UpdateAppEvent.FinishedDownloadContent)
     }
 
-    private fun listenWebsocket() = viewModelScope.launch {
-        useCase.connectForContentDSignageWebSockets().collectLatest {
+    private fun listenWebsocket(
+        wsUrl: String,
+        data: SubscribeToChannelModel
+    ) = viewModelScope.launch(Dispatchers.Main) {
+        useCase.connectForContentDSignageWebSockets(wsUrl, data).collectLatest {
             println("Listen socket => $it")
             val json = Json { ignoreUnknownKeys = true }
             val dataItem = it.data?.let { data -> json.decodeFromString<DataWebSocket>(data) }
-            val mapping = it.toDomain(dataItem = dataItem)
-            Log.d("MainViewModel", "mapping -> $mapping")
+            val mappingWsDomain = it.toDomain(dataItem = dataItem)
+            Log.d("MainViewModel", "mapping -> $mappingWsDomain")
 
             launch {
-                if (mapping.event != MESSAGE_SUCCESS_SUBSCRIBE && mapping.event != MESSAGE_CONNECTION_SUCCESS) {
+                if (mappingWsDomain.event != MESSAGE_SUCCESS_SUBSCRIBE && mappingWsDomain.event != MESSAGE_CONNECTION_SUCCESS) {
                     validateToTriggerDownloadContent(
-                        mapping.data?.version,
+                        mappingWsDomain.data?.version,
                         dataItem?.deviceId ?: idDevice.toInt(),
-                        mapping
+                        mappingWsDomain
                     )
                 }
             }
 
             launch {
-                mapping.data?.templateId?.let { idContent ->
-                    dataStore.setIdContent(idContent.toString())
+                mappingWsDomain.data?.templateId?.let { idContent ->
+                    dataStore.setTemplateId(idContent.toString())
                 }
-                Log.d("MainViewModel", "templateId: ${mapping.data?.templateId}")
+                Log.d("MainViewModel", "templateId from socket connection: ${mappingWsDomain.data?.templateId}")
             }
         }
     }
@@ -318,8 +398,111 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun getListResourceContent() : List<File> {
+    fun getListResourceContent(): List<File> {
         return File(FileUtils.dirResource).listFiles()?.toList() ?: emptyList()
+    }
+
+    private fun getTemplateInfo() = viewModelScope.launch(Dispatchers.IO) {
+        useCase.getTemplateInfo(
+            hostUrl = hostUrl,
+            templateId = dataStore
+                .templateId
+                .firstOrNull()
+                ?.trim()
+                ?.toIntOrNull() ?: (webSocketDomain?.data?.templateId ?: 0)
+        ).collectLatest { result ->
+            result.onLoading {
+                Log.d(TAG, "getTemplateInfo: Loading")
+            }.onSuccess { templateInfo ->
+                Log.d(TAG, "getTemplateInfo: Success $templateInfo")
+                _mainState.update { state ->
+                    state.copy(
+                        template = templateInfo?.template ?: state.template,
+                    )
+                }
+            }.onFailure { _, msg, _ ->
+                Log.e(TAG, "getTemplateInfo: Error $msg")
+            }
+        }
+    }
+
+    private fun getSearchTemplate(
+        searchQuery: String
+    ) = viewModelScope.launch {
+        useCase.getSearchTemplate(
+            hostUrl = hostUrl,
+            searchQuery = searchQuery,
+            token = dataStore.token.firstOrNull() ?: ""
+        ).collectLatest { result ->
+            result
+                .onLoading {
+                    isLoadingApp = true
+                }
+                .onSuccess { templateList ->
+                    isLoadingApp = false
+                    Log.d(TAG, "getSearchTemplate: Success $templateList")
+                    _mainState.update { state ->
+                        state.copy(
+                            listTemplate = templateList?.data ?: emptyList(),
+                        )
+                    }
+                }
+                .onFailure { _, msg, _ ->
+                    isLoadingApp = false
+                    Log.e(TAG, "getSearchTemplate: Error $msg")
+                }
+        }
+    }
+
+    private suspend fun pickTemplateFromServer(templateId: Int) = useCase.getTemplateInfo(
+        hostUrl = hostUrl,
+        templateId = templateId
+    ).collectLatest { result ->
+        result
+            .onLoading {
+                isLoadingApp = true
+            }
+            .onSuccess { templateInfo ->
+                isLoadingApp = false
+                val templateId = templateInfo?.template?.id ?: templateId
+                Log.d(TAG, "pickTemplateFromServer: Success $templateInfo")
+                dataStore.setTemplateId(templateId.toString())
+                _mainState.update { state ->
+                    state.copy(
+                        template = templateInfo?.template ?: state.template,
+                    )
+                }
+                getDownloadContent(
+                    templateId = templateId.toString(),
+                    fromChangeTemplate = true
+                )
+            }
+            .onFailure { _, msg, _ ->
+                isLoadingApp = false
+                Log.e(TAG, "pickTemplateFromServer: Error $msg")
+            }
+    }
+
+
+    private suspend fun getAllTemplate() = withContext(Dispatchers.IO) {
+        useCase.getSearchTemplate(
+            hostUrl = hostUrl,
+            searchQuery = "",
+            token = dataStore.token.firstOrNull() ?: ""
+        ).collectLatest { result ->
+            result
+                .onSuccess { templateList ->
+                    Log.d(TAG, "getSearchTemplate: Success $templateList")
+                    _mainState.update { state ->
+                        state.copy(
+                            listTemplate = templateList?.data ?: emptyList(),
+                        )
+                    }
+                }
+                .onFailure { _, msg, _ ->
+                    Log.e(TAG, "getSearchTemplate: Error $msg")
+                }
+        }
     }
 
     init {
@@ -329,17 +512,15 @@ class MainViewModel @Inject constructor(
             dataStore.urlHostSignage.distinctUntilChanged(),
             dataStore.urlDownloadUpdateApk.distinctUntilChanged()
         ) { webSocketUrl, idDevice, hostUrl, urlUpdateApk ->
+            Log.d("MainViewModel", "webSocketUrl: $webSocketUrl")
+            Log.d("MainViewModel", "idDevice: $idDevice")
+
             if (webSocketUrl.isEmpty() && idDevice.isNotEmpty()) {
                 // Possible lead to unstable performance or mistake logic
                 getPusherFromServer(idDevice)
-            } else {
-                useCase.initWebSocket(webSocketUrl)
-                delay(500L)
+            } else if (webSocketUrl.isNotEmpty() && idDevice.isNotEmpty()) {
                 subscribeToChannelWS(webSocketUrl, idDevice)
-                listenWebsocket()
             }
-            Log.d("MainViewModel", "webSocketUrl: $webSocketUrl")
-            Log.d("MainViewModel", "idDevice: $idDevice")
             this.webSocketUrl = webSocketUrl
             this.hostUrl = hostUrl
             this.urlUpdateApk = urlUpdateApk
@@ -351,7 +532,8 @@ class MainViewModel @Inject constructor(
                         Log.d(TAG, "webSocketDomainFromLocal: $webSocketDomain")
                     }
             }
-        }.launchIn(viewModelScope)
+        }.flowOn(Dispatchers.IO)
+            .launchIn(viewModelScope)
     }
 
     init {
@@ -374,6 +556,11 @@ class MainViewModel @Inject constructor(
 
                 launch {
                     println("listdir => ${getListResourceContent()}")
+                }
+
+                launch {
+                    delay(2000L)
+                    getAllTemplate()
                 }
             }
         }

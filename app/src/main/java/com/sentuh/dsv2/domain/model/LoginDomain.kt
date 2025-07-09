@@ -1,5 +1,8 @@
 package com.sentuh.dsv2.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class LoginDomain(
     val statusResponse: Boolean? = null,
     val message: String? = null,
@@ -24,6 +27,7 @@ data class LoginDomain(
     val status: String? = null
 )
 
+@Serializable
 data class Role(
     val createdAt: String? = null,
     val description: String? = null,

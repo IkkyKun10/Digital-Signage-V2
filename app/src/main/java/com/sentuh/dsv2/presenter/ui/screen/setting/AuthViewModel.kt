@@ -17,6 +17,9 @@ import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
 import com.sentuh.dsv2.domain.model.FormRegisterDevice
+import com.sentuh.dsv2.domain.model.migration.ConfigDto
+import com.sentuh.dsv2.domain.model.migration.CredentialsDto
+import com.sentuh.dsv2.domain.model.migration.DeviceAnalyticsDto
 import com.sentuh.dsv2.domain.use_case.AuthenticationUseCase
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.event.SettingFormEvent
@@ -26,6 +29,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -33,8 +37,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import java.io.File
 import java.net.Inet4Address
 import javax.inject.Inject
 import kotlin.math.roundToLong
@@ -53,12 +60,18 @@ class AuthViewModel @Inject constructor(
     private val deviceNameDS = dataStore.deviceName
     private val urlHostSignageDS = dataStore.urlHostSignage
     private val idDeviceDS = dataStore.idDevice
-    private val idContentDS = dataStore.idContent
+    private val idContentDS = dataStore.templateId
     private val usernameDS = dataStore.username
     private val webSocketUrlDS = dataStore.webSocketUrl
     private val screenSaverIsActiveOrNotDS = dataStore.screenSaverIsActiveOrNot
     private val urlDownloadUpdateApkDS = dataStore.urlDownloadUpdateApk
     private val delayContentDS = dataStore.delayContentCms
+
+    val serialNumber = dataStore.serialNumber.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = ""
+    )
 
     private val _state = MutableStateFlow(DataSettingState())
     val state get() = _state.asStateFlow()
@@ -73,6 +86,12 @@ class AuthViewModel @Inject constructor(
         when (event) {
             SettingFormEvent.OnClickBtnRegister -> {
                 onSubmitRegister()
+            }
+
+            SettingFormEvent.MigrateBackupData -> {
+                viewModelScope.launch {
+                    restoreDataFromDSv1()
+                }
             }
 
             is SettingFormEvent.OnClickSwitchBtn -> {
@@ -157,6 +176,77 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    private suspend fun restoreDataFromDSv1() {
+        val fileConfig = File(FileUtils.configFileFromDSv1)
+        val fileCredentials = File(FileUtils.credentialsFileFromDSv1)
+        val fileDeviceAnalytic = File(FileUtils.deviceAnalyticFileFromDSv1)
+
+        if (fileConfig.exists()) {
+            val json = Json {
+                ignoreUnknownKeys = true
+                encodeDefaults = true
+                isLenient = true
+            }
+            val toJsonConfigDto = json.decodeFromString<ConfigDto>(fileConfig.readText())
+            Log.d(TAG, "configDto: $toJsonConfigDto")
+            toJsonConfigDto.baseUrl?.let {
+                dataStore.setUrlHostSignage(it)
+            } ?: Log.e(TAG, "baseUrl is null")
+            toJsonConfigDto.websocketUrl?.let {
+                dataStore.setWebSocketUrl(it)
+            } ?: Log.e(TAG, "websocketUrl is null")
+            toJsonConfigDto.temporaryContentTemplateId?.let {
+                dataStore.setTemplateId(it.toString())
+            } ?: Log.e(TAG, "temporaryContentTemplateId is null")
+        }
+
+        if (fileCredentials.exists()) {
+            val json = Json {
+                ignoreUnknownKeys = true
+                encodeDefaults = true
+                isLenient = true
+            }
+            val jsonCredentials = json.decodeFromString<CredentialsDto>(fileCredentials.readText())
+            Log.d(TAG, "credentialsDto: $jsonCredentials")
+            jsonCredentials.user?.email?.let {
+                dataStore.setUsername(it)
+            } ?: Log.e(TAG, "email is null")
+            jsonCredentials.token?.let {
+                dataStore.setToken(it)
+            } ?: Log.e(TAG, "token is null")
+        }
+
+        if (fileDeviceAnalytic.exists()) {
+            val json = Json {
+                ignoreUnknownKeys = true
+                encodeDefaults = true
+                isLenient = true
+            }
+            val jsonDeviceAnalytic = json.decodeFromString<DeviceAnalyticsDto>(fileDeviceAnalytic.readText())
+            Log.d(TAG, "deviceAnalyticDto: $jsonDeviceAnalytic")
+            jsonDeviceAnalytic.deviceCode?.let {
+                dataStore.setDeviceBoardId(it)
+            } ?: Log.e(TAG, "deviceCode is null")
+            jsonDeviceAnalytic.deviceName?.let {
+                dataStore.setDeviceName(it)
+            } ?: Log.e(TAG, "deviceName is null")
+            jsonDeviceAnalytic.snDevice?.let {
+                dataStore.setSerialNumber(it)
+            } ?: Log.e(TAG, "snDevice is null")
+            jsonDeviceAnalytic.serialNumber?.let {
+                dataStore.setSerialNumberFromServer(it)
+            } ?: Log.e(TAG, "serialNumber is null")
+            jsonDeviceAnalytic.id?.let {
+                dataStore.setIdDevice(it.toString())
+            } ?: Log.e(TAG, "id is null")
+            jsonDeviceAnalytic.templateId?.let {
+                dataStore.setTemplateId(it.toString())
+            } ?: Log.e(TAG, "templateId is null")
+        }
+
+        validationEventChannel.send(AuthValidationEvent.MigrateBackupDataSuccess("Data Migrated Successfully!"))
+    }
+
     private fun onSaveRegisterAndLoginData() {
         val usernameResult = useCase.validateUsernameExecute(state.value.username)
         val passwordResult = useCase.validatePasswordExecute(state.value.password)
@@ -189,7 +279,9 @@ class AuthViewModel @Inject constructor(
             )
         }
 
-        if (hasError) { return }
+        if (hasError) {
+            return
+        }
 
         viewModelScope.launch {
             launch {
@@ -252,7 +344,9 @@ class AuthViewModel @Inject constructor(
             )
         }
 
-        if (hasError) { return }
+        if (hasError) {
+            return
+        }
 
         viewModelScope.launch {
             loginUser(
@@ -279,7 +373,9 @@ class AuthViewModel @Inject constructor(
             )
         }
 
-        if (hasError) { return }
+        if (hasError) {
+            return
+        }
 
         viewModelScope.launch {
             launch {
@@ -344,6 +440,7 @@ class AuthViewModel @Inject constructor(
                 .onSuccess { dataRegisterDevice ->
                     dataStore.setIdDevice(dataRegisterDevice?.id.toString())
                     dataStore.setSerialNumberFromServer(dataRegisterDevice?.serialNumber.toString())
+                    dataStore.setDeviceBoardId(dataRegisterDevice?.deviceCode.toString())
                     _state.update { it.copy(isLoading = false) }
 
                     Log.d(TAG, "registerDsPlayer => $dataRegisterDevice")
@@ -454,9 +551,10 @@ class AuthViewModel @Inject constructor(
         combine(
             usernameDS.distinctUntilChanged(),
             urlHostSignageDS.distinctUntilChanged(),
-        ) { username, hostUrl ->
+            dataStore.serialNumber.distinctUntilChanged()
+        ) { username, hostUrl, snDevice ->
             _state.update {
-                it.copy(username = username, hostUrl = hostUrl)
+                it.copy(username = username, hostUrl = hostUrl, serialNumber = snDevice)
             }
         }.launchIn(viewModelScope)
 
@@ -486,9 +584,9 @@ class AuthViewModel @Inject constructor(
 
         idContentDS
             .distinctUntilChanged()
-            .onEach { data ->
+            .onEach { templateId ->
                 _state.update {
-                    it.copy(idContent = data)
+                    it.copy(idContent = templateId)
                 }
             }.launchIn(viewModelScope)
 

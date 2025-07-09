@@ -1,6 +1,5 @@
 package com.sentuh.dsv2.presenter.ui.screen.setting
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
@@ -21,8 +21,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -34,6 +36,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,20 +76,30 @@ fun SettingScreen(
     modifier: Modifier = Modifier,
     actionEvent: (SettingFormEvent) -> Unit,
     state: DataSettingState,
+    serialNumber: String,
     errorMessageForUrlState: ErrorMessageState,
 ) {
 
     val context = LocalContext.current
     var passwordVisible by remember { mutableStateOf(false) }
     var openAlertDialog by remember { mutableStateOf(false) }
+    var openRestoreBackupDialog by remember { mutableStateOf(false) }
+    var openIotSettingDialog by remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val scrollState = rememberScrollState()
+
+    LaunchedEffect(scrollState.isScrollInProgress) {
+        if (scrollState.isScrollInProgress) {
+            keyboardController?.hide()
+        }
+    }
 
     Spacer(Modifier.height(30.dp))
 
     Column(
         modifier = modifier
             .padding(horizontal = 32.dp)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .imePadding()
     ) {
 
@@ -301,13 +314,14 @@ fun SettingScreen(
 
         Button(
             onClick = {
+                keyboardController?.hide()
                 actionEvent(SettingFormEvent.OnSaveUrlSignage)
             },
             modifier = Modifier
                 .fillMaxWidth()
         ) {
             Text(
-                text = "Save",
+                text = stringResource(R.string.save),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
@@ -504,7 +518,8 @@ fun SettingScreen(
             keyboardOptions = KeyboardOptions(
                 imeAction = ImeAction.Done,
                 keyboardType = KeyboardType.Text
-            )
+            ),
+            readOnly = serialNumber.isNotEmpty()
         )
 
         if (state.serialNumberError != null) {
@@ -520,6 +535,7 @@ fun SettingScreen(
 
         Button(
             onClick = {
+                keyboardController?.hide()
                 actionEvent(SettingFormEvent.OnSaveRegisterAndLoginData)
             },
             modifier = Modifier
@@ -647,7 +663,7 @@ fun SettingScreen(
                     .wrapContentSize(),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text(text = "Update Sekarang")
+                Text(text = stringResource(R.string.update_now))
             }
         }
 
@@ -655,9 +671,10 @@ fun SettingScreen(
 
         TextButton(
             onClick = {
-                Intent(context, MainIOTActivity::class.java).also {
-                    context.startActivity(it)
-                }
+//                Intent(context, MainIOTActivity::class.java).also {
+//                    context.startActivity(it)
+//                }
+                openIotSettingDialog = true
             }
         ) {
             Text(
@@ -667,6 +684,27 @@ fun SettingScreen(
                 modifier = Modifier
                     .fillMaxWidth(),
                 textAlign = TextAlign.Center
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Button(
+            onClick = {
+                openRestoreBackupDialog = true
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Icon(
+                imageVector = Icons.Default.SettingsBackupRestore,
+                contentDescription = "Migrate Backup Data",
+                modifier = Modifier
+                    .size(16.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.restore),
             )
         }
 
@@ -702,6 +740,39 @@ fun SettingScreen(
         )
     }
 
+    if (openRestoreBackupDialog) {
+        SimpleAlertDialog(
+            onDismissRequest = {
+                openRestoreBackupDialog = false
+            },
+            onConfirmation = {
+                actionEvent(SettingFormEvent.MigrateBackupData)
+                openRestoreBackupDialog = false
+            },
+            dialogTitle = stringResource(R.string.restore_data_title),
+            dialogText = stringResource(R.string.dialog_text_restore_data),
+        )
+    }
+
+    if (openIotSettingDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                openIotSettingDialog = false
+            },
+            title = {
+                Text(text = stringResource(R.string.title_iot_dialog))
+            },
+            text = {
+                Text(text = stringResource(R.string.desc_iot_dialog))
+            },
+            confirmButton = {
+                TextButton(onClick = { openIotSettingDialog = false }) {
+                    Text(text = stringResource(R.string.ok))
+                }
+            }
+        )
+    }
+
     if (state.isLoading) {
         LoadingDialog()
     }
@@ -714,6 +785,7 @@ fun SettingScreenPreview() {
         SettingScreen(
             actionEvent = {},
             state = DataSettingState(),
+            serialNumber = "",
             errorMessageForUrlState = ErrorMessageState()
         )
     }

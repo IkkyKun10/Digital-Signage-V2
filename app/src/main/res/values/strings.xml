@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">DSV2</string>
     <string name="update_confirm_title">Konfirmasi Update Aplikasi</string>
     <string name="update_confirm_desc">Apakah anda yakin ingin mengupdate aplikasi?</string>
@@ -21,4 +21,11 @@
     <string name="placeholder_websocketurl">wss://signage.sentuhdigital.id:6001/app/cms</string>
     <string name="placeholder_hosturl">https://signage.sentuhdigital.id</string>
     <string name="must_seconds">Dalam detik</string>
+    <string name="update_now">Update Sekarang</string>
+    <string name="restore_data_title">Restore Data</string>
+    <string name="dialog_text_restore_data" tools:ignore="Typos">Sudah yakin untuk melakukan restore data dari DSv1?</string>
+    <string name="title_iot_dialog">Info</string>
+    <string name="desc_iot_dialog">Fitur sedang dalam tahap pengembangan</string>
+    <string name="ok">OK</string>
+    <string name="restore">Restore</string>
 </resources>

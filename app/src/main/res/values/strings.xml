@@ -1,3 +1,31 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">DSV2</string>
+    <string name="update_confirm_title">Konfirmasi Update Aplikasi</string>
+    <string name="update_confirm_desc">Apakah anda yakin ingin mengupdate aplikasi?</string>
+    <string name="serial_number">Serial Number</string>
+    <string name="device_name">Device Name</string>
+    <string name="password">Password</string>
+    <string name="username">Username</string>
+    <string name="web_socket">Web Socket</string>
+    <string name="id_device">Id Device</string>
+    <string name="id_content">Id Content</string>
+    <string name="host_url">Host URL</string>
+    <string name="delay_cms">Delay CMS</string>
+    <string name="cms_auto_start">CMS Auto Start</string>
+    <string name="cms_config">CMS Config</string>
+    <string name="update_aplikasi">Update Aplikasi</string>
+    <string name="register">Register</string>
+    <string name="save">Save</string>
+    <string name="iot_setting">IOT Setting</string>
+    <string name="placeholder_linkurl">https://linkurlapk/update/app.apk</string>
+    <string name="placeholder_websocketurl">wss://signage.sentuhdigital.id:6001/app/cms</string>
+    <string name="placeholder_hosturl">https://signage.sentuhdigital.id</string>
+    <string name="must_seconds">Dalam detik</string>
+    <string name="update_now">Update Sekarang</string>
+    <string name="restore_data_title">Restore Data</string>
+    <string name="dialog_text_restore_data" tools:ignore="Typos">Sudah yakin untuk melakukan restore data dari DSv1?</string>
+    <string name="title_iot_dialog">Info</string>
+    <string name="desc_iot_dialog">Fitur sedang dalam tahap pengembangan</string>
+    <string name="ok">OK</string>
+    <string name="restore">Restore</string>
 </resources>

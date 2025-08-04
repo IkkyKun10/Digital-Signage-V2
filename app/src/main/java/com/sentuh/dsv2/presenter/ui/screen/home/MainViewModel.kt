@@ -501,6 +501,7 @@ class MainViewModel @Inject constructor(
             launch {
                 mappingWsDomain.data?.templateId?.let { idContent ->
                     dataStore.setTemplateId(idContent.toString())
+                    Log.d(TAG, "setTemplateId to Datastore -> $idContent")
                 }
                 Log.d("MainViewModel", "templateId from socket connection: ${mappingWsDomain.data?.templateId}")
             }

@@ -22,6 +22,7 @@ import androidx.media3.datasource.FileDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SimpleExoPlayer
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import java.io.File
 
@@ -51,6 +52,7 @@ fun VideoPlayer(
 
         exoplayer.setMediaSource(mediaSource)
         exoplayer.repeatMode = ExoPlayer.REPEAT_MODE_ALL
+        exoplayer.videoScalingMode = C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
         exoplayer.prepare()
 
         val observer = LifecycleEventObserver { _, event ->
@@ -98,6 +100,7 @@ fun VideoPlayer(
         factory = {
             PlayerView(context).apply {
                 player = exoplayer
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
 //                useController = false
                 playerView(exoplayer)
             }

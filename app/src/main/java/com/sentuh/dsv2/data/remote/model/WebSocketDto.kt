@@ -1,7 +1,7 @@
 package com.sentuh.dsv2.data.remote.model
 
 import com.sentuh.dsv2.domain.model.DataWebSocket
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 
@@ -15,9 +15,11 @@ data class WebSocketDto(
 	val channel: String? = null,
 
 	@SerialName("event")
-	val event: String? = null
+	val event: String? = null,
+
+	val errorMsg: String? = null
 ) {
-	fun toDomain(dataItem: DataWebSocket?) = WebSocketDomain(
+	fun toDomain(dataItem: DataWebSocket?) = CommandWebsocketData(
 		data = dataItem,
 		channel = channel,
 		event = event,

@@ -23,6 +23,8 @@ interface DSignageDataStore {
     val urlDownloadUpdateApk : Flow<String>
     val serialNumberFromServer: Flow<String>
     val isMigrateFinished: Flow<Boolean>
+    val campaignId: Flow<Int>
+    val isCampaign : Flow<Boolean>
 
     suspend fun setDeviceName(deviceName: String)
     suspend fun setSerialNumber(serialNumber: String)
@@ -40,5 +42,7 @@ interface DSignageDataStore {
     suspend fun setUrlDownloadUpdateApk(url: String)
     suspend fun setSerialNumberFromServer(serialNumber: String)
     suspend fun setIsMigrateFinished(isMigrateFinished: Boolean)
+    suspend fun setCampaignId(campaignId: Int)
+    suspend fun setIsCampaign(isCampaign: Boolean)
 
 }

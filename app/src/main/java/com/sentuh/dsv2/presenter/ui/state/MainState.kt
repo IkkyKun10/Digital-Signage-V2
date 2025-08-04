@@ -1,14 +1,14 @@
 package com.sentuh.dsv2.presenter.ui.state
 
-import com.sentuh.dsv2.data.remote.model.Template
-import com.sentuh.dsv2.domain.model.DataSearchTemplateDomain
+import androidx.compose.runtime.Stable
+import com.sentuh.dsv2.domain.model.DownloadContentDomain
 
 /**
  * @author riezky maisyar
  */
 
+@Stable
 data class MainState(
-    val template: Template = Template(),
-    val searchQuery: String = "",
-    val listTemplate: List<DataSearchTemplateDomain> = emptyList(),
+    val contentState: DownloadContentDomain = DownloadContentDomain(),
+    val isActiveCampaign: Boolean = false
 )

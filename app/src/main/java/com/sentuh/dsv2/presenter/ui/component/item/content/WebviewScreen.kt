@@ -24,7 +24,7 @@ fun WebviewScreen(
     isLoadingPage: (Boolean) -> Unit
 ) {
     val context = LocalContext.current
-    val sourceWebsite = remember {
+    val sourceWebsite = remember(file) {
         extractUrlFromJsonFile(file)
     }
 
@@ -47,6 +47,7 @@ fun WebviewScreen(
                 settings.allowFileAccess = true
                 settings.domStorageEnabled = true
                 settings.loadsImagesAutomatically = true
+                settings.mediaPlaybackRequiresUserGesture = false
             }
         },
         modifier = modifier,

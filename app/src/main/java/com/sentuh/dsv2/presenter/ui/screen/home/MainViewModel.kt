@@ -2,36 +2,48 @@ package com.sentuh.dsv2.presenter.ui.screen.home
 
 import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sentuh.dsv2.data.utils.FileUtils
+import com.sentuh.dsv2.data.utils.jsonOption
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
 import com.sentuh.dsv2.domain.model.DataItemSubscribe
 import com.sentuh.dsv2.domain.model.DataResource
 import com.sentuh.dsv2.domain.model.DataWebSocket
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.use_case.CampaignUseCase
 import com.sentuh.dsv2.domain.use_case.DSignageUseCase
 import com.sentuh.dsv2.domain.use_case.MediaAnalyticsUseCase
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
+import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.ui.state.MainState
 import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent
-import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.*
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.FailedUpdate
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.FinishedDownloadContent
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.FinishedUpdate
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.UpdateProgressAppState
+import com.sentuh.dsv2.presenter.utils.AppUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
@@ -39,6 +51,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
@@ -51,7 +64,10 @@ import org.json.JSONObject
 import java.io.File
 import java.net.URI
 import java.net.URISyntaxException
+import java.time.LocalDateTime
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * @author riezky maisyar
@@ -62,19 +78,24 @@ class MainViewModel @Inject constructor(
     private val useCase: DSignageUseCase,
     private val dataStore: DSignageDataStore,
     private val mediaAnalyticsUseCase: MediaAnalyticsUseCase,
+    private val campaignUseCase: CampaignUseCase,
+    private val ioDispatcher: CoroutineDispatcher,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
-    private var idDevice by mutableStateOf("0")
+    private var deviceId by mutableStateOf("0")
     private var webSocketUrl by mutableStateOf("")
     private var hostUrl by mutableStateOf("")
     private var urlUpdateApk by mutableStateOf("")
     private var mWebSocketClient: WebSocketClient? = null
     private val listResource = mutableListOf<DataResource>()
-    private var webSocketDomain: WebSocketDomain? = null
-    private val _mainState = MutableStateFlow(MainState())
+    private var commandWebsocketData: CommandWebsocketData? = null
+    private val _homeState = MutableStateFlow(HomeState())
 
-    val mainState = _mainState
+    private val _timeNowFromServer = MutableStateFlow(LocalDateTime.now())
+    val timeNowFromServer = _timeNowFromServer.asStateFlow()
+
+    val homeState = _homeState
         .onStart {
             delay(2000L) // Delay to ensure webSocketDomain is initialized
             getTemplateInfo()
@@ -82,26 +103,61 @@ class MainViewModel @Inject constructor(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000L),
-            initialValue = MainState()
+            initialValue = HomeState()
         )
 
-    private var _contentMediaData = MutableStateFlow(DownloadContentDomain())
-    val contentMediaData = _contentMediaData.asStateFlow()
+    private var _state = MutableStateFlow(MainState())
+    val state = _state.asStateFlow()
     var isLoadingApp by mutableStateOf(false)
         private set
 
-    private val _loadingUpdateAppState = Channel<UpdateAppEvent>()
-    val loadingUpdateAppState = _loadingUpdateAppState.receiveAsFlow()
+    private val _eventUpdateState = Channel<UpdateAppEvent>()
+    val eventsUpdateAppState = _eventUpdateState.receiveAsFlow()
 
     fun onEvent(event: HomeEvent) {
         when (event) {
             HomeEvent.RefreshContent -> {
                 viewModelScope.launch {
-                    webSocketDomain?.data?.templateId?.let {
+                    commandWebsocketData?.data?.templateId?.let {
                         getDownloadContent(
-                            it.toString()
+                            it.toString(),
+                            fromChangeTemplate = true
                         )
-                    } ?: Log.e("MainViewModel", "Template Id or idContent is null")
+                    } ?: run {
+                        if (deviceId == "0") {
+                            Log.e(TAG, "RefreshContent: idDevice is 0, cannot get templateId")
+                            Toast.makeText(
+                                context,
+                                "ID Device is Empty, cannot get Content",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            return@launch
+                        }
+
+                        val templateId = dataStore
+                            .templateId
+                            .first()
+
+                        if (templateId.isBlank()) {
+                            Log.e(TAG, "RefreshContent: templateId is blank, cannot get content")
+                            Toast.makeText(
+                                context,
+                                "Template ID is blank or null, cannot get content",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            return@launch
+                        }
+
+                        Log.d(
+                            TAG,
+                            "RefreshContent: templateId null from webSocketDomain, this templateId from datastore $templateId"
+                        )
+
+                        getDownloadContent(
+                            templateId = templateId,
+                            fromChangeTemplate = true
+                        )
+                    }
                 }
             }
 
@@ -110,14 +166,14 @@ class MainViewModel @Inject constructor(
                     if (urlUpdateApk.isNotEmpty()) {
                         useCase.downloadAndInstallUpdateDevice(urlUpdateApk).collect {
                             if (it > 0f && it < 1f) {
-                                _loadingUpdateAppState.send(
+                                _eventUpdateState.send(
                                     UpdateProgressAppState(
                                         progress = it,
                                         message = "Sedang Mengunduh Aplikasi, Harap tunggu!"
                                     )
                                 )
                             } else {
-                                _loadingUpdateAppState.send(
+                                _eventUpdateState.send(
                                     FinishedUpdate(
                                         message = "Berhasil Mengunduh Aplikasi!"
                                     )
@@ -125,7 +181,7 @@ class MainViewModel @Inject constructor(
                             }
                         }
                     } else {
-                        _loadingUpdateAppState.send(
+                        _eventUpdateState.send(
                             FailedUpdate(
                                 message = "Url Update Tidak Ditemukan"
                             )
@@ -135,31 +191,58 @@ class MainViewModel @Inject constructor(
                 }
             }
 
+            // not refresh content template || just get template info
             HomeEvent.RefreshTemplate -> {
                 getTemplateInfo()
             }
 
             is HomeEvent.InsertMediaItemToEntity -> {
                 viewModelScope.launch {
-                    mediaAnalyticsUseCase.insertMediaAnalyticsToLocal(event.mediaItem)
+                    val mediaAnalyticsItem = mediaAnalyticsUseCase.getMediaAnalyticsByFilename(
+                        event.mediaItem.filename
+                    ).firstOrNull()
+
+                    val deviceId = dataStore.idDevice.firstOrNull()
+
+                    mediaAnalyticsItem?.let { mediaItem ->
+                        deviceId?.let { deviceId ->
+                            Log.d(TAG, "InsertMediaItemToEntity: Update existing media item")
+                            mediaAnalyticsUseCase.insertMediaAnalyticsToLocal(
+                                event.mediaItem.copy(
+                                    deviceId = deviceId.trim().toInt(),
+                                    impression = mediaItem.impression + 1,
+                                )
+                            )
+                        }
+                    } ?: run {
+                        deviceId?.let { deviceId ->
+                            Log.d(TAG, "InsertMediaItemToEntity: Insert new media item")
+                            mediaAnalyticsUseCase.insertMediaAnalyticsToLocal(
+                                event.mediaItem.copy(
+                                    deviceId = deviceId.trim().toInt(),
+                                    impression = 1
+                                )
+                            )
+                        }
+                    }
                 }
             }
 
             HomeEvent.OnSearchClicked -> {
                 getSearchTemplate(
-                    searchQuery = _mainState.value.searchQuery
+                    searchQuery = _homeState.value.searchQuery
                 )
             }
 
             is HomeEvent.OnSearchQueryChange -> {
-                _mainState.update { state ->
+                _homeState.update { state ->
                     state.copy(
                         searchQuery = event.query
                     )
                 }
             }
 
-            is HomeEvent.onPickTemplateResult -> {
+            is HomeEvent.OnPickTemplateResult -> {
                 viewModelScope.launch {
                     Log.d(TAG, "onPickTemplateResult: ${event.templateId}")
                     pickTemplateFromServer(event.templateId)
@@ -173,7 +256,7 @@ class MainViewModel @Inject constructor(
             val item = DataItemSubscribe(
                 channel = "device-channel.$idDevice"
             )
-            val data = SubscribeToChannelModel(
+            val subscribe = SubscribeToChannelModel(
                 data = item,
                 event = "pusher:subscribe"
             )
@@ -183,10 +266,10 @@ class MainViewModel @Inject constructor(
                 prettyPrint = true
             }
 
-            val json = jsonOptions.encodeToString(data)
+            val json = jsonOptions.encodeToString(subscribe)
             Log.d(MainViewModel::class.simpleName, "json => $json ")
 
-            listenWebsocket(wsUrl, data)
+            listenWebsocket(wsUrl, subscribe)
         } else {
             Log.e("MainViewModel", "Subscribe to channel failed")
         }
@@ -195,39 +278,92 @@ class MainViewModel @Inject constructor(
     private suspend fun validateToTriggerDownloadContent(
         version: Int?,
         idDevice: Int,
-        mapping: WebSocketDomain
-    ) {
-        if (version == null) {
-            Log.e(TAG, "validateToTriggerDownloadContent: version is null")
-            return
+        mapping: CommandWebsocketData,
+        isNewContent: Boolean,
+        isCampaign: Boolean
+    ) = supervisorScope {
+        launch {
+            if (version == null) {
+                Log.e(TAG, "validateToTriggerDownloadContent: version is null")
+                return@launch
+            }
+
+            //diskusikan lagi terhadap logic dibawah ini! sementara digunakan untuk proses debug
+            if (!isNewContent) {
+                Log.e(TAG, "validateToTriggerDownloadContent: isNewContent is false")
+                return@launch
+            }
+
+            if (version != (commandWebsocketData?.data?.version ?: -1)) {
+                if (!isCampaign) {
+                    useCase.insertCommandWebSocketToLocal(mapping, idDevice)
+                    FileUtils.saveConfigFromSocketToInternalStorage(mapping)
+                    println("getDownloadContent sebelum Dipanggil")
+                    getDownloadContent(
+                        templateId = mapping.data?.templateId.toString(),
+                    )
+                }
+            }
         }
 
-        if (version != (webSocketDomain?.data?.version ?: -1)) {
-            useCase.insertWebSocketEventToLocal(mapping, idDevice)
-            FileUtils.saveConfigFromSocketToInternalStorage(mapping)
-            println("getDownloadContent sebelum Dipanggil")
-            getDownloadContent(mapping.data?.templateId.toString())
+        launch(ioDispatcher) {
+            if (isCampaign) {
+                Log.d(TAG, "validateToTriggerDownloadContent: isCampaign is true")
+                campaignUseCase
+                    .getCampaignSchedule(
+                        hostUrl = hostUrl,
+                        deviceId = idDevice.toString(),
+                        token = dataStore.token.first()
+                    ).collectLatest { result ->
+                        result
+                            .onSuccess { campaignSchedule ->
+                                dataStore.setIsCampaign(isCampaign)
+                                Log.d(TAG, "Campaign Schedule: $campaignSchedule")
+                                campaignSchedule?.let {
+                                    FileUtils.saveCampaignScheduleToInternalStorage(
+                                        it,
+                                        ioDispatcher
+                                    )
+                                }
+                                campaignUseCase.deleteAllCampaignContent()
+                                campaignSchedule?.campaigns?.forEach { campaign ->
+                                    getDownloadContent(
+                                        templateId = campaign.templateId.toString(),
+                                        isCampaign = isCampaign,
+                                        campaignId = campaign.id.toString()
+                                    )
+                                }
+                            }
+                            .onFailure { _, msg, _ ->
+                                Log.e(TAG, "Error getting campaign schedule: $msg")
+                            }
+                    }
+            }
         }
     }
 
     private suspend fun getDownloadContent(
         templateId: String,
-        fromChangeTemplate: Boolean = false
+        fromChangeTemplate: Boolean = false,
+        isCampaign: Boolean = false,
+        campaignId: String = "0"
     ) {
         if (hostUrl.isNotEmpty()) {
             Log.d("MainViewModel", "getDownloadContent: $hostUrl")
             useCase.getDownloadContentMedia(
                 hostUrl = hostUrl,
                 idContent = templateId,
-                idDevice = idDevice,
-                fromChangeTemplate = fromChangeTemplate
+                idDevice = deviceId,
+                fromChangeTemplate = fromChangeTemplate,
+                isCampaign = isCampaign
             ).collect { result ->
                 result
-                    .onLoading {
-
-                    }
                     .onSuccess { dataContent ->
-                        downloadContentWithFiltering(dataContent)
+                        downloadContentWithFiltering(
+                            dataContent,
+                            isCampaign,
+                            campaignId
+                        )
                     }
                     .onFailure { _, msg, _ ->
                         Log.e("MainViewModel", "Error getDownloadContent: $msg")
@@ -238,7 +374,9 @@ class MainViewModel @Inject constructor(
     }
 
     private suspend fun downloadContentWithFiltering(
-        dataContent: DownloadContentDomain?
+        dataContent: DownloadContentDomain?,
+        isCampaign: Boolean,
+        campaignId: String
     ) {
         println("Loading Dimulai .....")
         isLoadingApp = true
@@ -249,6 +387,7 @@ class MainViewModel @Inject constructor(
                     urlDownload = hostUrl + layoutDomain.backgroundImageUrl,
                     nameFile = layoutDomain.backgroundImage ?: (layoutDomain.name.orEmpty() + ".jpg"),
                     context = context,
+                    isCampaign = isCampaign,
                     onFinish = {
                         println("Download selesai: $it")
                     }
@@ -268,9 +407,10 @@ class MainViewModel @Inject constructor(
                         useCase.downloadFileContent(
                             urlDownload = hostUrl + resource.urlResource,
                             nameFile = if (resource.resource.endsWith(".website")) {
-                                resource.resource + ".html"
+                                resource.resource.substringBeforeLast(".") + ".json"
                             } else resource.resource,
                             context = context,
+                            isCampaign = isCampaign,
                             onFinish = {
                                 println("Download selesai: $it")
                             }
@@ -278,7 +418,7 @@ class MainViewModel @Inject constructor(
                         listResource.add(
                             DataResource(
                                 name = if (resource.resource.endsWith(".website")) {
-                                    resource.resource + ".html"
+                                    resource.resource.substringBeforeLast(".") + ".json"
                                 } else resource.resource,
                                 urlResource = resource.urlResource
                             )
@@ -289,48 +429,71 @@ class MainViewModel @Inject constructor(
         }
 
         dataContent?.let { dataContent ->
-            useCase.insertDownloadContentMediaToLocal(dataContent, idDevice)
-            FileUtils.insertDownloadContentResponseToInternalStorage(dataContent)
+            if (isCampaign) {
+                campaignUseCase.insertCampaignContentToEntity(
+                    dataContent,
+                    deviceId,
+                    campaignId
+                )
+                FileUtils.insertContentViewerCampaignToInternalStorage(dataContent)
+            } else {
+                useCase.insertDownloadContentMediaToLocal(dataContent, deviceId)
+                FileUtils.insertDownloadContentResponseToInternalStorage(dataContent)
+            }
         }
 
-        val mapping = File(FileUtils.dirResource)
-        val listFileResourceStorage = mapping.listFiles()?.map { it.name }
+        val mapping = if (isCampaign) {
+            File(FileUtils.dirResourceCampaign)
+        } else {
+            File(FileUtils.dirResource)
+        }
+        Log.d(TAG, "downloadContentWithFiltering: mapping dir => ${mapping.absolutePath}")
 
-        val oldFiles = listFileResourceStorage?.filterNot { it in listResource.map { res -> res.name } }
-        Log.e("MainViewModel", "oldFiles: $oldFiles")
-        if (oldFiles?.isNotEmpty() == true) {
-            oldFiles.forEach { resourceName ->
-                val file = File(FileUtils.dirResource, resourceName)
-                if (file.delete()) {
-                    Log.e(TAG, "oldFiles Delete: ${file.name} Success")
-                } else {
-                    Log.e(TAG, "oldFiles Delete: ${file.name} Failed")
+        val listFileResourceStorage = mapping.listFiles()?.map { it.name }
+        Log.e("MainViewModel", "listFileResourceStorage: $listFileResourceStorage")
+
+        if (!isCampaign) {
+            val oldFiles = listFileResourceStorage?.filterNot { it in listResource.map { res -> res.name } }
+            Log.e("MainViewModel", "oldFiles: $oldFiles")
+            if (oldFiles?.isNotEmpty() == true) {
+                oldFiles.forEach { resourceName ->
+                    val file = File(FileUtils.dirResource, resourceName)
+                    if (file.delete()) {
+                        Log.e(TAG, "oldFiles Delete: ${file.name} Success")
+                    } else {
+                        Log.e(TAG, "oldFiles Delete: ${file.name} Failed")
+                    }
                 }
             }
         }
 
         println("Loading berakhir ....")
         isLoadingApp = false
-        _loadingUpdateAppState.send(UpdateAppEvent.FinishedDownloadContent)
+        _eventUpdateState.send(FinishedDownloadContent)
     }
 
     private fun listenWebsocket(
         wsUrl: String,
-        data: SubscribeToChannelModel
+        subscribe: SubscribeToChannelModel
     ) = viewModelScope.launch(Dispatchers.Main) {
-        useCase.connectForContentDSignageWebSockets(wsUrl, data).collectLatest {
+        useCase.connectForContentDSignageWebSockets(wsUrl, subscribe).collect {
             println("Listen socket => $it")
-            val json = Json { ignoreUnknownKeys = true }
-            val dataItem = it.data?.let { data -> json.decodeFromString<DataWebSocket>(data) }
+            val dataItem = it.data?.let { data -> jsonOption.decodeFromString<DataWebSocket>(data) }
             val mappingWsDomain = it.toDomain(dataItem = dataItem)
-            Log.d("MainViewModel", "mapping -> $mappingWsDomain")
+            Log.d("MainViewModel", "Mapping listenSocket -> $mappingWsDomain")
 
             launch {
-                if (mappingWsDomain.event != MESSAGE_SUCCESS_SUBSCRIBE && mappingWsDomain.event != MESSAGE_CONNECTION_SUCCESS) {
+                val event = mappingWsDomain.event
+                val version = mappingWsDomain.data?.version
+                val deviceIdValue = dataItem?.deviceId ?: deviceId.toIntOrNull() ?: 0
+
+                if (event !in setOf(MESSAGE_CONNECTION_SUCCESS, MESSAGE_SUCCESS_SUBSCRIBE)) {
                     validateToTriggerDownloadContent(
-                        mappingWsDomain.data?.version,
-                        dataItem?.deviceId ?: idDevice.toInt(),
-                        mappingWsDomain
+                        version = version,
+                        idDevice = deviceIdValue,
+                        mapping = mappingWsDomain,
+                        isNewContent = mappingWsDomain.data?.isNewContent ?: false,
+                        isCampaign = mappingWsDomain.data?.isCampaign ?: false
                     )
                 }
             }
@@ -402,27 +565,30 @@ class MainViewModel @Inject constructor(
         return File(FileUtils.dirResource).listFiles()?.toList() ?: emptyList()
     }
 
-    private fun getTemplateInfo() = viewModelScope.launch(Dispatchers.IO) {
+    private fun getTemplateInfo() = viewModelScope.launch(ioDispatcher) {
         useCase.getTemplateInfo(
             hostUrl = hostUrl,
             templateId = dataStore
                 .templateId
                 .firstOrNull()
                 ?.trim()
-                ?.toIntOrNull() ?: (webSocketDomain?.data?.templateId ?: 0)
+                ?.toIntOrNull() ?: (commandWebsocketData?.data?.templateId ?: 0)
         ).collectLatest { result ->
-            result.onLoading {
-                Log.d(TAG, "getTemplateInfo: Loading")
-            }.onSuccess { templateInfo ->
-                Log.d(TAG, "getTemplateInfo: Success $templateInfo")
-                _mainState.update { state ->
-                    state.copy(
-                        template = templateInfo?.template ?: state.template,
-                    )
+            result
+                .onLoading {
+                    Log.d(TAG, "getTemplateInfo: Loading")
                 }
-            }.onFailure { _, msg, _ ->
-                Log.e(TAG, "getTemplateInfo: Error $msg")
-            }
+                .onSuccess { templateInfo ->
+                    Log.d(TAG, "getTemplateInfo: Success $templateInfo")
+                    _homeState.update { state ->
+                        state.copy(
+                            template = templateInfo?.template ?: state.template,
+                        )
+                    }
+                }
+                .onFailure { _, msg, _ ->
+                    Log.e(TAG, "getTemplateInfo: Error $msg")
+                }
         }
     }
 
@@ -441,7 +607,7 @@ class MainViewModel @Inject constructor(
                 .onSuccess { templateList ->
                     isLoadingApp = false
                     Log.d(TAG, "getSearchTemplate: Success $templateList")
-                    _mainState.update { state ->
+                    _homeState.update { state ->
                         state.copy(
                             listTemplate = templateList?.data ?: emptyList(),
                         )
@@ -467,7 +633,7 @@ class MainViewModel @Inject constructor(
                 val templateId = templateInfo?.template?.id ?: templateId
                 Log.d(TAG, "pickTemplateFromServer: Success $templateInfo")
                 dataStore.setTemplateId(templateId.toString())
-                _mainState.update { state ->
+                _homeState.update { state ->
                     state.copy(
                         template = templateInfo?.template ?: state.template,
                     )
@@ -484,7 +650,7 @@ class MainViewModel @Inject constructor(
     }
 
 
-    private suspend fun getAllTemplate() = withContext(Dispatchers.IO) {
+    private suspend fun getAllTemplate() = withContext(ioDispatcher) {
         useCase.getSearchTemplate(
             hostUrl = hostUrl,
             searchQuery = "",
@@ -493,7 +659,7 @@ class MainViewModel @Inject constructor(
             result
                 .onSuccess { templateList ->
                     Log.d(TAG, "getSearchTemplate: Success $templateList")
-                    _mainState.update { state ->
+                    _homeState.update { state ->
                         state.copy(
                             listTemplate = templateList?.data ?: emptyList(),
                         )
@@ -503,6 +669,148 @@ class MainViewModel @Inject constructor(
                     Log.e(TAG, "getSearchTemplate: Error $msg")
                 }
         }
+    }
+
+    private suspend fun playCampaignSchedulerOrNot(
+        ioDispatcher: CoroutineDispatcher
+    ) = withContext(ioDispatcher) {
+        combine(
+            timeNowFromServer,
+            campaignUseCase.getListCampaignScheduleFromDB().distinctUntilChanged(),
+            dataStore.isCampaign.distinctUntilChanged()
+        ) { timeNow, campaigns, isCampaign ->
+            Log.d(TAG, "Current Time from Server: $timeNow")
+            launch {
+                if (isCampaign && campaigns.isNotEmpty()) {
+                    Log.d(TAG, "Campaign is true!")
+                    campaigns.fastForEachIndexed { idx, campaignSchedule ->
+                        val dateStart = campaignSchedule.dateStart
+                        val dateEnd = campaignSchedule.dateEnd
+                        val timeStart = campaignSchedule.timeStart
+                        val timeEnd = campaignSchedule.timeEnd
+
+                        val scheduleStart = AppUtils.parseDateTime("$dateStart $timeStart")
+                        val scheduleEnd = AppUtils.parseDateTime("$dateEnd $timeEnd")
+
+                        val dateScheduleStart = scheduleStart.toLocalDate()
+                        val dateScheduleEnd = scheduleEnd.toLocalDate()
+                        val timeScheduleStart = scheduleStart.toLocalTime()
+                        val timeScheduleEnd = scheduleEnd.toLocalTime()
+
+                        Log.d(TAG, "Campaign Schedule index $idx: $campaignSchedule")
+
+                        val isActiveCampaign = timeNow.toLocalDate() in dateScheduleStart..dateScheduleEnd &&
+                                timeNow.toLocalTime() in timeScheduleStart..timeScheduleEnd
+
+                        if (isActiveCampaign) {
+                            Log.d(TAG, "Campaign is active: $campaignSchedule")
+                            val currentContent = state.value.contentState
+
+                            val contentShouldDisplay = campaignUseCase.getCampaignContent(
+                                campaignSchedule.id.toString()
+                            ).firstOrNull() ?: DownloadContentDomain()
+
+                            if (currentContent != contentShouldDisplay) {
+                                withContext(Dispatchers.Main) {
+                                    Log.d(TAG, "isActiveCampaign => Update UI")
+                                    _state.update {
+                                        it.copy(
+                                            contentState = contentShouldDisplay,
+                                            isActiveCampaign = true
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val isShowRegularContent = campaigns.all { schedule ->
+                        val dateStart = schedule.dateStart
+                        val dateEnd = schedule.dateEnd
+                        val timeStart = schedule.timeStart
+                        val timeEnd = schedule.timeEnd
+
+                        val dateScheduleStart = AppUtils.parseDate(dateStart.toString())
+                        val dateScheduleEnd = AppUtils.parseDate(dateEnd.toString())
+                        val timeScheduleStart = AppUtils.parseTime(timeStart.toString())
+                        val timeScheduleEnd = AppUtils.parseTime(timeEnd.toString())
+
+                        val dateNow = timeNow.toLocalDate()
+                        val timeNow = timeNow.toLocalTime()
+
+                        val datePlayCampaignContent =
+                            (dateNow.isAfter(dateScheduleStart) || dateNow.isEqual(dateScheduleStart)) &&
+                                (dateNow.isBefore(dateScheduleEnd) || dateNow.isEqual(dateScheduleEnd))
+
+                        val timePlayContentRegular = timeNow.isBefore(timeScheduleStart) ||
+                                timeNow.isAfter(timeScheduleEnd)
+
+                        Log.d(TAG, "timeNow.isBefore(timeScheduleStart): ${timeNow.isBefore(timeScheduleStart)}")
+                        Log.d(TAG, "timeNow.isAfter(timeScheduleEnd): ${timeNow.isAfter(timeScheduleEnd)}")
+
+                        Log.d(TAG, "datePlayCampaignContent: $datePlayCampaignContent")
+                        Log.d(TAG, "timePlayContentRegular: $timePlayContentRegular")
+
+                        if (datePlayCampaignContent) {
+                            timePlayContentRegular
+                        } else {
+                            true
+                        }
+                    }
+
+                    if (isShowRegularContent) {
+                        Log.d(TAG, "Campaign is not active play!")
+                        val currentContent = state.value.contentState
+
+                        val deviceId = dataStore.idDevice.first()
+                        val contentShouldDisplay = useCase.getDownloadContentMediaFromLocal(
+                            deviceId
+                        ).firstOrNull() ?: DownloadContentDomain()
+
+                        if (currentContent != contentShouldDisplay) {
+                            withContext(Dispatchers.Main) {
+                                Log.d(TAG, "isShowRegularContent => Update UI")
+                                _state.update {
+                                    it.copy(
+                                        contentState = contentShouldDisplay,
+                                        isActiveCampaign = false
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    val shouldRemoveCampaignSchedule = campaigns.all { campaignSchedule ->
+                        val dateEnd = campaignSchedule.dateEnd
+                        val timeEnd = campaignSchedule.timeEnd
+
+                        val dateNow = timeNow.toLocalDate()
+                        val timeNow = timeNow.toLocalTime()
+
+                        val dateEndSchedule = AppUtils.parseDate(dateEnd.orEmpty())
+                        val timeEndSchedule = AppUtils.parseTime(timeEnd.orEmpty())
+
+                        dateNow.isAfter(dateEndSchedule) &&
+                                timeNow.isAfter(timeEndSchedule)
+                    }
+
+                    if (shouldRemoveCampaignSchedule) {
+                        Log.d(TAG, "shouldRemoveCampaignSchedule => Remove all campaign ")
+                        campaignUseCase.deleteAllCampaignContent()
+                        campaignUseCase.deleteAllCampaignSchedule()
+                        dataStore.setIsCampaign(false)
+                        withContext(Dispatchers.Main) {
+                            _state.update {
+                                it.copy(
+                                    isActiveCampaign = false
+                                )
+                            }
+                        }
+                        FileUtils.deleteAllResourceCampaignInternalStorage()
+                    }
+                }
+            }
+        }.collect()
     }
 
     init {
@@ -525,14 +833,14 @@ class MainViewModel @Inject constructor(
             this.hostUrl = hostUrl
             this.urlUpdateApk = urlUpdateApk
             if (idDevice.isNotEmpty()) {
-                this.idDevice = idDevice
-                useCase.getWebSocketEventFromLocal(this.idDevice)
+                this.deviceId = idDevice
+                useCase.getDataWebSocketFromLocal(this.deviceId)
                     .collectLatest {
-                        webSocketDomain = it
-                        Log.d(TAG, "webSocketDomainFromLocal: $webSocketDomain")
+                        commandWebsocketData = it
+                        Log.d(TAG, "webSocketDomainFromLocal: $commandWebsocketData")
                     }
             }
-        }.flowOn(Dispatchers.IO)
+        }.flowOn(ioDispatcher)
             .launchIn(viewModelScope)
     }
 
@@ -540,16 +848,20 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             supervisorScope {
                 launch {
-                    FileUtils.initInternalStorageSentuhFolder()
+                    FileUtils.initInternalStorageSentuhFolder(ioDispatcher)
                 }
 
                 launch {
                     dataStore.idDevice.collectLatest { idDevice ->
                         useCase.getDownloadContentMediaFromLocal(idDevice).collect { result ->
                             result?.let { data ->
-                                _contentMediaData.update { data }
+                                _state.update { state ->
+                                    state.copy(
+                                        contentState = data
+                                    )
+                                }
                             }
-                            Log.d(TAG, "contentMediaData: ${_contentMediaData.value}")
+                            Log.d(TAG, "contentMediaData: ${_state.value.contentState}")
                         }
                     }
                 }
@@ -561,6 +873,54 @@ class MainViewModel @Inject constructor(
                 launch {
                     delay(2000L)
                     getAllTemplate()
+                }
+            }
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            supervisorScope {
+                launch(ioDispatcher) {
+                    if (dataStore.urlHostSignage.first().isNotBlank() &&
+                        dataStore.idDevice.first().isNotBlank()
+                    ) {
+                        useCase.getTimeServer(
+                            hostUrl = dataStore.urlHostSignage.first(),
+                            deviceId = dataStore.idDevice.first()
+                        ).collectLatest { result ->
+                            result
+                                .onSuccess { timeServer ->
+                                    Log.d(TAG, "Time Server: $timeServer")
+                                    val dateTime = "${timeServer?.date} ${timeServer?.time}"
+                                    _timeNowFromServer.update { AppUtils.parseDateTime(dateTime) }
+                                }
+                                .onFailure { _, msg, _ ->
+                                    withContext(Dispatchers.Main) {
+                                        Log.e(TAG, "Error getting time server: $msg")
+                                        Toast.makeText(
+                                            context,
+                                            "Error getting time server: $msg",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                        }
+                    }
+                }
+
+                launch(ioDispatcher) {
+                    while (isActive) {
+                        delay(1.minutes + 2.seconds)
+                        _timeNowFromServer.update {
+                            it.plusMinutes(1)
+                        }
+                        Log.d(TAG, "Time Now Updated + 1 minutes")
+                    }
+                }
+
+                launch {
+                    playCampaignSchedulerOrNot(ioDispatcher)
                 }
             }
         }

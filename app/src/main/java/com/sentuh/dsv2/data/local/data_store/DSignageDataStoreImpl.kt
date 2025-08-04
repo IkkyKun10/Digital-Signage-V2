@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
@@ -44,6 +45,8 @@ class DSignageDataStoreImpl(
     private val urlDownloadUpdateApkKey = stringPreferencesKey(URL_DOWNLOAD_UPDATE_APK)
     private val serialNumberFromServerKey = stringPreferencesKey(SERIAL_NUMBER_FROM_SERVER)
     private val isMigrateFinishedKey = booleanPreferencesKey(IS_MIGRATE_FINISHED)
+    private val campaignIdKey = intPreferencesKey(CAMPAIGN_ID)
+    private val isCampaignKey = booleanPreferencesKey(IS_CAMPAIGN)
 
 
     override val deviceName: Flow<String>
@@ -256,6 +259,46 @@ class DSignageDataStoreImpl(
                 value[isMigrateFinishedKey] == true
             }
 
+    override val campaignId: Flow<Int>
+        get() = context.dataStore.data
+            .catch { e ->
+                if (e is IOException) {
+                    Log.e("DataStore CampaignId", e.message.toString())
+                    emit(emptyPreferences())
+                } else {
+                    throw e
+                }
+            }
+            .map { value ->
+                value[campaignIdKey] ?: 0
+            }
+
+    override val isCampaign: Flow<Boolean>
+        get() = context.dataStore.data
+            .catch { e ->
+                if (e is IOException) {
+                    Log.e("DataStore IsCampaign", e.message.toString())
+                    emit(emptyPreferences())
+                } else {
+                    throw e
+                }
+            }
+            .map { value ->
+                value[isCampaignKey] ?: false
+            }
+
+    override suspend fun setIsCampaign(isCampaign: Boolean) {
+        context.dataStore.edit { pref ->
+            pref[isCampaignKey] = isCampaign
+        }
+    }
+
+    override suspend fun setCampaignId(campaignId: Int) {
+        context.dataStore.edit { pref ->
+            pref[campaignIdKey] = campaignId
+        }
+    }
+
     override suspend fun setIsMigrateFinished(isMigrateFinished: Boolean) {
         context.dataStore.edit { pref ->
             pref[isMigrateFinishedKey] = isMigrateFinished
@@ -362,6 +405,8 @@ class DSignageDataStoreImpl(
         const val URL_DOWNLOAD_UPDATE_APK = "url_download_update_apk"
         const val SERIAL_NUMBER_FROM_SERVER = "serial_number_from_server"
         const val IS_MIGRATE_FINISHED = "is_migrate_finished"
+        const val CAMPAIGN_ID = "campaign_id"
+        const val IS_CAMPAIGN = "is_campaign"
 
     }
 }

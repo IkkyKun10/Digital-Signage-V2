@@ -13,6 +13,7 @@ import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,7 +56,6 @@ import com.sentuh.dsv2.presenter.route.Route
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingWithIndicator
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
-import com.sentuh.dsv2.presenter.ui.event.HomeEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.HomeScreen
 import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
@@ -167,7 +167,7 @@ class MainActivity : AppCompatActivity() {
                 ) { innerPadding ->
                     val mainViewModel = hiltViewModel<MainViewModel>()
 
-                    val contentMediaData by mainViewModel.contentMediaData.collectAsStateWithLifecycle()
+                    val mainState by mainViewModel.state.collectAsStateWithLifecycle()
 
                     val navController = rememberNavController()
                     NavHost(
@@ -192,6 +192,7 @@ class MainActivity : AppCompatActivity() {
                                         popUpTo(Route.Splash) {
                                             inclusive = true
                                         }
+                                        launchSingleTop = true
                                     }
                                 }
                             )
@@ -199,10 +200,10 @@ class MainActivity : AppCompatActivity() {
                         composable<Route.Home> {
                             var isLoadingUpdate by remember { mutableStateOf(false) }
                             var progressUpdate by remember { mutableFloatStateOf(0f) }
-                            val mainState by mainViewModel.mainState.collectAsStateWithLifecycle()
+                            val homeState by mainViewModel.homeState.collectAsStateWithLifecycle()
 
                             LaunchedEffect(key1 = Unit) {
-                                mainViewModel.loadingUpdateAppState.collect {
+                                mainViewModel.eventsUpdateAppState.collect {
                                     when (it) {
                                         is UpdateAppEvent.UpdateProgressAppState -> {
                                             isLoadingUpdate = true
@@ -221,6 +222,7 @@ class MainActivity : AppCompatActivity() {
                                                 popUpTo(Route.Home) {
                                                     inclusive = true
                                                 }
+                                                launchSingleTop = true
                                             }
                                         }
                                     }
@@ -231,13 +233,18 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 playOnClick = {
-                                    navController.navigate(Route.Content)
+                                    navController.navigate(Route.Content) {
+                                        popUpTo(Route.Home) {
+                                            inclusive = true
+                                        }
+                                        launchSingleTop = true
+                                    }
                                 },
                                 settingOnClick = {
                                     navController.navigate(Route.Setting)
                                 },
                                 onEvent = mainViewModel::onEvent,
-                                state = mainState,
+                                state = homeState,
                             )
 
                             if (isLoadingUpdate) {
@@ -249,7 +256,7 @@ class MainActivity : AppCompatActivity() {
                         composable<Route.Setting> {
                             val authViewModel = hiltViewModel<AuthViewModel>()
 
-                            val state by authViewModel.state.collectAsStateWithLifecycle()
+                            val settingState by authViewModel.settingState.collectAsStateWithLifecycle()
                             val errorMessageForUrlState by authViewModel.errorMessageState.collectAsStateWithLifecycle()
                             val context = LocalContext.current
                             val serialNumber by authViewModel.serialNumber.collectAsStateWithLifecycle()
@@ -318,11 +325,11 @@ class MainActivity : AppCompatActivity() {
 
                                             delay(1.seconds)
                                             navController.navigate(Route.Home) {
-                                                popUpTo(Route.Home) {
+                                                popUpTo(Route.Setting) {
                                                     inclusive = true
                                                 }
                                             }
-                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
+//                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
                                         }
 
                                         is AuthValidationEvent.MigrateBackupDataSuccess -> {
@@ -335,7 +342,7 @@ class MainActivity : AppCompatActivity() {
                                                     inclusive = true
                                                 }
                                             }
-                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
+//                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
                                         }
                                     }
                                 }
@@ -345,7 +352,7 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 actionEvent = authViewModel::onAction,
-                                state = state,
+                                state = settingState,
                                 serialNumber = serialNumber,
                                 errorMessageForUrlState = errorMessageForUrlState
                             )
@@ -355,14 +362,22 @@ class MainActivity : AppCompatActivity() {
                             val systemUiController: SystemUiController = rememberSystemUiController()
                             systemUiController.isStatusBarVisible = false
 
-                            println("contentMediaData: $contentMediaData")
+                            BackHandler(enabled = true) {
+                                // Disable back button in ContentScreen
+                                Log.i("MainActivity", "Back button disabled in ContentScreen")
+                            }
+
+                            Log.i("MainActivity","contentMediaData: $mainState")
+
                             ContentScreen(
                                 modifier = Modifier,
-                                dataContent = contentMediaData
+                                dataContent = mainState.contentState,
+                                isCampaignActive = mainState.isActiveCampaign,
+                                onEvent = mainViewModel::onEvent,
                             )
 
                             Box(
-                                contentAlignment = Alignment.BottomStart,
+                                contentAlignment = Alignment.BottomEnd,
                                 modifier = Modifier
                                     .fillMaxSize()
                             ) {
@@ -372,14 +387,13 @@ class MainActivity : AppCompatActivity() {
                                         .combinedClickable(
                                             onLongClick = {
                                                 navController.navigate(Route.Home) {
-                                                    popUpTo(Route.Home) {
+                                                    popUpTo(Route.Content) {
                                                         inclusive = true
                                                     }
+                                                    launchSingleTop = true
                                                 }
                                             },
-                                            onClick = {
-
-                                            }
+                                            onClick = {}
                                         )
                                         .padding(12.dp)
                                         .background(Color.Transparent)

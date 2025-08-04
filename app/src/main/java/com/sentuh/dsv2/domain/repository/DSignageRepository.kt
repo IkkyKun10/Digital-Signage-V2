@@ -7,6 +7,7 @@ import com.sentuh.dsv2.data.remote.payload.MediaAnalyticItem
 import com.sentuh.dsv2.data.remote.payload.MediaParamsPayload
 import com.sentuh.dsv2.data.remote.payload.RegisterPayload
 import com.sentuh.dsv2.data.utils.Resource
+import com.sentuh.dsv2.domain.model.CampaignScheduleDomain
 import com.sentuh.dsv2.domain.model.CampaignResultDomain
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.LoginDomain
@@ -17,7 +18,8 @@ import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.model.TemplateInfoDomain
 import com.sentuh.dsv2.domain.model.TemplateResultDomain
 import com.sentuh.dsv2.domain.model.TemplateVersionDomain
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
+import com.sentuh.dsv2.domain.model.TimeServerDomain
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 
@@ -34,7 +36,7 @@ interface DSignageRepository {
 
     fun connectForContentDSignageWebSockets(
         wsUrl: String,
-        data: SubscribeToChannelModel
+        subscribe: SubscribeToChannelModel
     ) : Flow<WebSocketDto>
 
     suspend fun initWebSocket(wsUrl: String)
@@ -43,13 +45,14 @@ interface DSignageRepository {
 
     suspend fun subscribeToChannel(data: SubscribeToChannelModel)
 
-    suspend fun insertWebSocketEvent(data: WebSocketDomain, idDevice: Int)
+    suspend fun insertCommandWebSocketToLocal(data: CommandWebsocketData, idDevice: Int)
 
     fun getDownloadContentMedia(
         hostUrl: String,
         idContent: String,
         idDevice: String,
-        fromChangeTemplate: Boolean
+        fromChangeTemplate: Boolean,
+        isCampaign: Boolean
     ) : Flow<Resource<DownloadContentDomain, ErrorResponse>>
 
     fun getDownloadContentMediaFromLocal(idDevice: String) : Flow<DownloadContentDomain?>
@@ -59,7 +62,7 @@ interface DSignageRepository {
         idDevice: String
     )
 
-    fun getWebSocketEvent(idDevice: String) : Flow<WebSocketDomain?>
+    fun getWebSocketDataFromLocal(idDevice: String) : Flow<CommandWebsocketData?>
 
     suspend fun saveConfigRegisterToLocal(registerDomain: RegisterDomain)
 
@@ -67,6 +70,7 @@ interface DSignageRepository {
         urlDownload: String,
         nameFile: String,
         context: Context,
+        isCampaign: Boolean,
         onFinish: (filePath: String) -> Unit
     )
 
@@ -114,4 +118,23 @@ interface DSignageRepository {
     suspend fun insertMediaAnalytics(mediaAnalytic: MediaAnalyticItemDomain) : Boolean
 
     suspend fun deleteAllMediaAnalytics() : Boolean
+
+    fun getMediaAnalyticsByFilename(filename: String): Flow<MediaAnalyticItemDomain?>
+
+    fun getCampaignScheduleListFromEntity(): Flow<List<CampaignScheduleDomain>>
+
+    suspend fun deleteAllCampaignSchedule() : Boolean
+
+    fun getTimeServer(hostUrl: String, deviceId: String) : Flow<Resource<TimeServerDomain, ErrorResponse>>
+
+    suspend fun insertCampaignContentToEntity(
+        campaignContentDomain: DownloadContentDomain,
+        deviceId: String,
+        campaignId: String
+    ) : Boolean
+
+    fun getCampaignContentFromDB(campaignId: String) : Flow<DownloadContentDomain?>
+
+    suspend fun deleteAllCampaignContentAtDB() : Boolean
+    suspend fun deleteCampaignContentAtDB(campaignId: String) : Boolean
 }

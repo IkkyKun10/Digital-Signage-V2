@@ -1,6 +1,5 @@
 package com.sentuh.dsv2.presenter.ui.component.item.content
 
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale

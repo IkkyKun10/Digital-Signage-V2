@@ -1,6 +1,7 @@
 package com.sentuh.dsv2.data.remote.model
 
-import com.sentuh.dsv2.domain.model.CampaignDomain
+import com.sentuh.dsv2.data.local.entity.model.CampaignScheduleEntity
+import com.sentuh.dsv2.domain.model.CampaignScheduleDomain
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -14,7 +15,7 @@ data class CampaignDto(
     @SerialName("campaign_id")
     val id: Int? = null,
 
-    @SerialName("name")
+    @SerialName("campaign_name")
     val name: String? = null,
 
     @SerialName("description")
@@ -65,7 +66,7 @@ data class CampaignDto(
     @SerialName("content_template_version")
     val templateVersion: Int? = 0,
 ) {
-    fun toDomain() = CampaignDomain(
+    fun toDomain() = CampaignScheduleDomain(
         id = id,
         name = name,
         description = description,
@@ -84,5 +85,16 @@ data class CampaignDto(
         timeEnd = timeEnd,
         templateId = templateId ?: 0,
         templateVersion = templateVersion ?: 0
+    )
+
+    fun toEntity() = CampaignScheduleEntity(
+        campaignName = name,
+        dateStart = dateStart,
+        contentTemplateId = templateId,
+        timeStart = timeStart,
+        versionContentTemplate = templateVersion,
+        dateEnd = dateEnd,
+        timeEnd = timeEnd,
+        campaignId = id ?: 0,
     )
 }

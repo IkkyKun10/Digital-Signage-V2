@@ -7,11 +7,11 @@ import com.sentuh.dsv2.data.local.entity.model.MediaAnalyticItemEntity
  */
 
 data class MediaAnalyticItemDomain(
-    val id: Int,
-    val deviceId: Int,
-    val filename: String? = null,
-    val impression: Int? = null,
-    val clicks: Int? = null,
+    val id: Int = 0,
+    val deviceId: Int = 0,
+    val filename: String = "",
+    val impression: Int = 0,
+    val clicks: Int = 0,
     val people: Int? = 0,
     val male: Int? = 0,
     val female: Int? = 0,

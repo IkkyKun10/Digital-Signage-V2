@@ -22,6 +22,10 @@ import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import androidx.core.graphics.createBitmap
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 object AppUtils {
 
@@ -51,9 +55,10 @@ object AppUtils {
         shellCommand("setprop persist.sys.usb.config mtp,ptp,adb")
     }
 
-    const val spaceEmptyText = "                                                                                                            "
+    const val spaceEmptyText =
+        "                                                                                                            "
 
-    fun isResourceEmptyOrElse() : Boolean {
+    fun isResourceEmptyOrElse(): Boolean {
         val myFile = File(FileUtils.dirResource)
         return !myFile.exists() || myFile.listFiles()?.isEmpty() == true
     }
@@ -98,12 +103,12 @@ object AppUtils {
      * Takes a screenshot of the entire screen and saves it to the specified path
      * Note: This requires permission handling in the Activity that calls this method.
      * The Activity must request screen capture permission using:
-     * 
+     *
      * val projectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
      * startActivityForResult(projectionManager.createScreenCaptureIntent(), REQUEST_CODE)
-     * 
+     *
      * Then in onActivityResult, pass the data to this method.
-     * 
+     *
      * @param activity The activity context
      * @param resultCode The result code from onActivityResult
      * @param data The intent data from onActivityResult
@@ -167,7 +172,8 @@ object AppUtils {
             val imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
 
             // Get media projection
-            val projectionManager = activity.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            val projectionManager =
+                activity.getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val mediaProjection = projectionManager.getMediaProjection(resultCode, data)
 
             // Create virtual display
@@ -211,6 +217,42 @@ object AppUtils {
         } catch (e: Exception) {
             Log.e(AppUtils::class.java.simpleName, "Error taking screen screenshot: ${e.message}")
             return false
+        }
+    }
+
+    fun parseDateTime(dateTime: String): LocalDateTime {
+        return try {
+            val dateTimeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+            val parseTime = LocalDateTime.parse(dateTime, dateTimeFormat)
+            parseTime
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(AppUtils::class.java.simpleName, "Error parsing date time: ${e.message}")
+            LocalDateTime.now() // Return current time if parsing fails
+        }
+    }
+
+    fun parseDate(date: String): LocalDate {
+        return try {
+            val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+            val parseDate = LocalDate.parse(date, dateFormat)
+            parseDate
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(AppUtils::class.java.simpleName, "Error parsing date time: ${e.message}")
+            LocalDate.now() // Return current date if parsing fails
+        }
+    }
+
+    fun parseTime(time: String) : LocalTime {
+        return try {
+            val timeFormat = DateTimeFormatter.ofPattern("HH:mm:ss")
+            val parseTime = LocalTime.parse(time, timeFormat)
+            parseTime
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(AppUtils::class.java.simpleName, "Error parsing date time: ${e.message}")
+            LocalTime.now() // Return current time if parsing fails
         }
     }
 }

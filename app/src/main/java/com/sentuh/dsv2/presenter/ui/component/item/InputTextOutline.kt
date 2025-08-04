@@ -27,7 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
-import com.sentuh.dsv2.presenter.ui.state.MainState
+import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.utils.InputFieldType
 
 /**
@@ -38,7 +38,7 @@ import com.sentuh.dsv2.presenter.utils.InputFieldType
 fun InputTextOutline(
     modifier: Modifier = Modifier,
     onEvent: (HomeEvent) -> Unit,
-    state: MainState,
+    state: HomeState,
     label: String = "Search",
     inputType: InputFieldType = InputFieldType.SEARCH,
     singleLine: Boolean = true,

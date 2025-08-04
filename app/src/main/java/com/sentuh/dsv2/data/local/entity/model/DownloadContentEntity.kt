@@ -15,7 +15,7 @@ data class DownloadContentEntity(
     val status: Boolean? = null
 ) {
     fun toDomain() = DownloadContentDomain(
-        id = idDevice,
+        deviceId = idDevice,
         campaignId = campaignId,
         contentTemplateId = contentTemplateId,
         isCampaign = isCampaign,

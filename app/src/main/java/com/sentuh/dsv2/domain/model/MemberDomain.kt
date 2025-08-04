@@ -1,11 +1,12 @@
 package com.sentuh.dsv2.domain.model
 
-import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 /**
  * @author riezky maisyar
  */
 
+@Serializable
 data class MemberDomain(
 
     val id: Int? = null,

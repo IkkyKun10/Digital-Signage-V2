@@ -25,6 +25,8 @@ import io.ktor.client.plugins.resources.Resources
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
 import kotlin.jvm.java
@@ -97,9 +99,10 @@ object AppModule {
         return Room.databaseBuilder(
             context,
             DSignageDb::class.java,
-            "dsignageV2.db"
+            DSignageDb.DB_NAME
         )
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigration(false)
+//            .addMigrations(DSignageDb.MIGRATION_1_2)
             .build()
     }
 
@@ -107,5 +110,11 @@ object AppModule {
     @Singleton
     fun provideAndroidPusher(): AndroidPusherConnectSource {
         return AndroidPusherConnectSource()
+    }
+
+    @Provides
+    @Singleton
+    fun provideIoDispatcher(): CoroutineDispatcher {
+        return Dispatchers.IO.limitedParallelism(20)
     }
 }

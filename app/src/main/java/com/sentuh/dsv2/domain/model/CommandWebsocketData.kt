@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
  */
 
 @Serializable
-data class WebSocketDomain(
+data class CommandWebsocketData(
     val data: DataWebSocket? = null,
     val channel: String? = null,
     val event: String? = null

@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,7 +61,7 @@ import com.sentuh.dsv2.R
 import com.sentuh.dsv2.presenter.ui.component.dialog.DialogSearchTemplate
 import com.sentuh.dsv2.presenter.ui.component.dialog.SimpleAlertDialog
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
-import com.sentuh.dsv2.presenter.ui.state.MainState
+import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.ui.theme.homeColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -82,7 +83,7 @@ fun HomeScreen(
     playOnClick: () -> Unit,
     settingOnClick: () -> Unit,
     onEvent: (HomeEvent) -> Unit,
-    state: MainState
+    state: HomeState
 ) {
     var openAlertDialogUpdate by remember { mutableStateOf(false) }
     var openDialogSearchTemplate by remember { mutableStateOf(false) }
@@ -159,14 +160,16 @@ fun HomeScreen(
                 text = "${state.template.id}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = Color.White,
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "${state.template.name} | Version ${state.template.version}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = Color.White,
+                textAlign = TextAlign.Center
             )
         }
 
@@ -236,7 +239,7 @@ fun HomeScreen(
                     }
                 )
             }
-            // Tombol Asisten AI dengan warna gradien khusus
+            // Tombol Settings dengan warna gradien khusus
             item {
                 AppButton(
                     text = "Setting ✨",
@@ -285,7 +288,7 @@ fun HomeScreen(
             onEvent = onEvent,
             sheetState = sheetState,
             onItemClick = { template ->
-                onEvent(HomeEvent.onPickTemplateResult(template.id ?: 0))
+                onEvent(HomeEvent.OnPickTemplateResult(template.id ?: 0))
                 scope.launch {
                     sheetState.hide()
                 }.invokeOnCompletion {
@@ -360,6 +363,6 @@ fun MyHomeScreenPreview() {
         playOnClick = {},
         settingOnClick = {},
         onEvent = {},
-        state = MainState(),
+        state = HomeState(),
     )
 }

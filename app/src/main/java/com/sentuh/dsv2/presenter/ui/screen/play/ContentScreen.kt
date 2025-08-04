@@ -3,7 +3,7 @@ package com.sentuh.dsv2.presenter.ui.screen.play
 import android.util.Log
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.presenter.ui.component.CarouselItem
+import com.sentuh.dsv2.presenter.ui.event.HomeEvent
 import com.sentuh.dsv2.presenter.utils.convertFromTimeToMinute
 import com.sentuh.dsv2.presenter.utils.rememberFileResource
 import kotlinx.coroutines.delay
@@ -32,62 +33,78 @@ import kotlin.time.Duration.Companion.minutes
 fun ContentScreen(
     modifier: Modifier = Modifier,
     dataContent: DownloadContentDomain,
+    isCampaignActive: Boolean,
+    onEvent: (HomeEvent) -> Unit
 ) {
-    val pagerState = rememberPagerState {
-        dataContent.listLayout?.size ?: 1
+    val pageCount = dataContent.listLayout?.size ?: 1
+
+    val pagerState = remember(dataContent.listLayout) {
+        PagerState(pageCount = { pageCount })
+    }
+
+    // Pastikan currentPage valid
+    LaunchedEffect(pageCount) {
+        if (pagerState.currentPage >= pageCount) {
+            pagerState.scrollToPage(0)
+        }
     }
 
     val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
     var sourceForGetTimeDelay by remember { mutableStateOf("") }
 
-    HorizontalPager(
-//        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
-        modifier = modifier,
-        state = pagerState,
-//        pageSpacing = 16.dp,
-    ) { index: Int ->
-        val itemLayout = remember(dataContent) {
-            dataContent.listLayout?.get(index)
-        }
-        val currentItem = remember(dataContent) {
-            dataContent.listLayout?.get(pagerState.currentPage)
-        }
+    val currentItem = remember(
+        pagerState.currentPage,
+        dataContent,
+        isCampaignActive
+    ) {
+        dataContent.listLayout?.get(pagerState.currentPage)
+    }
 
-        currentItem?.let {
-            it.time?.let { time ->
-                sourceForGetTimeDelay = time
-            }
+    HorizontalPager( //        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+        modifier = modifier,
+        state = pagerState, //        pageSpacing = 16.dp,
+    ) { index: Int ->
+        val itemLayout = remember(dataContent, index) {
+            dataContent.listLayout?.get(index)
         }
 
         println("index content pager $index")
         println("pagerState currentPage ${pagerState.currentPage}")
+
+        val backgroundResource = rememberFileResource(
+            nameFile = itemLayout?.backgroundImage.orEmpty(),
+            isCampaignActive = isCampaignActive
+        )
 
         Card(
             modifier = modifier,
             shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = Color.LightGray)
         ) {
+            Log.d("ComposeExt", "rememberFileResource: ${itemLayout?.backgroundImage.orEmpty()}, isCampaignActive: $isCampaignActive")
+            Log.d("ContentScreen", "Background Image Resource: ${backgroundResource?.absolutePath}")
+
             if (pagerState.currentPage == index) {
-                val backgroundResource = rememberFileResource(itemLayout?.backgroundImage.orEmpty())
-                Log.d("ContentScreen", "Background Image Resource: ${backgroundResource?.absolutePath}")
                 CarouselItem(
                     modifier = modifier
                         /*.carouselVisualPosition(index, pagerState)*/,
                     backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout,
-                    backgroundLayoutImage = backgroundResource
+                    backgroundLayoutImage = backgroundResource,
+                    isCampaignActive = isCampaignActive,
+                    onEvent = onEvent
                 ) { player ->
                     player.playWhenReady = true
                 }
             } else {
-                val backgroundResource = rememberFileResource(itemLayout?.backgroundImage.orEmpty())
-
                 CarouselItem(
                     modifier = modifier
                         /*.carouselVisualPosition(index, pagerState)*/,
                     backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout,
-                    backgroundLayoutImage = backgroundResource
+                    backgroundLayoutImage = backgroundResource,
+                    isCampaignActive = isCampaignActive,
+                    onEvent = onEvent
                 ) { player ->
                     player.playWhenReady = false
                 }
@@ -100,19 +117,19 @@ fun ContentScreen(
             if (isDragged.not()) {
                 launch {
                     with(pagerState) {
-                        val timeDelay = sourceForGetTimeDelay.convertFromTimeToMinute()
-                        delay(timeDelay.minutes)
+                        val timeDelay = currentItem?.time?.convertFromTimeToMinute()
+                        delay(timeDelay?.minutes ?: 5.minutes)
                         val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
 
                         runCatching {
-//                            animateScrollToPage(
-//                                page = target,
-//                                animationSpec = tween(
-//                                    durationMillis = 0,
-//                                    easing = LinearOutSlowInEasing,
-//                                ),
-//                                pageOffsetFraction = 0.0f
-//                            )
+                            /*animateScrollToPage(
+                                page = target,
+                                animationSpec = tween(
+                                    durationMillis = 0,
+                                    easing = LinearOutSlowInEasing,
+                                ),
+                                pageOffsetFraction = 0.0f
+                            )*/
                             scrollToPage(
                                 page = target,
                             )

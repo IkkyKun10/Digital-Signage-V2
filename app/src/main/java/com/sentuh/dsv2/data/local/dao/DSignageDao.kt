@@ -3,6 +3,8 @@ package com.sentuh.dsv2.data.local.dao
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import com.sentuh.dsv2.data.local.entity.model.CampaignContentEntity
+import com.sentuh.dsv2.data.local.entity.model.CampaignScheduleEntity
 import com.sentuh.dsv2.data.local.entity.model.DownloadContentEntity
 import com.sentuh.dsv2.data.local.entity.model.MediaAnalyticItemEntity
 import com.sentuh.dsv2.data.local.entity.model.RegisterEntity
@@ -44,4 +46,29 @@ interface DSignageDao {
 
     @Query("DELETE FROM media_analytics")
     suspend fun deleteAllMediaAnalytics()
+
+    @Query("SELECT * FROM media_analytics WHERE filename = :filename LIMIT 1")
+    fun getMediaAnalyticsByFilename(filename: String): Flow<MediaAnalyticItemEntity?>
+
+    @Upsert
+    suspend fun upsertCampaignScheduleToEntity(campaignScheduleEntity: CampaignScheduleEntity)
+
+    @Query("SELECT * FROM campaigns_result")
+    fun getListCampaignSchedule() : Flow<List<CampaignScheduleEntity>>
+
+    @Query("DELETE FROM campaigns_result")
+    suspend fun deleteAllCampaignSchedule()
+
+    @Upsert
+    suspend fun upsertDownloadCampaignContent(content: CampaignContentEntity)
+
+    @Query("SELECT * FROM campaign_content WHERE campaignId = :campaignId LIMIT 1")
+    fun getCampaignContent(campaignId: String) : Flow<CampaignContentEntity?>
+
+    @Query("DELETE FROM campaign_content")
+    suspend fun deleteAllCampaignContentFromDB()
+
+    @Query("DELETE FROM campaign_content WHERE campaignId = :campaignId")
+    suspend fun deleteCampaignContentAtDB(campaignId: String)
+
 }

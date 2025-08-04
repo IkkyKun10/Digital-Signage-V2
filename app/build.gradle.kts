@@ -11,6 +11,11 @@ plugins {
     alias(libs.plugins.daggerHiltApp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.ksp)
+    alias(libs.plugins.android.room)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 val dateFormat: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())

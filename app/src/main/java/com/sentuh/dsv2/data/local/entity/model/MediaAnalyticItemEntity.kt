@@ -3,6 +3,7 @@ package com.sentuh.dsv2.data.local.entity.model
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.sentuh.dsv2.data.remote.payload.MediaAnalyticItem
+import com.sentuh.dsv2.domain.model.MediaAnalyticItemDomain
 
 /**
  * @author riezky maisyar
@@ -10,11 +11,12 @@ import com.sentuh.dsv2.data.remote.payload.MediaAnalyticItem
 
 @Entity(tableName = "media_analytics")
 data class MediaAnalyticItemEntity(
-    @PrimaryKey var id: Int,
+    @PrimaryKey(autoGenerate = false)
+    var filename: String = "",
+    var id: Int = 0,
     var deviceId: Int,
-    var filename: String? = null,
-    var impression: Int? = null,
-    var clicks: Int? = null,
+    var impression: Int = 0,
+    var clicks: Int = 0,
     var people: Int? = 0,
     var male: Int? = 0,
     var female: Int? = 0,
@@ -28,6 +30,25 @@ data class MediaAnalyticItemEntity(
     var oldest: Int? = 0,
 ) {
     fun toPayload() = MediaAnalyticItem(
+        id = id,
+        deviceId = deviceId,
+        filename = filename,
+        impression = impression,
+        clicks = clicks,
+        people = people,
+        male = male,
+        female = female,
+        baby = baby,
+        kid = kid,
+        teen = teen,
+        juvenile = juvenile,
+        adult = adult,
+        mature = mature,
+        old = old,
+        oldest = oldest
+    )
+
+    fun toDomain() = MediaAnalyticItemDomain(
         id = id,
         deviceId = deviceId,
         filename = filename,

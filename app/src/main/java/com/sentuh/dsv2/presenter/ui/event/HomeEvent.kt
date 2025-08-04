@@ -20,5 +20,5 @@ sealed interface HomeEvent {
         val query: String
     ) : HomeEvent
 
-    data class onPickTemplateResult(val templateId: Int) : HomeEvent
+    data class OnPickTemplateResult(val templateId: Int) : HomeEvent
 }

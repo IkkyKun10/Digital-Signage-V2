@@ -1,4 +1,4 @@
-package com.sentuh.dsv2.presenter.ui.screen.home
+package com.sentuh.dsv2.presenter
 
 import android.content.Context
 import android.util.Log
@@ -6,11 +6,14 @@ import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sentuh.dsv2.data.utils.FileUtils
+import com.sentuh.dsv2.data.utils.UsbHelper
 import com.sentuh.dsv2.data.utils.jsonOption
+import com.sentuh.dsv2.data.utils.unZip
 import com.sentuh.dsv2.domain.local_persistent.DSignageDataStore
 import com.sentuh.dsv2.domain.model.CommandWebsocketData
 import com.sentuh.dsv2.domain.model.DataItemSubscribe
@@ -18,6 +21,8 @@ import com.sentuh.dsv2.domain.model.DataResource
 import com.sentuh.dsv2.domain.model.DataWebSocket
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
+import com.sentuh.dsv2.domain.model.migration.ConfigDto
+import com.sentuh.dsv2.domain.model.migration.ViewsDto
 import com.sentuh.dsv2.domain.use_case.CampaignUseCase
 import com.sentuh.dsv2.domain.use_case.DSignageUseCase
 import com.sentuh.dsv2.domain.use_case.MediaAnalyticsUseCase
@@ -25,10 +30,6 @@ import com.sentuh.dsv2.presenter.ui.event.HomeEvent
 import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.ui.state.MainState
 import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent
-import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.FailedUpdate
-import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.FinishedDownloadContent
-import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.FinishedUpdate
-import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.UpdateProgressAppState
 import com.sentuh.dsv2.presenter.utils.AppUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -55,8 +56,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import me.jahnen.libaums.core.fs.UsbFile
 import org.java_websocket.client.WebSocketClient
 import org.java_websocket.handshake.ServerHandshake
 import org.json.JSONException
@@ -80,6 +83,7 @@ class MainViewModel @Inject constructor(
     private val mediaAnalyticsUseCase: MediaAnalyticsUseCase,
     private val campaignUseCase: CampaignUseCase,
     private val ioDispatcher: CoroutineDispatcher,
+    private val usbHelper: UsbHelper,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -102,7 +106,7 @@ class MainViewModel @Inject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000L),
+            started = SharingStarted.Companion.WhileSubscribed(5000L),
             initialValue = HomeState()
         )
 
@@ -167,14 +171,14 @@ class MainViewModel @Inject constructor(
                         useCase.downloadAndInstallUpdateDevice(urlUpdateApk).collect {
                             if (it > 0f && it < 1f) {
                                 _eventUpdateState.send(
-                                    UpdateProgressAppState(
+                                    UpdateAppEvent.UpdateProgressAppState(
                                         progress = it,
                                         message = "Sedang Mengunduh Aplikasi, Harap tunggu!"
                                     )
                                 )
                             } else {
                                 _eventUpdateState.send(
-                                    FinishedUpdate(
+                                    UpdateAppEvent.FinishedUpdate(
                                         message = "Berhasil Mengunduh Aplikasi!"
                                     )
                                 )
@@ -182,7 +186,7 @@ class MainViewModel @Inject constructor(
                         }
                     } else {
                         _eventUpdateState.send(
-                            FailedUpdate(
+                            UpdateAppEvent.FailedUpdate(
                                 message = "Url Update Tidak Ditemukan"
                             )
                         )
@@ -248,6 +252,209 @@ class MainViewModel @Inject constructor(
                     pickTemplateFromServer(event.templateId)
                 }
             }
+
+            HomeEvent.OnGetListFileFromUSB -> {
+                viewModelScope.launch {
+                    _homeState.update {
+                        it.copy(
+                            isLoading = true
+                        )
+                    }
+
+                    val listFileFromUsb = usbHelper
+                        .getFilesFromUsbDevice()
+                        .filter { usbFile ->
+                            usbFile.name.endsWith(STHX_EXT, ignoreCase = true)
+                        }
+
+                    Log.i(TAG, "OnGetListFileFromUSB: $listFileFromUsb")
+                    _homeState.update {
+                        it.copy(
+                            sthxFiles = listFileFromUsb,
+                            isLoading = false
+                        )
+                    }
+                }
+            }
+
+            is HomeEvent.OnActionCopyFileToExternalStorage -> {
+                viewModelScope.launch {
+                    _homeState.update {
+                        it.copy(
+                            isLoading = true
+                        )
+                    }
+
+                    copyFileToInternalStorage(event.usbFile)
+                }
+            }
+        }
+    }
+
+    private suspend fun copyFileToInternalStorage(usbFile: UsbFile) {
+        try {
+            val destDir = File(FileUtils.dirSentuhOsFolder)
+
+            // Ensure the destination directory exists
+            if (!destDir.exists()) {
+                destDir.mkdirs()
+            }
+
+            // Create destination file with the USB file's name
+            val dest = File(destDir, /*usbFile.name*/"publish.zip")
+
+            // If a directory with the same name exists, delete it
+            if (dest.exists() && dest.isDirectory) {
+                dest.deleteRecursively()
+            }
+
+            val result = usbHelper.copyFileToFile(
+                usbFile,
+                dest
+            )
+
+            if (result) {
+                val pathUnzip = File(FileUtils.dirSentuhOsFolder)
+                if (!pathUnzip.exists()) {
+                    pathUnzip.mkdirs()
+                }
+
+                val success = unZip(dest.absolutePath, pathUnzip.absolutePath)
+
+                if (success) {
+                    Log.v(TAG, "unzip: success")
+                } else {
+                    Log.e(TAG, "unzip: failed")
+                }
+
+                val contentFromDB = useCase
+                    .getDownloadContentMediaFromLocal(dataStore.idDevice.first())
+                    .firstOrNull()
+
+                mapDataFromStorageToDB(contentFromDB)
+
+                Toast.makeText(
+                    context,
+                    "Berhasil menyalin file ${usbFile.name} ke ${dest.absolutePath}",
+                    Toast.LENGTH_LONG
+                ).show()
+
+            } else {
+                Toast.makeText(
+                    context,
+                    "Gagal menyalin file ${usbFile.name}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+
+            _homeState.update {
+                it.copy(
+                    isLoading = false
+                )
+            }
+        } catch (e: Exception) {
+            _homeState.update {
+                it.copy(
+                    isLoading = false
+                )
+            }
+
+            Log.e(TAG, "Error copying file: ${e.message}", e)
+            Toast.makeText(
+                context,
+                "Error menyalin file: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private suspend fun mapDataFromStorageToDB(
+        data: DownloadContentDomain?
+    ) = supervisorScope {
+        Log.d(TAG, "mapContentFromStorageToDB: execute mapping from storage!")
+
+        val configDto = try {
+            val configFile = File(FileUtils.dirConfig, "config.txt")
+            val jsonString = configFile.readText()
+            jsonOption.decodeFromString<ConfigDto>(jsonString)
+        } catch (e: SerializationException) {
+            e.printStackTrace()
+            Log.e(TAG, "mapDataFromStorageToDB: Failed parsing files to Domain")
+            return@supervisorScope
+        }
+
+        launch(Dispatchers.IO) {
+            mapConfigToDB(configDto)
+        }
+
+        launch(Dispatchers.IO) {
+            mapContentToDB(data, configDto)
+        }
+    }
+
+    private suspend fun mapConfigToDB(
+        configDto: ConfigDto
+    ) {
+        Log.d(TAG, "mapConfigToDB: execute mapping config to db!")
+
+        dataStore.setTemplateId(configDto.id.toString())
+        dataStore.setUrlHostSignage(configDto.server.toString())
+    }
+
+    private suspend fun mapContentToDB(
+        data: DownloadContentDomain?,
+        configDto: ConfigDto
+    ) {
+        Log.d(TAG, "mapContentToDB: execute mapping content to db!")
+        val mutableFileList = mutableListOf<File>()
+
+        val files = File(FileUtils.dirViews)
+
+        if (!files.exists()) {
+            Log.e(TAG, "mapContentToDB: ${files.name} is not exists")
+            return
+        }
+
+        files.listFiles()
+            ?.filter { file ->
+                file.name.startsWith("view")
+            }
+            ?.fastForEach { file ->
+                mutableFileList.add(file)
+            }
+
+        if (mutableFileList.isEmpty()) {
+            Log.e(TAG, "mapContentToDB: ${files.name} is empty")
+            return
+        }
+
+        val mapFilesToDomain = mutableFileList.mapNotNull { file ->
+            val jsonString = file.readText()
+            try {
+                val viewsDto = jsonOption.decodeFromString<ViewsDto>(jsonString)
+                viewsDto.toDomain()
+            } catch (e: SerializationException) {
+                e.printStackTrace()
+                Log.e(TAG, "mapContentToDB: Failed {${file.name}} files to Domain")
+                null
+            }
+        }
+
+        if (mapFilesToDomain.isEmpty()) {
+            Log.e(TAG, "mapContentToDB: mapFilesToDomain is empty")
+            return
+        }
+
+        val contentDataDomain = data?.copy(
+            listLayout = mapFilesToDomain,
+            contentTemplateId = configDto.id
+        )
+
+        contentDataDomain?.let {
+            useCase.insertDownloadContentMediaToLocal(
+                contentDataDomain,
+                deviceId
+            )
         }
     }
 
@@ -469,7 +676,7 @@ class MainViewModel @Inject constructor(
 
         println("Loading berakhir ....")
         isLoadingApp = false
-        _eventUpdateState.send(FinishedDownloadContent)
+        _eventUpdateState.send(UpdateAppEvent.FinishedDownloadContent)
     }
 
     private fun listenWebsocket(
@@ -741,7 +948,7 @@ class MainViewModel @Inject constructor(
 
                         val datePlayCampaignContent =
                             (dateNow.isAfter(dateScheduleStart) || dateNow.isEqual(dateScheduleStart)) &&
-                                (dateNow.isBefore(dateScheduleEnd) || dateNow.isEqual(dateScheduleEnd))
+                                    (dateNow.isBefore(dateScheduleEnd) || dateNow.isEqual(dateScheduleEnd))
 
                         val timePlayContentRegular = timeNow.isBefore(timeScheduleStart) ||
                                 timeNow.isAfter(timeScheduleEnd)
@@ -931,5 +1138,6 @@ class MainViewModel @Inject constructor(
         private const val MESSAGE_SUCCESS_SUBSCRIBE = "pusher_internal:subscription_succeeded"
         private const val MESSAGE_CONNECTION_SUCCESS = "pusher:connection_established"
         private const val TAG = "MainViewModel"
+        private const val STHX_EXT = ".sthx"
     }
 }

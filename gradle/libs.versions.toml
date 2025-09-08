@@ -4,6 +4,8 @@ agp = "8.11.0"
 androidNetworking = "1.0.4"
 batikTranscoder = "1.14"
 bouquet = "1.1.2"
+storageprovider = "0.6.2"
+usb-core = "0.10.0"
 fragment = "1.8.8"
 gson = "2.13.1"
 itextpdf = "5.5.13.3"
@@ -47,7 +49,7 @@ cameraCore = "1.4.2"
 composeWebview = "0.33.6"
 constraintlayoutCompose = "1.1.1"
 pusher = "2.2.1"
-usbSerial = "3.8.1"
+usbSerial = "3.9.0"
 timerx = "3.1.0"
 navigationUiKtx = "2.9.0"
 appcompat = "1.7.1"
@@ -59,6 +61,8 @@ androidx-fragment-compose = { module = "androidx.fragment:fragment-compose", ver
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment" }
 batik-transcoder = { module = "org.apache.xmlgraphics:batik-transcoder", version.ref = "batikTranscoder" }
 bouquet = { module = "io.github.grizzi91:bouquet", version.ref = "bouquet" }
+storageprovider = { module = "me.jahnen.libaums:storageprovider", version.ref = "storageprovider" }
+usb-core = { module = "me.jahnen.libaums:core", version.ref = "usb-core" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 itextpdf = { module = "com.itextpdf:itextpdf", version.ref = "itextpdf" }
 java-websocket = { module = "org.java-websocket:Java-WebSocket", version.ref = "javaWebsocket" }

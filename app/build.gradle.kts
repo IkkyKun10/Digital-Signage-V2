@@ -155,6 +155,10 @@ dependencies {
     // Compose
     implementation(libs.androidx.fragment.compose)
 
+    //USB Library
+    implementation(libs.usb.core)
+    implementation(libs.storageprovider)
+
     //Apache POI
     /*implementation(libs.poi)
     implementation(libs.poi.ooxml)

@@ -22,7 +22,7 @@ object FileUtils {
         baseRoot.absolutePath + File.separator + Environment.DIRECTORY_DOWNLOADS + File.separator + "NewSentuhOS"
     val dirSentuhOsFolderAndroidUnder12 = baseRoot.absolutePath + File.separator + "NewSentuhOS"
 
-    val dirResource = dirSentuhOsFolder + File.separator + "Resource"
+    val dirResource = dirSentuhOsFolder + File.separator + "Resources"
     val dirViews = dirSentuhOsFolder + File.separator + "Views"
     val dirConfig = dirSentuhOsFolder + File.separator + "Config"
     val dirSystem = dirSentuhOsFolder + File.separator + "System"
@@ -30,18 +30,21 @@ object FileUtils {
     val dirUpdate = dirSentuhOsFolder + File.separator + "Update"
     val dirScreenShoot = dirSentuhOsFolder + File.separator + "ScreenShoot"
     val dirCampaign = dirSentuhOsFolder + File.separator + "Campaign"
-    val dirResourceCampaign = dirCampaign + File.separator + "Resource"
+    val dirResourceCampaign = dirCampaign + File.separator + "Resources"
     val dirViewsCampaign = dirCampaign + File.separator + "Views"
     val dirConfigCampaign = dirCampaign + File.separator + "Config"
     val dirSystemCampaign = dirCampaign + File.separator + "System"
+    val testUnzipDir = dirSentuhOsFolder + File.separator + "testUnzip"
 
     val fileConfigSocketPath = dirConfig + File.separator + "config.txt"
     val fileConfigDeviceRegisterPath = dirSystem + File.separator + "device_register.txt"
     val fileConfigCredentialsPath = dirSystem + File.separator + "credentials.txt"
     val fileContentViewerPath = dirViews + File.separator + "content_viewer.txt"
     val fileCampaignSchedulePath = dirCampaign + File.separator + "campaign_schedule.txt"
+    val fileContentViewerFromDownloadManualOnCmsWebsite =
+        dirSentuhOsFolder + File.separator + "publish.zip"
 
-    val dirResourceAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Resource"
+    val dirResourceAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Resources"
     val dirViewsAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Views"
     val dirConfigAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Config"
     val dirSystemAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "System"

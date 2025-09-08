@@ -5,7 +5,14 @@ import android.Manifest.permission.READ_EXTERNAL_STORAGE
 import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.Manifest.permission.READ_MEDIA_VIDEO
 import android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -57,7 +64,7 @@ import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingWithIndicator
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.HomeScreen
-import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
+import com.sentuh.dsv2.presenter.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
@@ -72,6 +79,30 @@ import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    private val ACTION_USB_PERMISSION = "com.sentuh.dsv2.USB_PERMISSION"
+    private lateinit var usbManager: UsbManager
+
+    private val usbReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == ACTION_USB_PERMISSION) {
+                synchronized(this) {
+                    val device = intent.getParcelableExtra<UsbDevice>(
+                        UsbManager.EXTRA_DEVICE
+                    )
+
+                    if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
+                        device?.apply {
+                            // call method to set up device communication
+                            Log.d("MainActivity", "USB permission granted for device ${device.deviceName}")
+                        }
+                    } else {
+                        Log.d("MainActivity", "USB permission denied for device ${device?.deviceName}")
+                    }
+                }
+            }
+        }
+    }
 
     // Register launcher for multiple permissions
     private val requestMultiplePermissionsLauncher =
@@ -122,6 +153,30 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+
+        usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        val permissionIntent = PendingIntent.getBroadcast(
+            this,
+            0,
+            Intent(ACTION_USB_PERMISSION),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val filterIntent = IntentFilter(ACTION_USB_PERMISSION)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(
+                usbReceiver,
+                filterIntent,
+                Context.RECEIVER_NOT_EXPORTED
+            )
+        } else {
+            @SuppressLint("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(
+                usbReceiver,
+                filterIntent,
+            )
+        }
 
         // Membuat konten aplikasi tampil di bawah status bar
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -245,6 +300,9 @@ class MainActivity : AppCompatActivity() {
                                 },
                                 onEvent = mainViewModel::onEvent,
                                 state = homeState,
+                                changeTemplateOnClick = {
+                                    requestPermissionUSBDevice(permissionIntent)
+                                }
                             )
 
                             if (isLoadingUpdate) {
@@ -461,8 +519,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun requestPermissionUSBDevice(permissionIntent: PendingIntent) {
+        val device = intent.getParcelableExtra<UsbDevice>(
+            UsbManager.EXTRA_DEVICE
+        )
+
+        if (device != null) {
+            if (!usbManager.hasPermission(device)) {
+                usbManager.requestPermission(device, permissionIntent)
+            } else {
+                Log.d("MainActivity", "requestPermissionUSBDevice: Permission already granted for device ${device.deviceName}")
+            }
+        } else {
+            Log.d("MainActivity", "requestPermissionUSBDevice: No USB device found in intent")
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         requestStoragePermission()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(usbReceiver)
     }
 }

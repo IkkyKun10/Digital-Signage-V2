@@ -303,8 +303,8 @@ class ApiClient(
         val resolver = context.contentResolver
         val contentValues = ContentValues()
         val directory = if (isCampaign) {
-            "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Campaign/Resource"
-        } else "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Resource"
+            "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Campaign/Resources"
+        } else "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Resources"
 
         val existingUri: Uri? = resolver.query(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

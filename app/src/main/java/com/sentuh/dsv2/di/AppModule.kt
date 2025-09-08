@@ -3,7 +3,6 @@ package com.sentuh.dsv2.di
 import android.content.Context
 import android.util.Log
 import androidx.room.Room
-import com.sentuh.dsv2.data.local.converter.MediaParamsConverter
 import com.sentuh.dsv2.data.local.data_store.DSignageDataStoreImpl
 import com.sentuh.dsv2.data.local.db.DSignageDb
 import com.sentuh.dsv2.data.remote.api.ApiClient
@@ -29,7 +28,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
 import javax.inject.Singleton
-import kotlin.jvm.java
 
 @Module
 @InstallIn(SingletonComponent::class)

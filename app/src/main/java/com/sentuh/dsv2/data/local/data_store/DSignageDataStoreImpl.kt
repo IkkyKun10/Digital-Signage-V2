@@ -1,7 +1,6 @@
 package com.sentuh.dsv2.data.local.data_store
 
 import android.content.Context
-import android.provider.Settings.Global.DEVICE_NAME
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences

@@ -30,6 +30,7 @@ import com.sentuh.dsv2.presenter.ui.event.HomeEvent
 import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.ui.state.MainState
 import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent
+import com.sentuh.dsv2.presenter.ui.state.UpdateAppEvent.*
 import com.sentuh.dsv2.presenter.utils.AppUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -57,7 +58,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.jahnen.libaums.core.fs.UsbFile
 import org.java_websocket.client.WebSocketClient
@@ -120,6 +120,17 @@ class MainViewModel @Inject constructor(
 
     fun onEvent(event: HomeEvent) {
         when (event) {
+            is HomeEvent.OnSaveCurrentContentToInternalStorage -> {
+                viewModelScope.launch {
+                    val currentContent = event.currentContent
+                    val destinationFile = File(FileUtils.dirFaceDetection, "fd.txt")
+                    useCase.saveCurrentContentToInternalStorage(
+                        dataContent = currentContent,
+                        file = destinationFile
+                    )
+                }
+            }
+
             HomeEvent.RefreshContent -> {
                 viewModelScope.launch {
                     commandWebsocketData?.data?.templateId?.let {
@@ -171,14 +182,14 @@ class MainViewModel @Inject constructor(
                         useCase.downloadAndInstallUpdateDevice(urlUpdateApk).collect {
                             if (it > 0f && it < 1f) {
                                 _eventUpdateState.send(
-                                    UpdateAppEvent.UpdateProgressAppState(
+                                    UpdateProgressAppState(
                                         progress = it,
                                         message = "Sedang Mengunduh Aplikasi, Harap tunggu!"
                                     )
                                 )
                             } else {
                                 _eventUpdateState.send(
-                                    UpdateAppEvent.FinishedUpdate(
+                                    FinishedUpdate(
                                         message = "Berhasil Mengunduh Aplikasi!"
                                     )
                                 )
@@ -186,7 +197,7 @@ class MainViewModel @Inject constructor(
                         }
                     } else {
                         _eventUpdateState.send(
-                            UpdateAppEvent.FailedUpdate(
+                            FailedUpdate(
                                 message = "Url Update Tidak Ditemukan"
                             )
                         )
@@ -286,6 +297,24 @@ class MainViewModel @Inject constructor(
                     }
 
                     copyFileToInternalStorage(event.usbFile)
+                }
+            }
+
+            is HomeEvent.OnRequestRssFromXmlWebsite -> {
+                val url = event.url
+                viewModelScope.launch {
+                    try {
+                        val dto = useCase.getRssTemplate(url)
+                        Log.i(TAG, "RSS Template XML: $dto")
+                        _state
+                            .update {
+                                it.copy(
+                                    rssFeedTemplate = dto
+                                )
+                            }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
         }
@@ -510,6 +539,8 @@ class MainViewModel @Inject constructor(
                         templateId = mapping.data?.templateId.toString(),
                     )
                 }
+            } else {
+                Log.e(TAG, "validateToTriggerDownloadContent: version is same")
             }
         }
 

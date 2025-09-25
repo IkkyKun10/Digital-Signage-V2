@@ -2,6 +2,7 @@ package com.sentuh.dsv2.presenter.ui.component.item.content
 
 import android.annotation.SuppressLint
 import android.util.Log
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.sentuh.dsv2.presenter.utils.extractUrlFromJsonFile
+import org.xmlpull.v1.XmlPullParserFactory
 import java.io.File
 
 /**
@@ -48,6 +50,15 @@ fun WebviewScreen(
                 settings.domStorageEnabled = true
                 settings.loadsImagesAutomatically = true
                 settings.mediaPlaybackRequiresUserGesture = false
+
+                settings.loadWithOverviewMode = true
+                settings.displayZoomControls = true
+                settings.builtInZoomControls = true
+                settings.cacheMode = WebSettings.LOAD_DEFAULT
+                settings.allowContentAccess = true
+                settings.setSupportMultipleWindows(true)
+                settings.javaScriptCanOpenWindowsAutomatically = true
+                settings.databaseEnabled = true
             }
         },
         modifier = modifier,

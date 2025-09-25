@@ -19,6 +19,8 @@ import com.sentuh.dsv2.domain.model.TemplateInfoDomain
 import com.sentuh.dsv2.domain.model.TemplateResultDomain
 import com.sentuh.dsv2.domain.model.TemplateVersionDomain
 import com.sentuh.dsv2.domain.model.CommandWebsocketData
+import com.sentuh.dsv2.domain.model.FaceDetection
+import com.sentuh.dsv2.domain.model.RssFeed
 import com.sentuh.dsv2.domain.model.TimeServerDomain
 import kotlinx.coroutines.flow.Flow
 import java.io.File
@@ -137,4 +139,11 @@ interface DSignageRepository {
 
     suspend fun deleteAllCampaignContentAtDB() : Boolean
     suspend fun deleteCampaignContentAtDB(campaignId: String) : Boolean
+
+    suspend fun saveCurrentContentToInternalStorage(
+        dataContent: FaceDetection,
+        file: File,
+    ) : Boolean
+
+    suspend fun getRssTemplate(url: String) : RssFeed?
 }

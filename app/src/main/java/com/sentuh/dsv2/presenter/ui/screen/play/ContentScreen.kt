@@ -16,9 +16,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import com.sentuh.dsv2.domain.model.DownloadContentDomain
+import com.sentuh.dsv2.domain.model.FaceDetection
 import com.sentuh.dsv2.presenter.ui.component.CarouselItem
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
+import com.sentuh.dsv2.presenter.ui.state.MainState
 import com.sentuh.dsv2.presenter.utils.convertFromTimeToMinute
 import com.sentuh.dsv2.presenter.utils.rememberFileResource
 import kotlinx.coroutines.delay
@@ -32,13 +33,12 @@ import kotlin.time.Duration.Companion.minutes
 @Composable
 fun ContentScreen(
     modifier: Modifier = Modifier,
-    dataContent: DownloadContentDomain,
-    isCampaignActive: Boolean,
+    state: MainState,
     onEvent: (HomeEvent) -> Unit
 ) {
-    val pageCount = dataContent.listLayout?.size ?: 1
+    val pageCount = state.contentState.listLayout?.size ?: 1
 
-    val pagerState = remember(dataContent.listLayout) {
+    val pagerState = remember(state.contentState.listLayout) {
         PagerState(pageCount = { pageCount })
     }
 
@@ -54,18 +54,18 @@ fun ContentScreen(
 
     val currentItem = remember(
         pagerState.currentPage,
-        dataContent,
-        isCampaignActive
+        state.contentState,
+        state.isActiveCampaign
     ) {
-        dataContent.listLayout?.get(pagerState.currentPage)
+        state.contentState.listLayout?.get(pagerState.currentPage)
     }
 
     HorizontalPager( //        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
         modifier = modifier,
         state = pagerState, //        pageSpacing = 16.dp,
     ) { index: Int ->
-        val itemLayout = remember(dataContent, index) {
-            dataContent.listLayout?.get(index)
+        val itemLayout = remember(state.contentState, index) {
+            state.contentState.listLayout?.get(index)
         }
 
         println("index content pager $index")
@@ -73,7 +73,7 @@ fun ContentScreen(
 
         val backgroundResource = rememberFileResource(
             nameFile = itemLayout?.backgroundImage.orEmpty(),
-            isCampaignActive = isCampaignActive
+            isCampaignActive = state.isActiveCampaign
         )
 
         Card(
@@ -81,7 +81,7 @@ fun ContentScreen(
             shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = Color.LightGray)
         ) {
-            Log.d("ComposeExt", "rememberFileResource: ${itemLayout?.backgroundImage.orEmpty()}, isCampaignActive: $isCampaignActive")
+            Log.d("ComposeExt", "rememberFileResource: ${itemLayout?.backgroundImage.orEmpty()}, isCampaignActive: ${state.isActiveCampaign}")
             Log.d("ContentScreen", "Background Image Resource: ${backgroundResource?.absolutePath}")
 
             if (pagerState.currentPage == index) {
@@ -91,7 +91,8 @@ fun ContentScreen(
                     backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout,
                     backgroundLayoutImage = backgroundResource,
-                    isCampaignActive = isCampaignActive,
+                    isCampaignActive = state.isActiveCampaign,
+                    rssFeed = state.rssFeedTemplate,
                     onEvent = onEvent
                 ) { player ->
                     player.playWhenReady = true
@@ -103,7 +104,8 @@ fun ContentScreen(
                     backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout,
                     backgroundLayoutImage = backgroundResource,
-                    isCampaignActive = isCampaignActive,
+                    isCampaignActive = state.isActiveCampaign,
+                    rssFeed = state.rssFeedTemplate,
                     onEvent = onEvent
                 ) { player ->
                     player.playWhenReady = false
@@ -113,30 +115,50 @@ fun ContentScreen(
     }
 
     LaunchedEffect(pagerState.currentPage) {
-        snapshotFlow { isDragged }.collect { isDragged ->
-            if (isDragged.not()) {
-                launch {
-                    with(pagerState) {
-                        val timeDelay = currentItem?.time?.convertFromTimeToMinute()
-                        delay(timeDelay?.minutes ?: 5.minutes)
-                        val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
+        launch {
+            snapshotFlow { isDragged }.collect { isDragged ->
+                if (isDragged.not()) {
+                    launch {
+                        with(pagerState) {
+                            val timeDelay = currentItem?.time?.convertFromTimeToMinute()
+                            delay(timeDelay?.minutes ?: 5.minutes)
+                            val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
 
-                        runCatching {
-                            /*animateScrollToPage(
-                                page = target,
-                                animationSpec = tween(
-                                    durationMillis = 0,
-                                    easing = LinearOutSlowInEasing,
-                                ),
-                                pageOffsetFraction = 0.0f
-                            )*/
-                            scrollToPage(
-                                page = target,
-                            )
+                            runCatching {
+                                /*animateScrollToPage(
+                                    page = target,
+                                    animationSpec = tween(
+                                        durationMillis = 0,
+                                        easing = LinearOutSlowInEasing,
+                                    ),
+                                    pageOffsetFraction = 0.0f
+                                )*/
+                                scrollToPage(
+                                    page = target,
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+
+        launch {
+            val resourcesId = currentItem?.data?.flatMap {
+                it.resources?.map { res -> res.id.toString() } ?: emptyList()
+            }
+
+            val currentContent = FaceDetection(
+                templateId = state.contentState.contentTemplateId.toString(),
+                deviceId = state.contentState.deviceId.toString(),
+                resourcesId = resourcesId ?: emptyList()
+            )
+
+            onEvent(
+                HomeEvent.OnSaveCurrentContentToInternalStorage(
+                    currentContent
+                )
+            )
         }
     }
 }

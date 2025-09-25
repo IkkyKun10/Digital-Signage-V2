@@ -64,7 +64,6 @@ import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingWithIndicator
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.HomeScreen
-import com.sentuh.dsv2.presenter.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
@@ -429,8 +428,7 @@ class MainActivity : AppCompatActivity() {
 
                             ContentScreen(
                                 modifier = Modifier,
-                                dataContent = mainState.contentState,
-                                isCampaignActive = mainState.isActiveCampaign,
+                                state = mainState,
                                 onEvent = mainViewModel::onEvent,
                             )
 

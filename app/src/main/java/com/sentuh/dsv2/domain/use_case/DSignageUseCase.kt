@@ -4,8 +4,10 @@ import android.content.Context
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.model.CommandWebsocketData
+import com.sentuh.dsv2.domain.model.FaceDetection
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import javax.inject.Inject
 
 /**
@@ -82,4 +84,11 @@ class DSignageUseCase @Inject constructor(
 
     fun getTimeServer(hostUrl: String, deviceId: String) =
         repository.getTimeServer(hostUrl, deviceId)
+
+    suspend fun saveCurrentContentToInternalStorage(
+        dataContent: FaceDetection,
+        file: File,
+    ) = repository.saveCurrentContentToInternalStorage(dataContent, file)
+
+    suspend fun getRssTemplate(url: String) = repository.getRssTemplate(url)
 }

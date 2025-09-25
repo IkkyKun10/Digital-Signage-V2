@@ -1,3 +1,15 @@
+WEBSOCKET wss://sentuhsignageanews.com:6001/app/cms
+Content-Type: application/json // used only for IDE highlighting.
+// Highlighting is applied for each message independently.
+
+{
+    "event": "pusher:subscribe",
+    "data": {
+        "channel": "device-channel.851"
+    }
+}
+
+###
 GET https://cmsbnidev.sentuhdigital.id/api/templates/publish/search?search=
 Accept: application/json
 Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI5IiwianRpIjoiZmM2ZDM0MzI3ZTgzMDA4ZmNkYTM4NjQ2Njk3ZDcxNThmOGUwN2VjYTg0ODI4YjdjNzY3NTAwNDdlZTBlMzhjYzA2MmUwZTZiZjM3OTM0MDQiLCJpYXQiOjE3NTE0MzgzNzcuNzI3MjU5LCJuYmYiOjE3NTE0MzgzNzcuNzI3MjYzLCJleHAiOjE3ODI5NzQzNzcuNzIyNTY4LCJzdWIiOiIxIiwic2NvcGVzIjpbXX0.Rzp0-4_V7ztIFVkuCbIouFfddaQ8sRWtJ0vZ8_LK5zIxcicBdPTOQvpPF9BI8J-Xfus0wjQQFZEJ4Zsqnbw-nGJwa83bL0NYBYWYSLmOEh9_dxg54G_utsjPqeAfh_FRtETGUDyQP5ZY_MDJEy-T3c25zEnLb-m8Ef6ReCSeijAKZxR7IbajnG9C0qQDS_uEA40IuS8wTpHphkwgHZ1rI7rqGjdsY-IfR-37WytX9tO9Gu2lFyN3s8bOEntwptTNVLqZpU6of-Xz5OG2VBrDYFvqauzMXQsTvipovxzgcyaCKroazDUfK3aR3lgjWZr0qv5LXvD_fINqMRqqwWUq_I2fIGq3pRJxZyR4_Va46pVZSZdLEy_HeDC0hWzHh1VXIxE45tVVoJoJz3Y9jBQrVdIHdfs6eGsr30LC40-NRy-XeUiut6p5Vlq5vI2q1xn9kHZ9Ikk28ni8MhuSvlEFmn8QBaFydjsotlHGlzFQ8B2ziwQNA3VTr3GHNtWjtRQh19W8su9LSxwEWeS4aruxwq3ytiC9KRbTFVtL_gZwdOYs1DdCsr1o2rXMfV2D7x5KQsXyvfot_U4G09lBpR3w9MomZniw3D1Hmw_HLOoWyp0yt_O4Cqymr1hEyhf5h8nqUvLzsleI8HygJMejbV1l1bjSPuJrJHHzD_qJbpQAlJk

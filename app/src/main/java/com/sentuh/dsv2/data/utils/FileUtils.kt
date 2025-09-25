@@ -34,6 +34,7 @@ object FileUtils {
     val dirViewsCampaign = dirCampaign + File.separator + "Views"
     val dirConfigCampaign = dirCampaign + File.separator + "Config"
     val dirSystemCampaign = dirCampaign + File.separator + "System"
+    val dirFaceDetection = dirSentuhOsFolder + File.separator + "FaceDetection"
     val testUnzipDir = dirSentuhOsFolder + File.separator + "testUnzip"
 
     val fileConfigSocketPath = dirConfig + File.separator + "config.txt"
@@ -122,6 +123,11 @@ object FileUtils {
         val fileSystemCampaign = File(dirSystemCampaign)
         if (!fileSystemCampaign.exists()) {
             fileSystemCampaign.mkdirs()
+        }
+
+        val fileFaceDetection = File(dirFaceDetection)
+        if (!fileFaceDetection.exists()) {
+            fileFaceDetection.mkdirs()
         }
     }
 
@@ -298,4 +304,5 @@ enum class TypeResource(val value: String) {
     DOCX(".docx"),
     DOC(".doc"),
     HTML_FILE(".html"),
+    RSS_FILE(".rss"),
 }

@@ -1,5 +1,4 @@
 import org.gradle.kotlin.dsl.implementation
-import org.jetbrains.kotlin.ir.backend.js.compile
 import java.text.SimpleDateFormat
 import java.util.Date
 
@@ -22,12 +21,12 @@ val dateFormat: String = SimpleDateFormat("yyyyMMdd_HHmmss").format(Date())
 
 android {
     namespace = "com.sentuh.dsv2"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.sentuh.dsv2"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = Versioning.MAJOR * 100 + Versioning.MINOR * 10 + Versioning.PATCH
         versionName = "${Versioning.MAJOR}.${Versioning.MINOR}.${Versioning.PATCH}"
 
@@ -131,6 +130,7 @@ dependencies {
     //android networking
     implementation(libs.bundles.ktor.client)
     implementation(libs.android.networking)
+    implementation(libs.ketch.download)
 
     //view pager compose
     implementation(libs.androidx.foundation)

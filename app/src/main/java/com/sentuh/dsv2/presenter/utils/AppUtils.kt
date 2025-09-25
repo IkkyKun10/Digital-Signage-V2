@@ -6,22 +6,16 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
-import android.media.Image
 import android.media.ImageReader
-import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
-import android.os.Handler
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.View
-import android.view.WindowManager
+import androidx.core.graphics.createBitmap
 import com.sentuh.dsv2.data.utils.FileUtils
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.ByteBuffer
-import androidx.core.graphics.createBitmap
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -177,7 +171,7 @@ object AppUtils {
             val mediaProjection = projectionManager.getMediaProjection(resultCode, data)
 
             // Create virtual display
-            val virtualDisplay = mediaProjection.createVirtualDisplay(
+            val virtualDisplay = mediaProjection?.createVirtualDisplay(
                 "ScreenCapture",
                 width, height, density,
                 DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
@@ -205,8 +199,8 @@ object AppUtils {
 
                 // Release resources
                 image.close()
-                virtualDisplay.release()
-                mediaProjection.stop()
+                virtualDisplay?.release()
+                mediaProjection?.stop()
 
                 Log.d(AppUtils::class.java.simpleName, "Screen screenshot saved to: $screenshotPath")
                 return true

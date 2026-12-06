@@ -2,10 +2,12 @@ package com.sentuh.dsv2.data.utils
 
 import android.os.Environment
 import android.util.Log
+import com.sentuh.dsv2.domain.model.CampaignResultDomain
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -20,7 +22,7 @@ object FileUtils {
         baseRoot.absolutePath + File.separator + Environment.DIRECTORY_DOWNLOADS + File.separator + "NewSentuhOS"
     val dirSentuhOsFolderAndroidUnder12 = baseRoot.absolutePath + File.separator + "NewSentuhOS"
 
-    val dirResource = dirSentuhOsFolder + File.separator + "Resource"
+    val dirResource = dirSentuhOsFolder + File.separator + "Resources"
     val dirViews = dirSentuhOsFolder + File.separator + "Views"
     val dirConfig = dirSentuhOsFolder + File.separator + "Config"
     val dirSystem = dirSentuhOsFolder + File.separator + "System"
@@ -28,17 +30,22 @@ object FileUtils {
     val dirUpdate = dirSentuhOsFolder + File.separator + "Update"
     val dirScreenShoot = dirSentuhOsFolder + File.separator + "ScreenShoot"
     val dirCampaign = dirSentuhOsFolder + File.separator + "Campaign"
-    val dirResourceCampaign = dirCampaign + File.separator + "Resource"
+    val dirResourceCampaign = dirCampaign + File.separator + "Resources"
     val dirViewsCampaign = dirCampaign + File.separator + "Views"
     val dirConfigCampaign = dirCampaign + File.separator + "Config"
     val dirSystemCampaign = dirCampaign + File.separator + "System"
+    val dirFaceDetection = dirSentuhOsFolder + File.separator + "FaceDetection"
+    val testUnzipDir = dirSentuhOsFolder + File.separator + "testUnzip"
 
     val fileConfigSocketPath = dirConfig + File.separator + "config.txt"
     val fileConfigDeviceRegisterPath = dirSystem + File.separator + "device_register.txt"
     val fileConfigCredentialsPath = dirSystem + File.separator + "credentials.txt"
     val fileContentViewerPath = dirViews + File.separator + "content_viewer.txt"
+    val fileCampaignSchedulePath = dirCampaign + File.separator + "campaign_schedule.txt"
+    val fileContentViewerFromDownloadManualOnCmsWebsite =
+        dirSentuhOsFolder + File.separator + "publish.zip"
 
-    val dirResourceAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Resource"
+    val dirResourceAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Resources"
     val dirViewsAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Views"
     val dirConfigAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "Config"
     val dirSystemAndroidUnder12 = dirSentuhOsFolderAndroidUnder12 + File.separator + "System"
@@ -55,7 +62,9 @@ object FileUtils {
     val credentialsFileFromDSv1 = baseRoot.absolutePath + File.separator + "SentuhOS" + File.separator + "System" + File.separator + "credentials.txt"
     val deviceAnalyticFileFromDSv1 = baseRoot.absolutePath + File.separator + "SentuhOS" + File.separator + "System" + File.separator + "device_analytic.txt"
 
-    fun initInternalStorageSentuhFolder() {
+    suspend fun initInternalStorageSentuhFolder(
+        ioDispatcher: CoroutineDispatcher
+    ) = withContext(ioDispatcher) {
         val file = File(dirSentuhOsFolder)
         if (!file.exists()) {
             file.mkdirs()
@@ -115,9 +124,16 @@ object FileUtils {
         if (!fileSystemCampaign.exists()) {
             fileSystemCampaign.mkdirs()
         }
+
+        val fileFaceDetection = File(dirFaceDetection)
+        if (!fileFaceDetection.exists()) {
+            fileFaceDetection.mkdirs()
+        }
     }
 
-    fun saveConfigFromSocketToInternalStorage(data: WebSocketDomain) {
+    suspend fun saveConfigFromSocketToInternalStorage(
+        data: CommandWebsocketData
+    ) = withContext(Dispatchers.IO) {
         try {
             val jsonOptions = Json {
                 encodeDefaults = true
@@ -134,7 +150,9 @@ object FileUtils {
         }
     }
 
-    fun saveConfigDeviceRegisterToInternalStorage(data: RegisterDomain) {
+    suspend fun saveConfigDeviceRegisterToInternalStorage(
+        data: RegisterDomain
+    ) = withContext(Dispatchers.IO) {
         try {
             val jsonOptions = Json {
                 encodeDefaults = true
@@ -151,7 +169,9 @@ object FileUtils {
         }
     }
 
-    fun saveConfigCredentialsToInternalStorage(data: LoginDomain) {
+    suspend fun saveConfigCredentialsToInternalStorage(
+        data: LoginDomain
+    ) = withContext(Dispatchers.IO) {
         try {
             val jsonOptions = Json {
                 encodeDefaults = true
@@ -167,6 +187,28 @@ object FileUtils {
         } catch (e: IOException) {
             e.printStackTrace()
             Log.e("FileUtils", "Error saveConfigCredentialsToInternalStorage: ${e.message}")
+        }
+    }
+
+    suspend fun saveCampaignScheduleToInternalStorage(
+        data: CampaignResultDomain,
+        ioDispatcher: CoroutineDispatcher
+    ) = withContext(ioDispatcher) {
+        try {
+            val jsonOption = Json {
+                encodeDefaults = true
+                ignoreUnknownKeys = true
+                prettyPrint = true
+            }
+
+            val rawJson = jsonOption.encodeToString(data)
+            val path = fileCampaignSchedulePath
+            val file = File(path)
+            file.writeText(rawJson)
+            Log.d("FileUtils", "upsertCampaignScheduleToInternalStorage: ${file.absolutePath}")
+        } catch (e: IOException) {
+            e.printStackTrace()
+            Log.e("FileUtils", "Error upsertCampaignScheduleToInternalStorage: ${e.message}")
         }
     }
 
@@ -190,6 +232,50 @@ object FileUtils {
             Log.e("FileUtils", "Error insertDownloadContentResponseToInternalStorage: ${e.message}")
         }
     }
+
+    suspend fun insertContentViewerCampaignToInternalStorage(
+        data: DownloadContentDomain
+    ) = withContext(Dispatchers.IO) {
+        try {
+            val jsonOption = Json {
+                encodeDefaults = true
+                ignoreUnknownKeys = true
+                prettyPrint = true
+            }
+
+            val rawJson = jsonOption.encodeToString(data)
+            val path = dirViewsCampaign + File.separator + "content_viewer.txt"
+            val file = File(path)
+            file.writeText(rawJson)
+            Log.d("FileUtils", "insertContentViewerCampaignToInternalStorage: ${file.absolutePath}")
+        } catch (e: IOException) {
+            e.printStackTrace()
+            Log.e("FileUtils", "Error insertContentViewerCampaignToInternalStorage: ${e.message}")
+        }
+    }
+    
+    suspend fun deleteAllResourceCampaignInternalStorage() = withContext(Dispatchers.IO) {
+        try {
+            val path = dirResourceCampaign
+            val directory = File(path)
+            if (directory.exists() && directory.isDirectory) {
+                directory.listFiles()?.forEach { file ->
+                    if (file.isDirectory) {
+                        file.deleteRecursively()
+                    } else {
+                        file.delete()
+                    }
+                }
+                Log.d(
+                    "FileUtils",
+                    "deleteAllResourceCampaignInternalStorage: Contents of ${directory.absolutePath} deleted"
+                )
+            }
+        } catch (e: IOException) {
+            e.printStackTrace()
+            Log.e("FileUtils", "Error deleteAllResourceCampaignInternalStorage: ${e.message}")
+        }
+    }
 }
 
 enum class TypeResource(val value: String) {
@@ -197,17 +283,26 @@ enum class TypeResource(val value: String) {
     JPG(".jpg"),
     JPEG(".jpeg"),
     MP4(".mp4"),
+    MPEG(".mpeg"),
+    AVI(".avi"),
+    WEBM(".webm"),
     MKV(".mkv"),
+    MOV(".mov"),
+    MOVIE(".movie"),
+    OGV(".ogv"),
+    MPG(".mpg"),
     TXT(".txt"),
     PDF(".pdf"),
     DATE(".date"),
     CLOCK(".clock"),
     MP3(".mp3"),
-    HTML(".website"),
+    HTML_JSON(".website"),
     PPTX(".pptx"),
     PPT(".ppt"),
     GIF(".gif"),
     EXCEL(".xls"),
     DOCX(".docx"),
     DOC(".doc"),
+    HTML_FILE(".html"),
+    RSS_FILE(".rss"),
 }

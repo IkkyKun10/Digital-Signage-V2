@@ -19,7 +19,6 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -28,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.sentuh.dsv2.domain.model.DataSearchTemplateDomain
 import com.sentuh.dsv2.presenter.ui.component.item.InputTextOutline
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
-import com.sentuh.dsv2.presenter.ui.state.MainState
+import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.ui.theme.DSV2Theme
 import com.sentuh.dsv2.presenter.utils.InputFieldType
 
@@ -40,7 +39,7 @@ import com.sentuh.dsv2.presenter.utils.InputFieldType
 @Composable
 fun DialogSearchTemplate(
     modifier: Modifier = Modifier,
-    state: MainState,
+    state: HomeState,
     sheetState: SheetState,
     onEvent: (HomeEvent) -> Unit,
     onItemClick: (DataSearchTemplateDomain) -> Unit,
@@ -132,7 +131,7 @@ fun ItemSearch(
 fun DialogSearchTemplatePrev() {
     DSV2Theme {
         DialogSearchTemplate(
-            state = MainState(
+            state = HomeState(
                 listTemplate = listOf(
                     DataSearchTemplateDomain(id = 1, name = "Template 1"),
                     DataSearchTemplateDomain(id = 2, name = "Template 2"),

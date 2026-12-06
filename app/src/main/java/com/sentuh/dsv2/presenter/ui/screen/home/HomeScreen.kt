@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.presenter.ui.screen.home
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -49,18 +50,22 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sentuh.dsv2.BuildConfig
 import com.sentuh.dsv2.R
+import com.sentuh.dsv2.presenter.ui.component.dialog.ChangeTemplateDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.DialogSearchTemplate
+import com.sentuh.dsv2.presenter.ui.component.dialog.ListFlashDiskBottomSheet
 import com.sentuh.dsv2.presenter.ui.component.dialog.SimpleAlertDialog
 import com.sentuh.dsv2.presenter.ui.event.HomeEvent
-import com.sentuh.dsv2.presenter.ui.state.MainState
+import com.sentuh.dsv2.presenter.ui.state.HomeState
 import com.sentuh.dsv2.presenter.ui.theme.homeColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -82,10 +87,14 @@ fun HomeScreen(
     playOnClick: () -> Unit,
     settingOnClick: () -> Unit,
     onEvent: (HomeEvent) -> Unit,
-    state: MainState
+    state: HomeState,
+    changeTemplateOnClick: () -> Unit
 ) {
+    val context = LocalContext.current
     var openAlertDialogUpdate by remember { mutableStateOf(false) }
     var openDialogSearchTemplate by remember { mutableStateOf(false) }
+    var openDialogChangeTemplate by remember { mutableStateOf(false) }
+    var openDialogChangeTemplateFlashdisk by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
     val currentDateTime = remember { mutableStateOf(Calendar.getInstance()) }
@@ -149,7 +158,8 @@ fun HomeScreen(
         // Tampilan Tanggal dan Waktu
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(bottom = 48.dp)
+            modifier = Modifier
+                .padding(bottom = 48.dp)
                 .fillMaxWidth()
         ) {
             Text(text = formattedTime, fontSize = 48.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
@@ -159,14 +169,16 @@ fun HomeScreen(
                 text = "${state.template.id}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = Color.White,
+                textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "${state.template.name} | Version ${state.template.version}",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = Color.White,
+                textAlign = TextAlign.Center
             )
         }
 
@@ -226,7 +238,8 @@ fun HomeScreen(
                             }
 
                             "Change Template" -> {
-                                openDialogSearchTemplate = true
+                                changeTemplateOnClick.invoke()
+                                openDialogChangeTemplate = true
                             }
 
                             else -> {
@@ -236,7 +249,7 @@ fun HomeScreen(
                     }
                 )
             }
-            // Tombol Asisten AI dengan warna gradien khusus
+            // Tombol Settings dengan warna gradien khusus
             item {
                 AppButton(
                     text = "Setting ✨",
@@ -278,6 +291,23 @@ fun HomeScreen(
         )
     }
 
+    if (openDialogChangeTemplate) {
+        ChangeTemplateDialog(
+            onDismissDialog = {
+                openDialogChangeTemplate = false
+            },
+            onDialogSearchTemplateClick = {
+                openDialogSearchTemplate = true
+                openDialogChangeTemplate = false
+            },
+            onFromFlashDiskClick = {
+                onEvent(HomeEvent.OnGetListFileFromUSB)
+                openDialogChangeTemplateFlashdisk = true
+                openDialogChangeTemplate = false
+            }
+        )
+    }
+
     if (openDialogSearchTemplate) {
         DialogSearchTemplate(
             modifier = Modifier,
@@ -285,7 +315,7 @@ fun HomeScreen(
             onEvent = onEvent,
             sheetState = sheetState,
             onItemClick = { template ->
-                onEvent(HomeEvent.onPickTemplateResult(template.id ?: 0))
+                onEvent(HomeEvent.OnPickTemplateResult(template.id ?: 0))
                 scope.launch {
                     sheetState.hide()
                 }.invokeOnCompletion {
@@ -296,6 +326,25 @@ fun HomeScreen(
             },
             onDismissDialog = {
                 openDialogSearchTemplate = false
+            }
+        )
+    }
+
+    if (openDialogChangeTemplateFlashdisk) {
+        ListFlashDiskBottomSheet(
+            modifier = Modifier,
+            state = state,
+            onEvent = onEvent,
+            sheetState = sheetState,
+            onItemClick = {
+                Toast.makeText(
+                    context,
+                    "Copy file $it ke Storage android",
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            onDismissDialog = {
+                openDialogChangeTemplateFlashdisk = false
             }
         )
     }
@@ -360,6 +409,7 @@ fun MyHomeScreenPreview() {
         playOnClick = {},
         settingOnClick = {},
         onEvent = {},
-        state = MainState(),
+        state = HomeState(),
+        changeTemplateOnClick = {}
     )
 }

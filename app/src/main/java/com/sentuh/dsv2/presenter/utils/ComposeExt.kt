@@ -1,9 +1,11 @@
 package com.sentuh.dsv2.presenter.utils
 
+import android.util.Log
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalDensity
@@ -16,19 +18,25 @@ import java.io.File
  */
 
 @Composable
-fun pxToDp(px: Float) : Dp {
+fun pxToDp(px: Float): Dp {
     val density = LocalDensity.current
     return with(density) { px.toDp() }
 }
 
 @Composable
-fun rememberFileResource(nameFile: String) : File? {
-    return if (nameFile.isNotBlank()) {
-        val myFile = File("${FileUtils.dirResource}/$nameFile")
-        if (myFile.exists()) {
-            rememberSaveable { myFile }
-        } else null
-    } else null
+fun rememberFileResource(nameFile: String, isCampaignActive: Boolean): File? {
+    return remember(nameFile, isCampaignActive) {
+        if (nameFile.isBlank()) {
+            Log.d("rememberFileResource", "nameFile is empty")
+            return@remember null
+        }
+
+        if (isCampaignActive) {
+            File("${FileUtils.dirResourceCampaign}/$nameFile")
+        } else {
+            File("${FileUtils.dirResource}/$nameFile")
+        }
+    }
 }
 
 @Composable

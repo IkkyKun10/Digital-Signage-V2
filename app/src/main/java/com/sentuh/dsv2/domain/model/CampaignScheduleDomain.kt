@@ -1,10 +1,13 @@
 package com.sentuh.dsv2.domain.model
 
+import kotlinx.serialization.Serializable
+
 /**
  * @author riezky maisyar
  */
 
-data class CampaignDomain(
+@Serializable
+data class CampaignScheduleDomain(
     val id: Int? = null,
     val name: String? = null,
     val description: String? = null,

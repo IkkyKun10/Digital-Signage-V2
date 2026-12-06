@@ -6,14 +6,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.Environment
 import android.util.Log
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.room.withTransaction
+import com.ketch.Ketch
+import com.ketch.Status
 import com.sentuh.dsv2.BuildConfig
 import com.sentuh.dsv2.data.local.db.DSignageDb
 import com.sentuh.dsv2.data.remote.api.ApiClient
+import com.sentuh.dsv2.data.remote.api.XmlParser
 import com.sentuh.dsv2.data.remote.model.CampaignResultDto
 import com.sentuh.dsv2.data.remote.model.DownloadContentDto
 import com.sentuh.dsv2.data.remote.model.ErrorResponse
@@ -23,6 +27,7 @@ import com.sentuh.dsv2.data.remote.model.RegisterDto
 import com.sentuh.dsv2.data.remote.model.TemplateInfoDto
 import com.sentuh.dsv2.data.remote.model.TemplateResultDto
 import com.sentuh.dsv2.data.remote.model.TemplateVersionDto
+import com.sentuh.dsv2.data.remote.model.TimeServerDto
 import com.sentuh.dsv2.data.remote.model.WebSocketDto
 import com.sentuh.dsv2.data.remote.payload.LoginPayload
 import com.sentuh.dsv2.data.remote.payload.MediaAnalyticItem
@@ -33,17 +38,22 @@ import com.sentuh.dsv2.data.remote.ws.WebSocketDataSource
 import com.sentuh.dsv2.data.utils.ErrorType
 import com.sentuh.dsv2.data.utils.FileUtils
 import com.sentuh.dsv2.data.utils.Resource
+import com.sentuh.dsv2.data.utils.jsonOption
 import com.sentuh.dsv2.domain.model.CampaignResultDomain
+import com.sentuh.dsv2.domain.model.CampaignScheduleDomain
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
+import com.sentuh.dsv2.domain.model.FaceDetection
 import com.sentuh.dsv2.domain.model.LoginDomain
 import com.sentuh.dsv2.domain.model.MediaAnalyticItemDomain
 import com.sentuh.dsv2.domain.model.MessageDomain
 import com.sentuh.dsv2.domain.model.RegisterDomain
+import com.sentuh.dsv2.domain.model.RssFeed
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
 import com.sentuh.dsv2.domain.model.TemplateInfoDomain
 import com.sentuh.dsv2.domain.model.TemplateResultDomain
 import com.sentuh.dsv2.domain.model.TemplateVersionDomain
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.model.TimeServerDomain
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.ktor.client.call.body
@@ -53,12 +63,18 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.utils.io.errors.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import java.io.File
 import javax.inject.Inject
@@ -73,9 +89,15 @@ class DSignageRepositoryImpl @Inject constructor(
     private val webSocketDataSource: WebSocketDataSource,
     private val pusher: AndroidPusherConnectSource,
     private val db: DSignageDb,
+    private val xmlParser: XmlParser,
+    private val ketch: Ketch,
     @ApplicationContext private val context: Context
 ) : DSignageRepository {
-    override fun login(hostUrl: String, username: String, password: String): Flow<Resource<LoginDomain, ErrorResponse>> {
+    override fun login(
+        hostUrl: String,
+        username: String,
+        password: String
+    ): Flow<Resource<LoginDomain, ErrorResponse>> {
         return flow {
             emit(Resource.Loading())
 
@@ -89,7 +111,8 @@ class DSignageRepositoryImpl @Inject constructor(
                         ErrorType.CLIENT_EXCEPTION,
                         e.response.body<ErrorResponse>().message ?: e.message,
                         null
-                    ))
+                    )
+                )
                 e.printStackTrace()
                 return@flow
             } catch (e: ServerResponseException) {
@@ -98,7 +121,8 @@ class DSignageRepositoryImpl @Inject constructor(
                         ErrorType.SERVER_EXCEPTION,
                         e.response.body<ErrorResponse>().message ?: e.message,
                         null
-                    ))
+                    )
+                )
                 e.printStackTrace()
                 return@flow
             } catch (e: HttpRequestTimeoutException) {
@@ -148,7 +172,8 @@ class DSignageRepositoryImpl @Inject constructor(
                         ErrorType.CLIENT_EXCEPTION,
                         e.response.body<ErrorResponse>().message ?: e.message,
                         null
-                    ))
+                    )
+                )
                 e.printStackTrace()
                 return@flow
             } catch (e: ServerResponseException) {
@@ -157,7 +182,8 @@ class DSignageRepositoryImpl @Inject constructor(
                         ErrorType.SERVER_EXCEPTION,
                         e.response.body<ErrorResponse>().message ?: e.message,
                         null
-                    ))
+                    )
+                )
                 e.printStackTrace()
                 return@flow
             } catch (e: HttpRequestTimeoutException) {
@@ -195,7 +221,8 @@ class DSignageRepositoryImpl @Inject constructor(
         hostUrl: String,
         idContent: String,
         idDevice: String,
-        fromChangeTemplate: Boolean
+        fromChangeTemplate: Boolean,
+        isCampaign: Boolean
     ): Flow<Resource<DownloadContentDomain, ErrorResponse>> {
         return flow {
             emit(Resource.Loading())
@@ -205,7 +232,8 @@ class DSignageRepositoryImpl @Inject constructor(
                     hostUrl = hostUrl,
                     templateId = idContent,
                     deviceId = idDevice,
-                    fromChangeTemplate = fromChangeTemplate
+                    fromChangeTemplate = fromChangeTemplate,
+                    isCampaign = isCampaign
                 ).body<DownloadContentDto>()
             } catch (e: ClientRequestException) {
                 emit(
@@ -213,7 +241,8 @@ class DSignageRepositoryImpl @Inject constructor(
                         ErrorType.CLIENT_EXCEPTION,
                         e.response.body<ErrorResponse>().message ?: e.message,
                         null
-                    ))
+                    )
+                )
                 e.printStackTrace()
                 return@flow
             } catch (e: ServerResponseException) {
@@ -222,7 +251,8 @@ class DSignageRepositoryImpl @Inject constructor(
                         ErrorType.SERVER_EXCEPTION,
                         e.response.body<ErrorResponse>().message ?: e.message,
                         null
-                    ))
+                    )
+                )
                 e.printStackTrace()
                 return@flow
             } catch (e: HttpRequestTimeoutException) {
@@ -285,9 +315,10 @@ class DSignageRepositoryImpl @Inject constructor(
 
     override fun connectForContentDSignageWebSockets(
         wsUrl: String,
-        data: SubscribeToChannelModel
+        subscribe: SubscribeToChannelModel
     ): Flow<WebSocketDto> {
-        return webSocketDataSource.connectForContentDSignageWebSockets(wsUrl, data)
+        /*webSocketDataSource.connectForContentDSignageWebSockets(wsUrl, subscribe)*/
+        return webSocketDataSource.listenSocketWithReConnection(wsUrl, subscribe)
     }
 
     override fun getPusherFromServer(idDevice: String): Flow<String> {
@@ -298,7 +329,7 @@ class DSignageRepositoryImpl @Inject constructor(
 //        webSocketDataSource.subscribeToChannel(data)
     }
 
-    override suspend fun insertWebSocketEvent(data: WebSocketDomain, idDevice: Int) {
+    override suspend fun insertCommandWebSocketToLocal(data: CommandWebsocketData, idDevice: Int) {
         try {
             val entity = data.toEntity(idDevice)
             db.dao.upsertWebSocketEvent(entity)
@@ -309,7 +340,7 @@ class DSignageRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getWebSocketEvent(idDevice: String): Flow<WebSocketDomain?> {
+    override fun getWebSocketDataFromLocal(idDevice: String): Flow<CommandWebsocketData?> {
         return db.dao.getWebSocketEvent(idDevice).map { it?.toDomain() }
     }
 
@@ -327,14 +358,37 @@ class DSignageRepositoryImpl @Inject constructor(
         urlDownload: String,
         nameFile: String,
         context: Context,
+        isCampaign: Boolean,
         onFinish: (filePath: String) -> Unit
     ) {
-        val directoryResource = File(FileUtils.dirResource)
-        val filesResource = directoryResource.listFiles()?.map { it.name }
-        if (filesResource?.contains(nameFile)?.not() == true) {
-            apiClient.downloadFileContent(urlDownload, nameFile, context, onFinish)
+        if (nameFile.endsWith(".rss")) {
+            val id = xmlParser.downloadRssFile(urlDownload, nameFile, isCampaign)
+            val result = ketch.observeDownloadById(id)
+                .filter { it?.status == Status.SUCCESS }
+                .firstOrNull()
+            if (result != null) {
+                onFinish(
+                    "path: ${result.path}\nfilename: ${result.fileName}"
+                )
+            }
         } else {
-            Log.e(TAG, "downloadFileContent: $nameFile File content is available, Download ignore...!")
+            val directoryResource = if (isCampaign) {
+                File(FileUtils.dirResourceCampaign)
+            } else {
+                File(FileUtils.dirResource)
+            }
+            val filesResource = directoryResource.listFiles()?.map { it.name }
+            if (filesResource?.contains(nameFile)?.not() == true) {
+                apiClient.downloadFileContent(
+                    urlDownload = urlDownload,
+                    nameFile = nameFile,
+                    context = context,
+                    isCampaign = isCampaign,
+                    onFinish = onFinish
+                )
+            } else {
+                Log.e(TAG, "downloadFileContent: $nameFile File content is available, Download ignore...!")
+            }
         }
     }
 
@@ -355,11 +409,16 @@ class DSignageRepositoryImpl @Inject constructor(
             }
 
             // Mengatur DownloadManager untuk mengunduh file APK
-            val request = DownloadManager.Request(url.toUri()).apply {
+            val request = DownloadManager.Request(
+                url.toUri()
+            ).apply {
                 setMimeType("application/vnd.android.package-archive")
                 setTitle("Mengunduh Pembaruan")
                 setDescription("Harap tunggu hingga unduhan selesai.")
-                setDestinationInExternalPublicDir(FileUtils.dirUpdate, fileName)
+                setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DOWNLOADS,
+                    "NewSentuhOS/Update/$fileName"
+                )
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             }
             Log.e(TAG, "downloadAndInstallApk: Download Progress")
@@ -496,6 +555,7 @@ class DSignageRepositoryImpl @Inject constructor(
                     in 200..299 -> {
                         responseHttp.body<TemplateInfoDto>()
                     }
+
                     else -> {
                         emit(
                             Resource.Error(
@@ -554,6 +614,7 @@ class DSignageRepositoryImpl @Inject constructor(
                     in 200..299 -> {
                         responseHttp.body<TemplateVersionDto>()
                     }
+
                     else -> {
                         emit(
                             Resource.Error(
@@ -607,12 +668,14 @@ class DSignageRepositoryImpl @Inject constructor(
                     in 200..299 -> {
                         responseHttp.body<MessageDto>()
                     }
+
                     else -> {
                         emit(
                             Resource.Error(
-                                ErrorType.HTTP_EXCEPTION,
-                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
-                                null
+                                statusCode = ErrorType.HTTP_EXCEPTION,
+                                message = responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                data = null,
+                                errorResponse = responseHttp.body<ErrorResponse>()
                             )
                         )
                         return@flow
@@ -660,6 +723,7 @@ class DSignageRepositoryImpl @Inject constructor(
                     in 200..299 -> {
                         responseHttp.body<CampaignResultDto>()
                     }
+
                     else -> {
                         emit(
                             Resource.Error(
@@ -694,6 +758,42 @@ class DSignageRepositoryImpl @Inject constructor(
                 return@flow
             }
 
+            try {
+                withContext(Dispatchers.IO) {
+                    db.withTransaction {
+                        db.dao.deleteAllCampaignSchedule()
+                        Log.d(TAG, "deleteAllCampaignSchedule to DB: Success!")
+                        // Upsert campaigns to DB
+                        response.campaigns?.map {
+                            db.dao.upsertCampaignScheduleToEntity(it.toEntity())
+                            Log.i(TAG, "upsertCampaignSchedule: Campaign ID (${it.id}) to DB: Success!")
+                        }
+                    }
+                }
+            } catch (e: kotlinx.io.IOException) {
+                e.printStackTrace()
+                Log.e(TAG, "Fail write and delete All Campaign: ${e.message}")
+                emit(
+                    Resource.Error(
+                        ErrorType.IO_EXCEPTION,
+                        e.message.toString(),
+                        null
+                    )
+                )
+                return@flow
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Log.e(TAG, "Fail write and delete All Campaign: ${e.message}")
+                emit(
+                    Resource.Error(
+                        ErrorType.UNKNOWN_EXCEPTION,
+                        e.message.toString(),
+                        null
+                    )
+                )
+                return@flow
+            }
+
             val domain = response.toDomain()
             emit(Resource.Success(domain))
         }
@@ -713,6 +813,7 @@ class DSignageRepositoryImpl @Inject constructor(
                     in 200..299 -> {
                         responseHttp.body<TemplateResultDto>()
                     }
+
                     else -> {
                         emit(
                             Resource.Error(
@@ -767,6 +868,7 @@ class DSignageRepositoryImpl @Inject constructor(
                     in 200..299 -> {
                         responseHttp.body<MessageDto>()
                     }
+
                     else -> {
                         emit(
                             Resource.Error(
@@ -812,31 +914,35 @@ class DSignageRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun insertMediaAnalytics(mediaAnalytic: MediaAnalyticItemDomain) : Boolean {
+    override suspend fun insertMediaAnalytics(mediaAnalytic: MediaAnalyticItemDomain): Boolean {
         val entity = mediaAnalytic.toEntity()
-        return try {
-            db.withTransaction {
-                db.dao.upsertMediaAnalytics(entity)
-                Log.d(TAG, "insertMediaAnalytics to DB: Success!")
-                true
+        return withContext(Dispatchers.IO) {
+            try {
+                db.withTransaction {
+                    db.dao.upsertMediaAnalytics(entity)
+                    Log.d(TAG, "insertMediaAnalytics to DB: Success!")
+                    true
+                }
+            } catch (e: java.io.IOException) {
+                e.printStackTrace()
+                Log.e(TAG, "insertMediaAnalytics: Failed")
+                false
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Log.e(TAG, "insertMediaAnalytics: Failed")
+                false
             }
-        } catch (e: java.io.IOException) {
-            e.printStackTrace()
-            Log.e(TAG, "insertMediaAnalytics: Failed")
-            false
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Log.e(TAG, "insertMediaAnalytics: Failed")
-            false
         }
     }
 
     override suspend fun deleteAllMediaAnalytics(): Boolean {
         return try {
-            db.withTransaction {
-                db.dao.deleteAllMediaAnalytics()
-                Log.d(TAG, "deleteAllMediaAnalytics to DB: Success!")
-                true
+            withContext(Dispatchers.IO) {
+                db.withTransaction {
+                    db.dao.deleteAllMediaAnalytics()
+                    Log.d(TAG, "deleteAllMediaAnalytics to DB: Success!")
+                    true
+                }
             }
         } catch (e: java.io.IOException) {
             e.printStackTrace()
@@ -847,6 +953,179 @@ class DSignageRepositoryImpl @Inject constructor(
             Log.e(TAG, "deleteAllMediaAnalytics: Failed")
             false
         }
+    }
+
+    override fun getMediaAnalyticsByFilename(filename: String): Flow<MediaAnalyticItemDomain?> {
+        return db.dao.getMediaAnalyticsByFilename(filename).map { it?.toDomain() }
+    }
+
+    override fun getCampaignScheduleListFromEntity(): Flow<List<CampaignScheduleDomain>> {
+        return db.dao.getListCampaignSchedule().map { list ->
+            list.map { it.toDomain() }
+        }
+    }
+
+    override suspend fun deleteAllCampaignSchedule(): Boolean {
+        return try {
+            withContext(Dispatchers.IO) {
+                db.withTransaction {
+                    db.dao.deleteAllCampaignSchedule()
+                    Log.d(TAG, "deleteAllCampaignSchedule to DB: Success!")
+                    true
+                }
+            }
+        } catch (e: java.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteAllCampaignSchedule: Failed")
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteAllCampaignSchedule: Failed")
+            false
+        }
+    }
+
+    override fun getTimeServer(hostUrl: String, deviceId: String): Flow<Resource<TimeServerDomain, ErrorResponse>> {
+        return flow {
+            emit(Resource.Loading())
+
+            val response = try {
+                val responseHttp = apiClient.getTimeServer(hostUrl, deviceId)
+                when (responseHttp.status.value) {
+                    in 200..299 -> {
+                        responseHttp.body<TimeServerDto>()
+                    }
+
+                    else -> {
+                        emit(
+                            Resource.Error(
+                                ErrorType.HTTP_EXCEPTION,
+                                responseHttp.body<ErrorResponse>().message ?: "Unknown error",
+                                null
+                            )
+                        )
+                        return@flow
+                    }
+                }
+            } catch (e: HttpRequestTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SocketTimeoutException) {
+                emit(Resource.Error(ErrorType.TIMEOUT_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: kotlinx.io.IOException) {
+                emit(Resource.Error(ErrorType.IO_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: SerializationException) {
+                emit(Resource.Error(ErrorType.SERIALIZATION_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                emit(Resource.Error(ErrorType.UNKNOWN_EXCEPTION, e.message.toString(), null))
+                e.printStackTrace()
+                return@flow
+            }
+
+            val domain = response.toDomain()
+            emit(Resource.Success(domain))
+        }
+    }
+
+    override suspend fun insertCampaignContentToEntity(
+        campaignContentDomain: DownloadContentDomain,
+        deviceId: String,
+        campaignId: String
+    ): Boolean {
+        return try {
+            withContext(Dispatchers.IO) {
+                db.withTransaction {
+                    db.dao.upsertDownloadCampaignContent(
+                        campaignContentDomain.toCampaignEntity(deviceId, campaignId)
+                    )
+                    Log.d(TAG, "insertCampaignContentToEntity to DB: Success!")
+                    true
+                }
+            }
+        } catch (e: kotlinx.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "insertCampaignContentToEntity: Failed")
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "insertCampaignContentToEntity: Failed")
+            false
+        }
+    }
+
+    override fun getCampaignContentFromDB(campaignId: String): Flow<DownloadContentDomain?> {
+        return db.dao.getCampaignContent(campaignId).map { it?.toDomain() }
+    }
+
+    override suspend fun deleteAllCampaignContentAtDB(): Boolean {
+        return try {
+            withContext(Dispatchers.IO) {
+                db.withTransaction {
+                    db.dao.deleteAllCampaignContentFromDB()
+                    Log.d(TAG, "deleteCampaignContentAtDB to DB: Success!")
+                    true
+                }
+            }
+        } catch (e: kotlinx.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteCampaignContentAtDB: Failed")
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteCampaignContentAtDB: Failed")
+            false
+        }
+    }
+
+    override suspend fun deleteCampaignContentAtDB(
+        campaignId: String,
+    ): Boolean {
+        return try {
+            withContext(Dispatchers.IO) {
+                db.withTransaction {
+                    db.dao.deleteCampaignContentAtDB(campaignId)
+                    Log.d(TAG, "deleteCampaignContentAtDB with campaignId: $campaignId => Success!")
+                    true
+                }
+            }
+        } catch (e: kotlinx.io.IOException) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteCampaignContentAtDB: Failed")
+            false
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e(TAG, "deleteCampaignContentAtDB: Failed")
+            false
+        }
+    }
+
+    override suspend fun saveCurrentContentToInternalStorage(
+        dataContent: FaceDetection,
+        file: File
+    ): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val dto = dataContent.toSerializer()
+            val jsonString = jsonOption.encodeToString(dto)
+            file.writeText(jsonString)
+            Log.d(TAG, "saveCurrentContentToInternalStorage: Success!, path: ${file.absolutePath}")
+            true
+        } catch (e: SerializationException) {
+            e.printStackTrace()
+            Log.e(TAG, "saveCurrentContentToInternalStorage: Failed")
+            false
+        }
+    }
+
+    override suspend fun getRssTemplate(url: String): RssFeed? {
+        return xmlParser.fetchAndParseRss(url)
     }
 
     companion object {

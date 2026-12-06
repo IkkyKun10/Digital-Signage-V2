@@ -1,65 +1,70 @@
 [versions]
 accompanistSystemuicontrollerVersion = "0.36.0"
-agp = "8.7.2"
+agp = "8.13.0"
 androidNetworking = "1.0.4"
 batikTranscoder = "1.14"
 bouquet = "1.1.2"
-fragment = "1.8.8"
+storageprovider = "0.6.2"
+usb-core = "0.10.0"
+fragment = "1.8.9"
 gson = "2.13.1"
 itextpdf = "5.5.13.3"
 javaWebsocket = "1.6.0"
-kotlin = "2.0.21"
-coreKtx = "1.15.0"
+kotlin = "2.1.21"
+coreKtx = "1.17.0"
 junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.6.1"
-lifecycleRuntimeKtx = "2.9.1"
+lifecycleRuntimeKtx = "2.9.3"
 activityCompose = "1.10.1"
-composeBom = "2025.06.01"
+composeBom = "2025.08.01"
 floatingWindowVersion = "1.1.1"
 accompanistSystemuicontroller = "0.36.0"
-kotlin-ksp = "2.0.21-1.0.28"
-ktorClientCore = "3.0.3"
+kotlin-ksp = "2.1.21-2.0.1"
+ktorClientCore = "3.2.3"
 playServicesLocation = "21.3.0"
 activity-ktx-ver = "1.10.1"
-material-ver = "1.12.0"
+material-ver = "1.13.0"
 constraintLayout-ver = "2.2.1"
-composeAnimation = "1.8.3"
+composeAnimation = "1.9.0"
 poi = "5.2.3"
 zxingAndroidEmbedded = "4.3.0"
 coilCompose = "2.7.0"
-dagger-hilt = "2.56.2"
-datastore-ver = "1.0.0"
+dagger-hilt = "2.57.1"
+datastore-ver = "1.1.7"
 lottie-compose = "6.6.7"
 hiltNavigationCompose = "1.2.0"
-navigationCompose = "2.9.0"
+navigationCompose = "2.9.3"
 kotlinxCoroutinesCore = "1.10.2"
 accompanistPermissions = "0.37.3"
 materialIconsExtended = "1.7.8"
-workRuntimeKtx = "2.10.0"
+workRuntimeKtx = "2.10.3"
 zxing-core-version = "3.4.1"
-media3Exoplayer = "1.7.1"
+media3Exoplayer = "1.8.0"
 roomRuntime = "2.7.2"
-roomCompiler = "2.7.2"
-hiltWork = "1.1.0-alpha01"
-kotlinxSerializationJson = "1.7.3"
-foundation = "1.8.3"
+hiltWork = "1.2.0"
+kotlinxSerializationJson = "1.8.1"
+foundation = "1.9.0"
 cameraCore = "1.4.2"
 composeWebview = "0.33.6"
 constraintlayoutCompose = "1.1.1"
-pusher = "2.2.1"
-usbSerial = "3.8.1"
+pusher = "2.4.4"
+usbSerial = "3.9.0"
 timerx = "3.1.0"
-navigationUiKtx = "2.9.0"
+navigationUiKtx = "2.9.3"
 appcompat = "1.7.1"
+ketch = "2.0.5"
 
 [libraries]
 android-networking = { module = "com.github.amitshekhariitbhu.Fast-Android-Networking:android-networking", version.ref = "androidNetworking" }
+ketch-download = { module = "com.github.khushpanchal:Ketch", version.ref = "ketch" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-fragment-compose = { module = "androidx.fragment:fragment-compose", version.ref = "fragment" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment" }
 batik-transcoder = { module = "org.apache.xmlgraphics:batik-transcoder", version.ref = "batikTranscoder" }
 bouquet = { module = "io.github.grizzi91:bouquet", version.ref = "bouquet" }
+storageprovider = { module = "me.jahnen.libaums:storageprovider", version.ref = "storageprovider" }
+usb-core = { module = "me.jahnen.libaums:core", version.ref = "usb-core" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 itextpdf = { module = "com.itextpdf:itextpdf", version.ref = "itextpdf" }
 java-websocket = { module = "org.java-websocket:Java-WebSocket", version.ref = "javaWebsocket" }
@@ -114,7 +119,7 @@ androidx-foundation = { module = "androidx.compose.foundation:foundation", versi
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hiltWork" }
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hiltWork" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
-androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomCompiler" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 compose-webview = { module = "io.github.kevinnzou:compose-webview", version.ref = "composeWebview" }
@@ -167,4 +172,5 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 daggerHiltApp = { id = "com.google.dagger.hilt.android", version.ref = "dagger-hilt" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-room = { id = "androidx.room", version.ref = "roomRuntime" }
 

@@ -1,6 +1,8 @@
 package com.sentuh.dsv2.presenter.ui.event
 
+import com.sentuh.dsv2.domain.model.FaceDetection
 import com.sentuh.dsv2.domain.model.MediaAnalyticItemDomain
+import me.jahnen.libaums.core.fs.UsbFile
 
 /**
  * @author riezky maisyar
@@ -20,5 +22,15 @@ sealed interface HomeEvent {
         val query: String
     ) : HomeEvent
 
-    data class onPickTemplateResult(val templateId: Int) : HomeEvent
+    data class OnPickTemplateResult(val templateId: Int) : HomeEvent
+
+    data object OnGetListFileFromUSB : HomeEvent
+
+    data class OnActionCopyFileToExternalStorage(val usbFile: UsbFile) : HomeEvent
+
+    data class OnSaveCurrentContentToInternalStorage(
+        val currentContent: FaceDetection
+    ) : HomeEvent
+
+    data class OnRequestRssFromXmlWebsite(val url: String) : HomeEvent
 }

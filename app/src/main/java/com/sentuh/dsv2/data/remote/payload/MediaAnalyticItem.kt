@@ -19,10 +19,10 @@ data class MediaAnalyticItem (
     var filename: String? = null,
 
     @SerialName("impression")
-    var impression: Int? = null,
+    var impression: Int = 0,
 
     @SerialName("clicks")
-    var clicks: Int? = null,
+    var clicks: Int = 0,
 
     @SerialName("people")
     var people: Int? = 0,

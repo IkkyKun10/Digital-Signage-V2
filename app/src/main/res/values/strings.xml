@@ -28,4 +28,7 @@
     <string name="desc_iot_dialog">Fitur sedang dalam tahap pengembangan</string>
     <string name="ok">OK</string>
     <string name="restore">Restore</string>
+    <string name="change_template_from_server">Change template from Server</string>
+    <string name="change_template_from_flash_disk">Change template from flash-disk</string>
+    <string name="daftar_file_flash_disk">Daftar file Flash Disk</string>
 </resources>

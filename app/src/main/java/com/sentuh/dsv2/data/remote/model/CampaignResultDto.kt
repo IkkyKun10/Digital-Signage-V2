@@ -21,12 +21,12 @@ data class CampaignResultDto(
     val campaigns: List<CampaignDto>? = emptyList(),
 
     @SerialName("members")
-    val members: List<MemberDto?>? = emptyList(),
+    val members: List<MemberDto>? = emptyList(),
 ) {
     fun toDomain() = CampaignResultDomain(
         status = status,
         message = message,
         campaigns = campaigns?.map { it.toDomain() } ?: emptyList(),
-        members = members?.map { it?.toDomain() } ?: emptyList()
+        members = members?.map { it.toDomain() } ?: emptyList(),
     )
 }

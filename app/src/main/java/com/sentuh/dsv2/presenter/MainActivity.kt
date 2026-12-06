@@ -5,7 +5,14 @@ import android.Manifest.permission.READ_EXTERNAL_STORAGE
 import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.Manifest.permission.READ_MEDIA_VIDEO
 import android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.usb.UsbDevice
+import android.hardware.usb.UsbManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +20,7 @@ import android.os.Environment
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,9 +63,7 @@ import com.sentuh.dsv2.presenter.route.Route
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingDialog
 import com.sentuh.dsv2.presenter.ui.component.dialog.LoadingWithIndicator
 import com.sentuh.dsv2.presenter.ui.event.AuthValidationEvent
-import com.sentuh.dsv2.presenter.ui.event.HomeEvent
 import com.sentuh.dsv2.presenter.ui.screen.home.HomeScreen
-import com.sentuh.dsv2.presenter.ui.screen.home.MainViewModel
 import com.sentuh.dsv2.presenter.ui.screen.play.ContentScreen
 import com.sentuh.dsv2.presenter.ui.screen.setting.AuthViewModel
 import com.sentuh.dsv2.presenter.ui.screen.setting.SettingScreen
@@ -72,6 +78,30 @@ import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    private val ACTION_USB_PERMISSION = "com.sentuh.dsv2.USB_PERMISSION"
+    private lateinit var usbManager: UsbManager
+
+    private val usbReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == ACTION_USB_PERMISSION) {
+                synchronized(this) {
+                    val device = intent.getParcelableExtra<UsbDevice>(
+                        UsbManager.EXTRA_DEVICE
+                    )
+
+                    if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
+                        device?.apply {
+                            // call method to set up device communication
+                            Log.d("MainActivity", "USB permission granted for device ${device.deviceName}")
+                        }
+                    } else {
+                        Log.d("MainActivity", "USB permission denied for device ${device?.deviceName}")
+                    }
+                }
+            }
+        }
+    }
 
     // Register launcher for multiple permissions
     private val requestMultiplePermissionsLauncher =
@@ -123,6 +153,30 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
+        val permissionIntent = PendingIntent.getBroadcast(
+            this,
+            0,
+            Intent(ACTION_USB_PERMISSION),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        val filterIntent = IntentFilter(ACTION_USB_PERMISSION)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(
+                usbReceiver,
+                filterIntent,
+                Context.RECEIVER_NOT_EXPORTED
+            )
+        } else {
+            @SuppressLint("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(
+                usbReceiver,
+                filterIntent,
+            )
+        }
+
         // Membuat konten aplikasi tampil di bawah status bar
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // Menyembunyikan status bar
@@ -167,7 +221,7 @@ class MainActivity : AppCompatActivity() {
                 ) { innerPadding ->
                     val mainViewModel = hiltViewModel<MainViewModel>()
 
-                    val contentMediaData by mainViewModel.contentMediaData.collectAsStateWithLifecycle()
+                    val mainState by mainViewModel.state.collectAsStateWithLifecycle()
 
                     val navController = rememberNavController()
                     NavHost(
@@ -192,6 +246,7 @@ class MainActivity : AppCompatActivity() {
                                         popUpTo(Route.Splash) {
                                             inclusive = true
                                         }
+                                        launchSingleTop = true
                                     }
                                 }
                             )
@@ -199,10 +254,10 @@ class MainActivity : AppCompatActivity() {
                         composable<Route.Home> {
                             var isLoadingUpdate by remember { mutableStateOf(false) }
                             var progressUpdate by remember { mutableFloatStateOf(0f) }
-                            val mainState by mainViewModel.mainState.collectAsStateWithLifecycle()
+                            val homeState by mainViewModel.homeState.collectAsStateWithLifecycle()
 
                             LaunchedEffect(key1 = Unit) {
-                                mainViewModel.loadingUpdateAppState.collect {
+                                mainViewModel.eventsUpdateAppState.collect {
                                     when (it) {
                                         is UpdateAppEvent.UpdateProgressAppState -> {
                                             isLoadingUpdate = true
@@ -221,6 +276,7 @@ class MainActivity : AppCompatActivity() {
                                                 popUpTo(Route.Home) {
                                                     inclusive = true
                                                 }
+                                                launchSingleTop = true
                                             }
                                         }
                                     }
@@ -231,13 +287,21 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 playOnClick = {
-                                    navController.navigate(Route.Content)
+                                    navController.navigate(Route.Content) {
+                                        popUpTo(Route.Home) {
+                                            inclusive = true
+                                        }
+                                        launchSingleTop = true
+                                    }
                                 },
                                 settingOnClick = {
                                     navController.navigate(Route.Setting)
                                 },
                                 onEvent = mainViewModel::onEvent,
-                                state = mainState,
+                                state = homeState,
+                                changeTemplateOnClick = {
+                                    requestPermissionUSBDevice(permissionIntent)
+                                }
                             )
 
                             if (isLoadingUpdate) {
@@ -249,7 +313,7 @@ class MainActivity : AppCompatActivity() {
                         composable<Route.Setting> {
                             val authViewModel = hiltViewModel<AuthViewModel>()
 
-                            val state by authViewModel.state.collectAsStateWithLifecycle()
+                            val settingState by authViewModel.settingState.collectAsStateWithLifecycle()
                             val errorMessageForUrlState by authViewModel.errorMessageState.collectAsStateWithLifecycle()
                             val context = LocalContext.current
                             val serialNumber by authViewModel.serialNumber.collectAsStateWithLifecycle()
@@ -318,11 +382,11 @@ class MainActivity : AppCompatActivity() {
 
                                             delay(1.seconds)
                                             navController.navigate(Route.Home) {
-                                                popUpTo(Route.Home) {
+                                                popUpTo(Route.Setting) {
                                                     inclusive = true
                                                 }
                                             }
-                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
+//                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
                                         }
 
                                         is AuthValidationEvent.MigrateBackupDataSuccess -> {
@@ -335,7 +399,7 @@ class MainActivity : AppCompatActivity() {
                                                     inclusive = true
                                                 }
                                             }
-                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
+//                                            mainViewModel.onEvent(HomeEvent.RefreshTemplate)
                                         }
                                     }
                                 }
@@ -345,7 +409,7 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier
                                     .fillMaxSize(),
                                 actionEvent = authViewModel::onAction,
-                                state = state,
+                                state = settingState,
                                 serialNumber = serialNumber,
                                 errorMessageForUrlState = errorMessageForUrlState
                             )
@@ -355,14 +419,21 @@ class MainActivity : AppCompatActivity() {
                             val systemUiController: SystemUiController = rememberSystemUiController()
                             systemUiController.isStatusBarVisible = false
 
-                            println("contentMediaData: $contentMediaData")
+                            BackHandler(enabled = true) {
+                                // Disable back button in ContentScreen
+                                Log.i("MainActivity", "Back button disabled in ContentScreen")
+                            }
+
+                            Log.i("MainActivity","contentMediaData: $mainState")
+
                             ContentScreen(
                                 modifier = Modifier,
-                                dataContent = contentMediaData
+                                state = mainState,
+                                onEvent = mainViewModel::onEvent,
                             )
 
                             Box(
-                                contentAlignment = Alignment.BottomStart,
+                                contentAlignment = Alignment.BottomEnd,
                                 modifier = Modifier
                                     .fillMaxSize()
                             ) {
@@ -372,14 +443,13 @@ class MainActivity : AppCompatActivity() {
                                         .combinedClickable(
                                             onLongClick = {
                                                 navController.navigate(Route.Home) {
-                                                    popUpTo(Route.Home) {
+                                                    popUpTo(Route.Content) {
                                                         inclusive = true
                                                     }
+                                                    launchSingleTop = true
                                                 }
                                             },
-                                            onClick = {
-
-                                            }
+                                            onClick = {}
                                         )
                                         .padding(12.dp)
                                         .background(Color.Transparent)
@@ -447,8 +517,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun requestPermissionUSBDevice(permissionIntent: PendingIntent) {
+        val device = intent.getParcelableExtra<UsbDevice>(
+            UsbManager.EXTRA_DEVICE
+        )
+
+        if (device != null) {
+            if (!usbManager.hasPermission(device)) {
+                usbManager.requestPermission(device, permissionIntent)
+            } else {
+                Log.d("MainActivity", "requestPermissionUSBDevice: Permission already granted for device ${device.deviceName}")
+            }
+        } else {
+            Log.d("MainActivity", "requestPermissionUSBDevice: No USB device found in intent")
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         requestStoragePermission()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(usbReceiver)
     }
 }

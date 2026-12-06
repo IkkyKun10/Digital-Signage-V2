@@ -3,7 +3,9 @@ package com.sentuh.dsv2.di
 import android.content.Context
 import android.util.Log
 import androidx.room.Room
-import com.sentuh.dsv2.data.local.converter.MediaParamsConverter
+import com.ketch.Ketch
+import com.ketch.NotificationConfig
+import com.sentuh.dsv2.R
 import com.sentuh.dsv2.data.local.data_store.DSignageDataStoreImpl
 import com.sentuh.dsv2.data.local.db.DSignageDb
 import com.sentuh.dsv2.data.remote.api.ApiClient
@@ -25,9 +27,11 @@ import io.ktor.client.plugins.resources.Resources
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
 import javax.inject.Singleton
-import kotlin.jvm.java
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -97,9 +101,10 @@ object AppModule {
         return Room.databaseBuilder(
             context,
             DSignageDb::class.java,
-            "dsignageV2.db"
+            DSignageDb.DB_NAME
         )
-            .fallbackToDestructiveMigration()
+            .fallbackToDestructiveMigration(false)
+//            .addMigrations(DSignageDb.MIGRATION_1_2)
             .build()
     }
 
@@ -108,4 +113,23 @@ object AppModule {
     fun provideAndroidPusher(): AndroidPusherConnectSource {
         return AndroidPusherConnectSource()
     }
+
+    @Provides
+    @Singleton
+    fun provideIoDispatcher(): CoroutineDispatcher {
+        return Dispatchers.IO.limitedParallelism(20)
+    }
+
+    @Provides
+    @Singleton
+    fun provideOkHttpClient() = OkHttpClient()
+
+    @Provides
+    @Singleton
+    fun provideKetchDownloader(@ApplicationContext context: Context) = Ketch.builder().setNotificationConfig(
+        config = NotificationConfig(
+            enabled = true,
+            smallIcon = R.drawable.ic_play // It is required to pass the smallIcon for notification.
+        )
+    ).build(context)
 }

@@ -34,7 +34,7 @@ fun SplashPreviewScreen(
     val resources = AppUtils.isResourceEmptyOrElse()
     val context = LocalContext.current
 
-    LaunchedEffect(key1 = timerCountDown) {
+    LaunchedEffect(key1 = Unit) {
         while (timerCountDown > 0) {
             delay(1000)
             timerCountDown--
@@ -49,6 +49,7 @@ fun SplashPreviewScreen(
             }
         }
     }
+
     Box(
         modifier = modifier
     ) {

@@ -1,3 +1,15 @@
+WEBSOCKET wss://sentuhsignageanews.com:6001/app/cms
+Content-Type: application/json // used only for IDE highlighting.
+// Highlighting is applied for each message independently.
+
+{
+    "event": "pusher:subscribe",
+    "data": {
+        "channel": "device-channel.851"
+    }
+}
+
+###
 GET https://cmsbnidev.sentuhdigital.id/api/templates/publish/search?search=
 Accept: application/json
 Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI5IiwianRpIjoiZmM2ZDM0MzI3ZTgzMDA4ZmNkYTM4NjQ2Njk3ZDcxNThmOGUwN2VjYTg0ODI4YjdjNzY3NTAwNDdlZTBlMzhjYzA2MmUwZTZiZjM3OTM0MDQiLCJpYXQiOjE3NTE0MzgzNzcuNzI3MjU5LCJuYmYiOjE3NTE0MzgzNzcuNzI3MjYzLCJleHAiOjE3ODI5NzQzNzcuNzIyNTY4LCJzdWIiOiIxIiwic2NvcGVzIjpbXX0.Rzp0-4_V7ztIFVkuCbIouFfddaQ8sRWtJ0vZ8_LK5zIxcicBdPTOQvpPF9BI8J-Xfus0wjQQFZEJ4Zsqnbw-nGJwa83bL0NYBYWYSLmOEh9_dxg54G_utsjPqeAfh_FRtETGUDyQP5ZY_MDJEy-T3c25zEnLb-m8Ef6ReCSeijAKZxR7IbajnG9C0qQDS_uEA40IuS8wTpHphkwgHZ1rI7rqGjdsY-IfR-37WytX9tO9Gu2lFyN3s8bOEntwptTNVLqZpU6of-Xz5OG2VBrDYFvqauzMXQsTvipovxzgcyaCKroazDUfK3aR3lgjWZr0qv5LXvD_fINqMRqqwWUq_I2fIGq3pRJxZyR4_Va46pVZSZdLEy_HeDC0hWzHh1VXIxE45tVVoJoJz3Y9jBQrVdIHdfs6eGsr30LC40-NRy-XeUiut6p5Vlq5vI2q1xn9kHZ9Ikk28ni8MhuSvlEFmn8QBaFydjsotlHGlzFQ8B2ziwQNA3VTr3GHNtWjtRQh19W8su9LSxwEWeS4aruxwq3ytiC9KRbTFVtL_gZwdOYs1DdCsr1o2rXMfV2D7x5KQsXyvfot_U4G09lBpR3w9MomZniw3D1Hmw_HLOoWyp0yt_O4Cqymr1hEyhf5h8nqUvLzsleI8HygJMejbV1l1bjSPuJrJHHzD_qJbpQAlJk
@@ -16,7 +28,35 @@ GET https://cmsbnidev.sentuhdigital.id/api/template/layout/532/view-windows
 Accept: application/json
 
 
-
 ###
 GET https://cmsbnidev.sentuhdigital.id/api/campaign/content/532
+Accept: application/json
+
+
+###
+GET https://cmsbnidev.sentuhdigital.id/api/campaign/content/642
+Accept: application/json
+
+###
+GET https://cmsbnidev.sentuhdigital.id/api/v3/device/get-time-zone/750
+Accept: application/json
+
+###
+POST https://cmsbnidev.sentuhdigital.id/api/v3/media/analytics
+Accept: application/json
+Authorization: eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiI5IiwianRpIjoiYTJkYjRlYTJmNzk4YTdlNmEzNmIwODQyYTYyNTNkMjQ5NDNmZjcwOGNiZWZlN2VkOGU5YzVjYWUyNmRkMGNkNmQxZmUyMThjYTg2MTI1ZmYiLCJpYXQiOjE3Mjc3Nzk4ODQuMjQ3ODUsIm5iZiI6MTcyNzc3OTg4NC4yNDc4NTMsImV4cCI6MTc1OTMxNTg4NC4yMTI1ODIsInN1YiI6IjEiLCJzY29wZXMiOltdfQ.BDbj7d0eLQsYvpFHwadddW1YOcfda9VaoKJXaCe_BsGVOhXyVBoo0AIIdm6DdE4kmE9fK042G22GcgfAg91ReC86k278K_6zu61ieICOjEc6nnJ2BS_Z0t-1pCOhI3qeo6pyHDtOVWzr24HAW-bD4JdKcrbPSzHVKICI5gS_qpiNMpExaT2XgZMPDk9wSTy16I3q4cffAwbS3h8l2Ud2Ku7y49R_e943P3JoLAo0su4dqTR-qTsV5COrQVy0w6Er7x_j5NeQdsA6LACzZwGAtnOZQyZkCZodrYPgf17_FJGcI7mPEIXM8uM2wT1GfPLoLJAdGLMr1M2RzcrWl0TYoIcWUCsNzrvTrlvJY5Bry1SLEV1EUQxLzJEfVp4bo-5S_TF6vpAP6HFTg_QuOmftav0mFS6XFlL77kwZcXEwPjsnBm4SyWROr83nESOn8pXFyUgyjiGpg2VKuxH54Sx89q3HdIheYLv9Dmmftua9WITXdFymnPixnHhOG9hfayp76PHqj_RNMsvyIISX9s-bow69zPGlxObyf4UNPNUAMK-8BiOcopI2h1Xn4cs5vYKGQKwabk-bAd0-DwfYPnBfY8AEc_vwJpEyRR7JBAVG00EcX6XCFkW2NfT5VeDYd_X6kGQEcvPFODMCh4tK5q0_o-L42p2A6BvoNfyO75_vHQc
+
+{
+    "template_id" : "519",
+    "campaign_id" : "0",
+    "medias" : [{
+        "clicks" : "0",
+        "device_id" : "728",
+        "impression" : "2",
+        "filename" : "1714981933_66388c2d3c02c.jpg"
+    }]
+}
+
+###
+GET https://cmsbnidev.sentuhdigital.id/api/campaign/check/750
 Accept: application/json

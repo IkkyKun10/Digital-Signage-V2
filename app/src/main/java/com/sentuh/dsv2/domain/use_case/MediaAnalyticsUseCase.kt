@@ -1,5 +1,6 @@
 package com.sentuh.dsv2.domain.use_case
 
+import com.sentuh.dsv2.data.remote.payload.MediaParamsPayload
 import com.sentuh.dsv2.domain.model.MediaAnalyticItemDomain
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import javax.inject.Inject
@@ -19,4 +20,18 @@ class MediaAnalyticsUseCase @Inject constructor(
 
     suspend fun deleteAllMediaAnalytics() =
         repository.deleteAllMediaAnalytics()
+
+    fun sendMediaAnalyticsToServer(
+        hostUrl: String,
+        payload: MediaParamsPayload,
+        token: String
+    ) = repository.sendMediaAnalytics(
+        hostUrl = hostUrl,
+        payload = payload,
+        token = token
+    )
+
+    fun getMediaAnalyticsByFilename(
+        filename: String
+    ) = repository.getMediaAnalyticsByFilename(filename)
 }

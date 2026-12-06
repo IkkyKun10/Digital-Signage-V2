@@ -4,7 +4,7 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.sentuh.dsv2.domain.model.DataWebSocket
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
 
 /**
  * @author riezky maisyar
@@ -18,7 +18,7 @@ data class WebSocketEntity(
     val event: String? = null,
     @PrimaryKey val idDevice: Int = 0
 ) {
-    fun toDomain() = WebSocketDomain(
+    fun toDomain() = CommandWebsocketData(
         data = data,
         channel = channel,
         event = event

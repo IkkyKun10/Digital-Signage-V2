@@ -3,9 +3,11 @@ package com.sentuh.dsv2.domain.use_case
 import android.content.Context
 import com.sentuh.dsv2.domain.model.DownloadContentDomain
 import com.sentuh.dsv2.domain.model.SubscribeToChannelModel
-import com.sentuh.dsv2.domain.model.WebSocketDomain
+import com.sentuh.dsv2.domain.model.CommandWebsocketData
+import com.sentuh.dsv2.domain.model.FaceDetection
 import com.sentuh.dsv2.domain.repository.DSignageRepository
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import javax.inject.Inject
 
 /**
@@ -17,8 +19,8 @@ class DSignageUseCase @Inject constructor(
 ) {
     fun connectForContentDSignageWebSockets(
         wsUrl: String,
-        data: SubscribeToChannelModel
-    ) = repository.connectForContentDSignageWebSockets(wsUrl, data)
+        subscribe: SubscribeToChannelModel
+    ) = repository.connectForContentDSignageWebSockets(wsUrl, subscribe)
 
     fun getPusherFromServer(idDevice: String) = repository.getPusherFromServer(idDevice)
 
@@ -27,21 +29,23 @@ class DSignageUseCase @Inject constructor(
 
     suspend fun initWebSocket(wsUrl: String) = repository.initWebSocket(wsUrl)
 
-    suspend fun insertWebSocketEventToLocal(data: WebSocketDomain, idDevice: Int) =
-        repository.insertWebSocketEvent(data, idDevice)
+    suspend fun insertCommandWebSocketToLocal(data: CommandWebsocketData, idDevice: Int) =
+        repository.insertCommandWebSocketToLocal(data, idDevice)
 
-    fun getWebSocketEventFromLocal(idDevice: String) = repository.getWebSocketEvent(idDevice)
+    fun getDataWebSocketFromLocal(idDevice: String) = repository.getWebSocketDataFromLocal(idDevice)
 
     fun getDownloadContentMedia(
         hostUrl: String,
         idContent: String,
         idDevice: String,
-        fromChangeTemplate: Boolean
+        fromChangeTemplate: Boolean,
+        isCampaign: Boolean
     ) = repository.getDownloadContentMedia(
         hostUrl,
         idContent,
         idDevice,
-        fromChangeTemplate
+        fromChangeTemplate,
+        isCampaign
     )
 
     fun getDownloadContentMediaFromLocal(idDevice: String) : Flow<DownloadContentDomain?> =
@@ -59,8 +63,9 @@ class DSignageUseCase @Inject constructor(
         urlDownload: String,
         nameFile: String,
         context: Context,
+        isCampaign: Boolean,
         onFinish: (filePath: String) -> Unit
-    ) = repository.downloadFileContent(urlDownload, nameFile, context, onFinish)
+    ) = repository.downloadFileContent(urlDownload, nameFile, context, isCampaign, onFinish)
 
     suspend fun closeWebSocket() = repository.closeWebSocket()
 
@@ -76,4 +81,14 @@ class DSignageUseCase @Inject constructor(
         searchQuery: String,
         token: String
     ) = repository.getSearchTemplate(hostUrl, searchQuery, token)
+
+    fun getTimeServer(hostUrl: String, deviceId: String) =
+        repository.getTimeServer(hostUrl, deviceId)
+
+    suspend fun saveCurrentContentToInternalStorage(
+        dataContent: FaceDetection,
+        file: File,
+    ) = repository.saveCurrentContentToInternalStorage(dataContent, file)
+
+    suspend fun getRssTemplate(url: String) = repository.getRssTemplate(url)
 }

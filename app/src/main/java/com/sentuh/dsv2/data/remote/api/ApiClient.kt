@@ -297,11 +297,14 @@ class ApiClient(
         urlDownload: String,
         nameFile: String,
         context: Context,
+        isCampaign: Boolean = false,
         onFinish: (filePath: String) -> Unit
     ) {
         val resolver = context.contentResolver
         val contentValues = ContentValues()
-        val directory = "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Resource"
+        val directory = if (isCampaign) {
+            "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Campaign/Resources"
+        } else "${Environment.DIRECTORY_DOWNLOADS}/NewSentuhOS/Resources"
 
         val existingUri: Uri? = resolver.query(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -331,6 +334,7 @@ class ApiClient(
             nameFile.endsWith(".jpg", true) -> "image/jpeg"
             nameFile.endsWith(".png", true) -> "image/png"
             nameFile.endsWith(".mp4", true) -> "video/mp4"
+            nameFile.endsWith(".mkv", true) -> "video/x-matroska"
             nameFile.endsWith(".mp3", true) -> "audio/mpeg"
             nameFile.endsWith(".pdf", true) -> "application/pdf"
             nameFile.endsWith(".txt", true) -> "text/plain"
@@ -347,10 +351,18 @@ class ApiClient(
             ) -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             nameFile.endsWith(".xls", true) -> "application/vnd.ms-excel"
             nameFile.endsWith(".gif", true) -> "image/gif"
-            nameFile.endsWith(".website", true) -> "text/html"
+            nameFile.endsWith(".website", true) -> "application/json"
             nameFile.endsWith(".date", true) -> "application/octet-stream"
             nameFile.endsWith(".clock", true) -> "application/octet-stream"
             nameFile.endsWith(".ppt", true) -> "application/vnd.ms-powerpoint"
+            nameFile.endsWith(".zip", true) -> "application/zip"
+            nameFile.endsWith(".mpeg", true) -> "video/mpeg"
+            nameFile.endsWith(".avi", true) -> "application/x-troff-msvideo"
+            nameFile.endsWith(".webm", true) -> "video/webm"
+            nameFile.endsWith(".mov", true) -> "video/quicktime"
+            nameFile.endsWith(".movie", true) -> "video/x-sgi-movie"
+            nameFile.endsWith(".ogv", true) -> "video/ogg"
+            nameFile.endsWith(".mpg", true) -> "video/mpeg"
             else -> "application/octet-stream"
         }
 

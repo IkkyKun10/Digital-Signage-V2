@@ -3,7 +3,7 @@ package com.sentuh.dsv2.presenter.ui.screen.play
 import android.util.Log
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
@@ -16,8 +16,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
-import com.sentuh.dsv2.domain.model.DownloadContentDomain
+import com.sentuh.dsv2.domain.model.FaceDetection
 import com.sentuh.dsv2.presenter.ui.component.CarouselItem
+import com.sentuh.dsv2.presenter.ui.event.HomeEvent
+import com.sentuh.dsv2.presenter.ui.state.MainState
 import com.sentuh.dsv2.presenter.utils.convertFromTimeToMinute
 import com.sentuh.dsv2.presenter.utils.rememberFileResource
 import kotlinx.coroutines.delay
@@ -31,63 +33,80 @@ import kotlin.time.Duration.Companion.minutes
 @Composable
 fun ContentScreen(
     modifier: Modifier = Modifier,
-    dataContent: DownloadContentDomain,
+    state: MainState,
+    onEvent: (HomeEvent) -> Unit
 ) {
-    val pagerState = rememberPagerState {
-        dataContent.listLayout?.size ?: 1
+    val pageCount = state.contentState.listLayout?.size ?: 1
+
+    val pagerState = remember(state.contentState.listLayout) {
+        PagerState(pageCount = { pageCount })
+    }
+
+    // Pastikan currentPage valid
+    LaunchedEffect(pageCount) {
+        if (pagerState.currentPage >= pageCount) {
+            pagerState.scrollToPage(0)
+        }
     }
 
     val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
     var sourceForGetTimeDelay by remember { mutableStateOf("") }
 
-    HorizontalPager(
-//        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
-        modifier = modifier,
-        state = pagerState,
-//        pageSpacing = 16.dp,
-    ) { index: Int ->
-        val itemLayout = remember(dataContent) {
-            dataContent.listLayout?.get(index)
-        }
-        val currentItem = remember(dataContent) {
-            dataContent.listLayout?.get(pagerState.currentPage)
-        }
+    val currentItem = remember(
+        pagerState.currentPage,
+        state.contentState,
+        state.isActiveCampaign
+    ) {
+        state.contentState.listLayout?.get(pagerState.currentPage)
+    }
 
-        currentItem?.let {
-            it.time?.let { time ->
-                sourceForGetTimeDelay = time
-            }
+    HorizontalPager( //        contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+        modifier = modifier,
+        state = pagerState, //        pageSpacing = 16.dp,
+    ) { index: Int ->
+        val itemLayout = remember(state.contentState, index) {
+            state.contentState.listLayout?.get(index)
         }
 
         println("index content pager $index")
         println("pagerState currentPage ${pagerState.currentPage}")
+
+        val backgroundResource = rememberFileResource(
+            nameFile = itemLayout?.backgroundImage.orEmpty(),
+            isCampaignActive = state.isActiveCampaign
+        )
 
         Card(
             modifier = modifier,
             shape = RectangleShape,
             colors = CardDefaults.cardColors(containerColor = Color.LightGray)
         ) {
+            Log.d("ComposeExt", "rememberFileResource: ${itemLayout?.backgroundImage.orEmpty()}, isCampaignActive: ${state.isActiveCampaign}")
+            Log.d("ContentScreen", "Background Image Resource: ${backgroundResource?.absolutePath}")
+
             if (pagerState.currentPage == index) {
-                val backgroundResource = rememberFileResource(itemLayout?.backgroundImage.orEmpty())
-                Log.d("ContentScreen", "Background Image Resource: ${backgroundResource?.absolutePath}")
                 CarouselItem(
                     modifier = modifier
                         /*.carouselVisualPosition(index, pagerState)*/,
                     backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout,
-                    backgroundLayoutImage = backgroundResource
+                    backgroundLayoutImage = backgroundResource,
+                    isCampaignActive = state.isActiveCampaign,
+                    rssFeed = state.rssFeedTemplate,
+                    onEvent = onEvent
                 ) { player ->
                     player.playWhenReady = true
                 }
             } else {
-                val backgroundResource = rememberFileResource(itemLayout?.backgroundImage.orEmpty())
-
                 CarouselItem(
                     modifier = modifier
                         /*.carouselVisualPosition(index, pagerState)*/,
                     backgroundColor = itemLayout?.backgroundColor,
                     itemLayout = itemLayout,
-                    backgroundLayoutImage = backgroundResource
+                    backgroundLayoutImage = backgroundResource,
+                    isCampaignActive = state.isActiveCampaign,
+                    rssFeed = state.rssFeedTemplate,
+                    onEvent = onEvent
                 ) { player ->
                     player.playWhenReady = false
                 }
@@ -96,30 +115,50 @@ fun ContentScreen(
     }
 
     LaunchedEffect(pagerState.currentPage) {
-        snapshotFlow { isDragged }.collect { isDragged ->
-            if (isDragged.not()) {
-                launch {
-                    with(pagerState) {
-                        val timeDelay = sourceForGetTimeDelay.convertFromTimeToMinute()
-                        delay(timeDelay.minutes)
-                        val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
+        launch {
+            snapshotFlow { isDragged }.collect { isDragged ->
+                if (isDragged.not()) {
+                    launch {
+                        with(pagerState) {
+                            val timeDelay = currentItem?.time?.convertFromTimeToMinute()
+                            delay(timeDelay?.minutes ?: 5.minutes)
+                            val target = if (currentPage < pageCount - 1) currentPage + 1 else 0
 
-                        runCatching {
-//                            animateScrollToPage(
-//                                page = target,
-//                                animationSpec = tween(
-//                                    durationMillis = 0,
-//                                    easing = LinearOutSlowInEasing,
-//                                ),
-//                                pageOffsetFraction = 0.0f
-//                            )
-                            scrollToPage(
-                                page = target,
-                            )
+                            runCatching {
+                                /*animateScrollToPage(
+                                    page = target,
+                                    animationSpec = tween(
+                                        durationMillis = 0,
+                                        easing = LinearOutSlowInEasing,
+                                    ),
+                                    pageOffsetFraction = 0.0f
+                                )*/
+                                scrollToPage(
+                                    page = target,
+                                )
+                            }
                         }
                     }
                 }
             }
+        }
+
+        launch {
+            val resourcesId = currentItem?.data?.flatMap {
+                it.resources?.map { res -> res.id.toString() } ?: emptyList()
+            }
+
+            val currentContent = FaceDetection(
+                templateId = state.contentState.contentTemplateId.toString(),
+                deviceId = state.contentState.deviceId.toString(),
+                resourcesId = resourcesId ?: emptyList()
+            )
+
+            onEvent(
+                HomeEvent.OnSaveCurrentContentToInternalStorage(
+                    currentContent
+                )
+            )
         }
     }
 }
